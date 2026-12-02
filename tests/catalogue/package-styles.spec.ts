@@ -74,7 +74,7 @@ const quieter = `<!doctype html><html lang="en"><head>
   <div class="appbar"><button class="quiet-action" type="button" aria-label="Menu" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button><h1>A channel name long enough to end in an ellipsis on a phone screen</h1></div>
   <ol class="stream"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="tag">Blocked on you</span><time>Today 18:42</time></div>
     <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li></ul><ol><li>first</li></ol><ul><li><p><input type="checkbox" checked disabled aria-label="a loose task"> a loose task</p></li></ul><pre><code>${'x'.repeat(400)}</code></pre>
-    <table><tr>${'<th>Column</th>'.repeat(12)}</tr><tr>${'<td>value</td>'.repeat(12)}</tr></table>
+    <div class="table-scroll" role="region" tabindex="0" aria-label="Wide table"><table><tr>${'<th>Column</th>'.repeat(32)}</tr><tr>${'<td><code>abcdef</code></td>'.repeat(32)}</tr></table></div>
     <div class="answers"><button data-slot="button" data-variant="secondary" data-size="sm" type="button">Yes</button><button data-slot="button" data-variant="secondary" data-size="sm" type="button">No</button><a class="reply" href="#x">Reply</a></div></div></div></li></ol>
   <details class="answered"><summary>You answered 2</summary></details>
   <ul class="rows" aria-label="Work items"><li><span class="row-check" aria-hidden="true"></span><a class="row-text" href="#x">${'A long work item title '.repeat(20)}</a><span class="row-meta">PR #318</span></li></ul><p class="row-more"><a href="#x">Show 5 resolved</a></p>
@@ -148,6 +148,7 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
       title: { ellipsis: getComputedStyle(title).textOverflow, clipped: title.scrollWidth > title.clientWidth },
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       row: document.querySelector('.rows > li')!.getBoundingClientRect().height,
+      tableScrolls: document.querySelector('.table-scroll')!.scrollWidth > document.querySelector('.table-scroll')!.clientWidth,
       more: document.querySelector('.row-more > a')!.getBoundingClientRect().height,
     }
   })
@@ -157,6 +158,7 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
     icon: { width: 16, height: 16 },
     title: { ellipsis: 'ellipsis', clipped: true },
     overflow: false,
+    tableScrolls: true,
     row: 44,
     more: 44,
   })
