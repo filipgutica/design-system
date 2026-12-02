@@ -73,7 +73,7 @@
      The tint mixes currentColor, so it reads on a light panel and on a dark plate.
      The recipe centres its content, so an icon-only action's SVG sits on the box centre. Use an SVG icon,
      never a text glyph such as ×: a font draws a glyph's ink off its box centre.
-     :where keeps the base below each component's own size and layout. */
+     :where keeps the base below each component's own size and layout. conversation.css ships the same recipe. */
   :where(.quiet-action) { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
   .quiet-action.is-hover:where(:not(:disabled)) { color: var(--color-text); background: color-mix(in srgb, currentColor 6%, transparent); }
   @media (hover: hover) { .quiet-action:hover:where(:not(:disabled)) { color: var(--color-text); background: color-mix(in srgb, currentColor 6%, transparent); } }
@@ -616,7 +616,6 @@
   .answered > summary.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
   .rows > li.is-hover { background: var(--color-row-hover); }
   .rows > li.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
-  .row-more { margin: var(--space-1) 0 0; padding-inline: var(--space-2); font-size: var(--text-sm); }
   /* The app bar's frame: a phone-width screen top. conversation.css hides the bar above tablet width, so the frame shows it. */
   .appbar-demo { width: min(100%, 24rem); overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
   .appbar-demo .appbar { display: flex; border-bottom: 0; }

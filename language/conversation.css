@@ -14,7 +14,9 @@
  */
 
 /* ---------- Quiet action ---------- */
-/* The shared recipe, with no specificity, so each component sets the action's size, place, and resting colour. */
+/* The shared recipe, with no specificity, so each component sets the action's size, place, and resting colour. It is the
+   catalogue's quiet action, which the example pages copy, plus color: inherit, because an app's base may leave a button
+   the browser's own text colour. */
 :where(.quiet-action) { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
 @media (hover: hover) { .quiet-action:hover:where(:not(:disabled)) { color: var(--color-text); background: color-mix(in srgb, currentColor 6%, transparent); } }
 .quiet-action:active:where(:not(:disabled)) { background: color-mix(in srgb, currentColor 12%, transparent); }
@@ -67,12 +69,20 @@
 /* Underlined wherever it sits, a list item or a table cell too, so colour is not the only sign of a link. */
 .msg-body a { color: var(--color-link); text-decoration: underline; text-underline-offset: 0.18em; }
 .msg-body :where(ul, ol) { padding-inline-start: 1.25rem; }
+/* The body sits in a list item of the stream, so its bullets are set, not left to the nested-list default. */
+.msg-body :where(ul) { list-style-type: disc; }
+.msg-body :where(ul ul) { list-style-type: circle; }
 .msg-body li + li { margin-top: 0.125rem; }
-/* A task list item: its checkbox, which the renderer makes disabled, takes the marker's place. */
+/* A component inside the body keeps its own row spacing. */
+.tool-body li + li { margin-top: 0; }
+/* A task list item: its checkbox takes the marker's place. The renderer makes it disabled, and a browser greys a disabled
+   native box, so it is drawn here, as the checkbox is, at full strength: it is a mark, not a control the reader can use. */
 .msg-body li:has(> input[type="checkbox"]:first-child) { list-style: none; }
-.msg-body li > input[type="checkbox"]:first-child { width: 0.875rem; height: 0.875rem; margin: 0 var(--space-2) 0 -1.25rem; vertical-align: -0.125rem; accent-color: var(--color-accent); }
+.msg-body li > input[type="checkbox"]:first-child { appearance: none; display: inline-grid; place-items: center; width: 0.875rem; height: 0.875rem; margin-block: 0; margin-inline: -1.25rem var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface-raised); vertical-align: -0.125rem; }
+.msg-body li > input[type="checkbox"]:first-child:checked { border-color: var(--color-accent); background: var(--color-accent); }
+.msg-body li > input[type="checkbox"]:first-child:checked::before { content: ""; width: 4px; height: 7px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .msg-body code { padding: 0.0625rem 0.25rem; border-radius: var(--radius-mark); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
-/* A code block wraps its lines rather than scroll, so the page never scrolls sideways and the block needs no Tab stop. */
+/* A code block wraps its lines rather than scroll, so it needs no Tab stop and a phone reader never pans inside it. */
 .msg-body pre { padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-code); color: var(--color-code-text); font-size: var(--text-code); line-height: var(--leading-tight); white-space: pre-wrap; }
 .msg-body pre code { padding: 0; border-radius: 0; background: none; }
 .msg-body blockquote { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--color-border); color: var(--color-muted); }
@@ -88,8 +98,9 @@
 .answers > .reply { display: inline-flex; align-items: center; min-height: var(--control-sm); margin-inline-start: var(--space-1); font-size: var(--text-sm); }
 /* The questions the reader has answered fold into one summary line, drawn as the tool-call disclosure's summary. */
 .answered { margin-top: var(--space-2); }
-.answered > summary { margin-inline-start: var(--space-1); }
 .answered[open] > summary { margin-bottom: var(--space-1); }
+/* The link after a list that shows its closed items, such as "Show 5 resolved". */
+.row-more { margin: var(--space-1) 0 0; padding-inline: var(--space-2); font-size: var(--text-sm); }
 
 /* ---------- Hover toolbar ---------- */
 /* A floating strip at the row's top right. Its buttons sit 4px inside its outer edge, so their corners are the
@@ -113,6 +124,8 @@
 :is(.tool, .answered) > summary::before { content: ""; flex: none; align-self: flex-start; width: 0.3125rem; height: 0.3125rem; margin-top: 0.5em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--duration-fast) var(--ease-out); }
 :is(.tool, .answered)[open] > summary::before { transform: rotate(45deg); }
 @media (hover: hover) { :is(.tool, .answered) > summary:hover { background: var(--color-row-hover); color: var(--color-text); } }
+/* The answered summary sits beside the stream's rows, not in a body, so its chevron lines up with their avatars. */
+.answered > summary { margin-inline-start: var(--space-1); }
 .tool > summary b { color: var(--color-text); font-weight: var(--weight-medium); }
 .tool-body { margin-top: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); font-size: var(--text-sm); }
 .tool-body ul { display: grid; gap: 0.125rem; margin: 0; padding-inline-start: var(--space-4); }
@@ -160,6 +173,9 @@
 .rows > li[aria-current="true"] { background: var(--color-nav-current); }
 .row-text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .row-text.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+/* Outranks the message body's link rule, for rows inside a message. */
+.rows .row-text { color: var(--color-text); text-decoration: none; }
+.rows > li + li { margin-top: 0; }
 a.row-text::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 a.row-text:hover { text-decoration: none; }
 a.row-text:focus-visible { outline: none; }
@@ -176,6 +192,8 @@ a.row-text:focus-visible { outline: none; }
 .appbar { display: flex; align-items: center; gap: var(--space-1); min-height: 3rem; padding: 0.125rem var(--space-2); border-bottom: 1px solid var(--color-border-subtle); }
 .appbar > :is(h1, h2, h3, h4) { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 .appbar > .quiet-action { flex: none; width: var(--control-touch); height: var(--control-touch); padding: 0; color: var(--color-muted); }
+/* Inset: the 44px action nearly fills the bar, so an outer ring would cross its rule. */
+.appbar > .quiet-action:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 .appbar > .quiet-action > svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (min-width: 801px) { .appbar { display: none; } }
 
@@ -191,14 +209,19 @@ a.row-text:focus-visible { outline: none; }
   /* The selected list row loses its fill too, so it takes the same leading border. */
   .rows > li[aria-current="true"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-2) - 2px); }
   .row-check { border-color: CanvasText; }
+  .msg-body li > input[type="checkbox"]:first-child { border-color: CanvasText; }
+  .msg-body li > input[type="checkbox"]:first-child:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .msg-body li > input[type="checkbox"]:first-child:checked::before { border-color: HighlightText; }
 }
 
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 800px) {
   /* Touch: the hover toolbar never shows; a tap opens the thread, whose header holds More. */
   .msg-tools { display: none; }
-  /* A list row is a touch target. */
+  /* A list row and the answered summary are touch targets. */
   .rows > li { min-height: var(--control-touch); }
+  .answered > summary { min-height: var(--control-touch); align-items: center; }
+  .answered > summary::before { align-self: center; margin-top: 0; }
   .composer-box textarea { min-height: var(--control-touch); padding-block: calc((var(--control-touch) - 1lh) / 2); }
   /* The thread pane takes the full width below the message list, and the handle hides. */
   .thread-pane { border-left: 0; border-top: 1px solid var(--color-border-subtle); }

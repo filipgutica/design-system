@@ -932,7 +932,7 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
   '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.group-toggle', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
-  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code'],
+  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body li > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],

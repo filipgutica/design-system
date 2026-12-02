@@ -141,7 +141,7 @@ Controls use quiet depth and familiar shapes: borderless surfaces with one tight
   | A place, or a row you pick | 8px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, menu rows, and message rows |
   | Something you type in, a control whose label wraps, or a one-line control that is not an action | 8px | `--radius-field` | Inputs, textareas, search fields, toggle cards, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |
   | Holds other things | 12px | `--radius-panel` | Wells, plates, panels, cards, radio cards, alerts, code blocks, a message's code blocks, example frames, tool-call details, composers, hover toolbars, and floating layers |
-  | A small mark inside text or a row | 4px | `--radius-mark` | Checkboxes, an open todo's mark, keyboard keys, mentions, and a message's inline code |
+  | A small mark inside text or a row | 4px | `--radius-mark` | Checkboxes, a task list's box, an open todo's mark, keyboard keys, mentions, and a message's inline code |
 
   - A circle holds one icon and no text. An icon-only button is a box of equal width and height at every size, with `--radius-circle`. `--radius-circle` has the pill's value, 999px, and its own role: no button takes `--radius-pill`, and no action takes `50%`. An icon with no fill at rest is a [quiet action](components.md#quiet-action), an 8px tile.
   - A pill never holds text that can wrap: a status badge is the only pill with text, and it stays on one line. A control whose label can wrap, such as a toggle card or a radio card, is a rectangle.
