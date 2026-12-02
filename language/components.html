@@ -179,7 +179,8 @@
   :where(.overflow) > .quiet-action { color: var(--color-muted); }
   /* The More icon is three round dots: zero-length strokes with the icon's round caps. */
   .overflow > .quiet-action .icon { stroke-width: 3; }
-  :where(.overflow > .quiet-action[aria-expanded="true"]) { background: color-mix(in srgb, currentColor 6%, transparent); }
+  /* One class, so it outranks the quiet action's zero-specificity base in conversation.css, which loads after this page's rules. */
+  :where(.overflow) > .quiet-action:where([aria-expanded="true"]) { background: color-mix(in srgb, currentColor 6%, transparent); }
   .menu-list { position: absolute; z-index: 3; top: 100%; right: 0; display: grid; min-width: 180px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
   .menu-list.is-static { position: static; margin-top: 0; }
   .menu-list.is-above { top: auto; bottom: 100%; margin: 0 0 var(--space-1); }
@@ -635,7 +636,7 @@
   .thread-demo > .stream { align-content: start; padding: var(--space-5) var(--space-3); }
   /* Catalogue specimens: a stream leaves room above its first row for the toolbar, and a handle sits on a pane edge. */
   .state > .stream { width: min(100%, 36rem); padding-top: var(--space-4); }
-  .state > .rows { width: min(100%, 36rem); }
+  .state > ul.rows { width: min(100%, 36rem); }
   .state > .composer { width: 22rem; max-width: 100%; }
   .state > .pane-head { width: 24rem; max-width: 100%; }
   .state > .tool { max-width: 30rem; }

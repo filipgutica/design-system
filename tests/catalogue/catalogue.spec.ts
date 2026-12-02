@@ -1393,6 +1393,15 @@ test.describe('segmented control alignment', () => {
 // The thread panel's live demo; the resolved specimen beside it is inert.
 const liveThread = '#thread-panel .state:not([inert]) > .thread-demo'
 
+test('conversation.css leaves the catalogue’s own recipes alone: an open overflow trigger keeps its tint, and List selection stays 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(url)
+  const fill = await page.locator('#overflow-menu .quiet-action[aria-expanded="true"]').first().evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(fill).not.toBe('rgba(0, 0, 0, 0)')
+  const width = await page.locator('.rows[role="listbox"]').first().evaluate((el) => el.getBoundingClientRect().width)
+  expect(width).toBe(360)
+})
+
 test('the app bar specimen’s Menu opens the navigation drawer and says so, and closing it says it is closed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url)

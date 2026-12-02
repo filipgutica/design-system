@@ -73,7 +73,7 @@ const quieter = `<!doctype html><html lang="en"><head>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></symbol></svg>
   <div class="appbar"><button class="quiet-action" type="button" aria-label="Menu" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button><h1>A channel name long enough to end in an ellipsis on a phone screen</h1></div>
   <ol class="stream"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="tag">Blocked on you</span><time>Today 18:42</time></div>
-    <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li></ul><ol><li>first</li></ol><ul><li><p><input type="checkbox" checked disabled aria-label="a loose task"> a loose task</p></li></ul><pre><code>${'x'.repeat(400)}</code></pre>
+    <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li><li><input type="checkbox" checked disabled aria-label="a done task"> a done task</li></ul><ol><li>first</li></ol><ul><li><p><input type="checkbox" checked disabled aria-label="a loose task"> a loose task</p></li></ul><pre><code>${'x'.repeat(400)}</code></pre>
     <div class="table-scroll" role="region" tabindex="0" aria-label="Wide table"><table><tr>${'<th>Column</th>'.repeat(32)}</tr><tr>${'<td><code>abcdef</code></td>'.repeat(32)}</tr></table></div>
     <div class="answers"><button data-slot="button" data-variant="secondary" data-size="sm" type="button">Yes</button><button data-slot="button" data-variant="secondary" data-size="sm" type="button">No</button><a class="reply" href="#x">Reply</a></div></div></div></li></ol>
   <details class="answered"><summary>You answered 2</summary></details>
@@ -104,6 +104,8 @@ test('with only the package stylesheets, the message body, answers, answered sum
       codeFill: css('.msg-body p code').backgroundColor,
       listLink: css('.msg-body li a').textDecorationLine,
       taskMarker: css('.msg-body li:has(> input)').listStyleType,
+      // Each task box's offset from the top of its item: the check inside a checked box must not move it.
+      boxOffsets: [...document.querySelectorAll('.msg-body li > input[type="checkbox"]')].map((box) => box.getBoundingClientRect().top - box.parentElement!.getBoundingClientRect().top),
       looseTask: { marker: css('.msg-body li:has(> p > input)').listStyleType, box: css('.msg-body li > p > input').appearance },
       ordered: css('.msg-body ol').listStyleType, bullets: css('.msg-body ul').listStyleType,
       preWraps: css('.msg-body pre').whiteSpace, preFits: document.querySelector('.msg-body pre')!.scrollWidth <= document.querySelector('.msg-body pre')!.clientWidth,
@@ -119,6 +121,8 @@ test('with only the package stylesheets, the message body, answers, answered sum
   expect(got.codeFill).not.toBe('rgba(0, 0, 0, 0)')
   expect(got.listLink).toBe('underline')
   expect(got.taskMarker).toBe('none')
+  expect(got.boxOffsets).toHaveLength(2)
+  expect(got.boxOffsets[1]).toBeCloseTo(got.boxOffsets[0], 0)
   // A loose list puts the box in a paragraph; a host's base reset leaves the Markdown lists' markers alone.
   expect(got.looseTask).toEqual({ marker: 'none', box: 'none' })
   expect([got.ordered, got.bullets]).toEqual(['decimal', 'disc'])
