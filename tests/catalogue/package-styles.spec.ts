@@ -198,7 +198,7 @@ const field = (id: string, lines: string, { focused = false, attrs = '' } = {}) 
   `<div class="md-field"><div class="cm-editor ͼ1 ͼ2${focused ? ' cm-focused' : ''}"><div class="cm-scroller"><div class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" contenteditable="true" aria-label="Reply" aria-describedby="${id}-hint"${attrs}>${lines}</div></div></div></div>`
 const composer = (id: string, lines: string, { active = false, focused = false, open = false, attrs = '' } = {}) =>
   `<div class="composer${active ? ' is-active' : ''}" id="${id}"><div class="composer-box">${field(id, lines, { focused, attrs })}<button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="${open}" aria-controls="${id}-format"><span aria-hidden="true">Aa</span></button><button data-slot="button" data-size="sm" data-icon-only type="button" aria-label="Send"><svg aria-hidden="true"><use href="#i-bold"/></svg></button></div>`
-  + `<div class="format-row" id="${id}-format" role="group" aria-label="Formatting"><button class="quiet-action" type="button" aria-label="Bold"><svg aria-hidden="true"><use href="#i-bold"/></svg></button><button class="quiet-action" type="button" aria-label="Italic"><svg aria-hidden="true"><use href="#i-bold"/></svg></button><span class="format-hint">Markdown</span></div>`
+  + `<div class="format-row" id="${id}-format" role="group" aria-label="Formatting">${['Bold', 'Italic', 'Code', 'Code block', 'List', 'Link'].map((name) => `<button class="quiet-action" type="button" aria-label="${name}"><svg aria-hidden="true"><use href="#i-bold"/></svg></button>`).join('')}<span class="format-hint">Markdown</span></div>`
   + `<p class="composer-hint" id="${id}-hint">Saved to the board.</p></div>`
 const draft = '<div class="cm-line">Add it, but <span class="md-strong mk">**</span><span class="md-strong">merge</span><span class="md-strong mk">**</span> it, like <span class="mk">`</span><span class="md-code">devchat doctor</span><span class="mk">`</span> and <span class="md-link">the notes</span></div>'
   + '<div class="cm-line md-fence"><span class="mk">```</span>json</div><div class="cm-line md-fence"><span class="md-code">"excludedCommands": []</span></div><div class="cm-line md-fence"><span class="mk">```</span></div>'
@@ -314,4 +314,20 @@ test('with only the package stylesheets, a phone shows the formatting row only a
   })).toEqual({ button: { width: 44, height: 44 }, toggle: { width: 44, height: 44 } })
   expect(await target.evaluate(() => getComputedStyle(document.querySelector('#open .format-hint')!).display)).toBe('none')
   expect(got.overflow).toBe(false)
+})
+
+test('with only the package stylesheets, the open format row wraps inside a 260px phone composer', async ({ page: target }) => {
+  await target.setViewportSize({ width: 320, height: 844 })
+  await openFormatting(target)
+  await target.addStyleTag({ content: 'body { padding: 0 30px; }' })
+  const got = await target.evaluate(() => {
+    const composer = document.querySelector('#open')!.getBoundingClientRect()
+    const buttons = [...document.querySelectorAll('#open .format-row > .quiet-action')].map((button) => button.getBoundingClientRect())
+    return {
+      composer: composer.width,
+      inside: buttons.every((button) => button.left >= composer.left - 0.5 && button.right <= composer.right + 0.5),
+      sizes: [...new Set(buttons.map((button) => `${button.width}x${button.height}`))],
+    }
+  })
+  expect(got).toEqual({ composer: 260, inside: true, sizes: ['44x44'] })
 })

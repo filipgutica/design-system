@@ -39,8 +39,8 @@ const renderedControls = (page: Page) => page.locator(`:is(${controlTargets}):vi
     compact: element.matches('.search, .crumbs a, .group-toggle, .overflow > button, .copy-link, .page-head > .site-name, .composer-box textarea'),
     // Header links are navigation rows at the control height, not the row height.
     row: element.matches('[role="option"], .navlist a, .menu-list [role="menuitem"]') && !element.matches('.page-head .strip a, .site-links a'),
-    // The phone header samples show the touch size at every width.
-    alwaysTouch: element.matches('.navlist.text-links a, .phone-head .projects > summary, .phone-head > .strip a'),
+    // The phone header samples and the phone composer frame show the touch size at every width.
+    alwaysTouch: element.matches('.navlist.text-links a, .phone-head .projects > summary, .phone-head > .strip a, .composer-phone-demo .btn'),
     // Toggle cards and padded menu triggers can grow to fit their contents.
     contentHeight: element.matches('.toggle, .btn.menu-glyph, .radio-card, textarea, .navlist a, .crumbs a'),
     textButton: element.matches('.btn.text'),

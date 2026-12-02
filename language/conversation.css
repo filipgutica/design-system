@@ -170,8 +170,9 @@
 .md-field .md-link { color: var(--color-link); }
 /* A mark stays in the text, muted and upright, even inside the bold or italic run it opens, so it comes last. */
 .md-field .mk { color: var(--color-muted); font-weight: var(--weight-regular); font-style: normal; }
-/* A fenced code block is a run of lines the host marks .md-fence: one square well, since each line is its own box. */
-.composer-box .md-field .cm-line.md-fence { padding-inline: var(--space-1); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
+/* A fenced code block is a run of lines the host marks .md-fence: one square well, since each line is its own box. The
+   well reaches into the box's padding, so its text lines up with the other lines. */
+.composer-box .md-field .cm-line.md-fence { margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
 
 /* The format row: quiet formatting buttons under the box while the composer is active (focus anywhere in it, or text in
    the field), so an idle composer is one line. On a phone the row waits for the Aa toggle, which sits before Send. */
@@ -266,11 +267,11 @@ a.row-text:focus-visible { outline: none; }
   .answered > summary { min-height: var(--control-touch); align-items: center; }
   .answered > summary::before { align-self: center; margin-top: 0; }
   .composer-box textarea { min-height: var(--control-touch); padding-block: calc((var(--control-touch) - 1lh) / 2); }
-  .composer-box .md-field .cm-content { min-height: var(--control-touch); padding-block: calc((var(--control-touch) - 1lh) / 2); }
-  /* Formatting waits for Aa: the toggle shows once the composer is active, and the row only while it is open. */
+  /* tokens.css raises --control-sm to --control-touch here, so the formatting field and the buttons grow on their own.
+     Formatting waits for Aa: the toggle shows once the composer is active, and the row only while it is open. */
   .composer.is-active .composer-box > .format-toggle { display: inline-flex; }
   .composer:not(:has(.format-toggle[aria-expanded="true"])) .format-row { display: none; }
-  .format-row > .quiet-action, .composer-box > .format-toggle { width: var(--control-touch); height: var(--control-touch); }
+  .format-row { flex-wrap: wrap; }
   .format-row > .format-hint { display: none; }
   /* The thread pane takes the full width below the message list, and the handle hides. */
   .thread-pane { border-left: 0; border-top: 1px solid var(--color-border-subtle); }
