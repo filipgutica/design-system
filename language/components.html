@@ -78,6 +78,9 @@
   .quiet-action.is-hover:where(:not(:disabled)) { color: var(--color-text); background: color-mix(in srgb, currentColor 6%, transparent); }
   @media (hover: hover) { .quiet-action:hover:where(:not(:disabled)) { color: var(--color-text); background: color-mix(in srgb, currentColor 6%, transparent); } }
   .quiet-action:is(:active, .is-active):where(:not(:disabled)) { background: color-mix(in srgb, currentColor 12%, transparent); }
+  /* conversation.css ships the quiet action's hover rule and loads after this page's rules, so the pressed pin on a specimen takes
+     one more class to stay above it while the pointer is over the specimen, as a real press stays above hover. */
+  .state .quiet-action.is-active:where(:not(:disabled)) { background: color-mix(in srgb, currentColor 12%, transparent); }
   .quiet-action:disabled { opacity: 0.58; cursor: not-allowed; }
 
   /* Fields: input, textarea, select */
