@@ -574,8 +574,8 @@ for (const width of [390, 320]) {
         expect(trigger.y + trigger.height).toBeLessThan((await box('main h1')).y)
         await expect(page.locator('#section-menu')).toHaveText(new RegExp(`^${name}: .+`))
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-        // No icon-only Find or Menu button.
-        await expect(page.getByRole('button', { name: /^(Menu|Find .*)$/ })).toHaveCount(0)
+        // No icon-only Find or Menu button among the page's own controls; a catalogue specimen, such as the app bar's Menu, is not one.
+        await expect(page.getByRole('button', { name: /^(Menu|Find .*)$/ }).and(page.locator(':not(.component *)'))).toHaveCount(0)
       })
     }
 
