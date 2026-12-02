@@ -180,3 +180,154 @@ test('with only the package stylesheets, an app bar action takes the text colour
   expect(hovered).not.toBe(muted)
   expect(hovered).toBe(text)
 })
+
+// The formatting composer, from the package stylesheets alone, around the DOM CodeMirror 6 renders. CodeMirror's base
+// theme is copied from @codemirror/view 6.44.2 (src/theme.ts) and loads after conversation.css, as CodeMirror injects it
+// at runtime, scoped to its generated classes (here .ͼ1, and .ͼ2 for the light theme), so each override must win on
+// specificity, not order.
+const codeMirrorBase = `
+  .ͼ1 { position: relative !important; box-sizing: border-box; display: flex !important; flex-direction: column; }
+  .ͼ1.cm-focused { outline: 1px dotted #212121; }
+  .ͼ1 .cm-scroller { display: flex !important; align-items: flex-start !important; font-family: monospace; line-height: 1.4; height: 100%; overflow-x: auto; position: relative; z-index: 0; overflow-anchor: none; }
+  .ͼ1 .cm-content { margin: 0; flex-grow: 2; flex-shrink: 0; display: block; white-space: pre; word-wrap: normal; box-sizing: border-box; min-height: 100%; padding: 4px 0; outline: none; }
+  .ͼ1 .cm-lineWrapping { white-space: break-spaces; word-break: break-word; overflow-wrap: anywhere; flex-shrink: 1; }
+  .ͼ2 .cm-content { caret-color: black; }
+  .ͼ1 .cm-line { display: block; padding: 0 2px 0 6px; }
+  .ͼ1 .cm-placeholder { color: #888; display: inline-block; vertical-align: top; user-select: none; }`
+const field = (id: string, lines: string, { focused = false, attrs = '' } = {}) =>
+  `<div class="md-field"><div class="cm-editor ͼ1 ͼ2${focused ? ' cm-focused' : ''}"><div class="cm-scroller"><div class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" contenteditable="true" aria-label="Reply" aria-describedby="${id}-hint"${attrs}>${lines}</div></div></div></div>`
+const composer = (id: string, lines: string, { active = false, focused = false, open = false, attrs = '' } = {}) =>
+  `<div class="composer${active ? ' is-active' : ''}" id="${id}"><div class="composer-box">${field(id, lines, { focused, attrs })}<button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="${open}" aria-controls="${id}-format"><span aria-hidden="true">Aa</span></button><button data-slot="button" data-size="sm" data-icon-only type="button" aria-label="Send"><svg aria-hidden="true"><use href="#i-bold"/></svg></button></div>`
+  + `<div class="format-row" id="${id}-format" role="group" aria-label="Formatting">${['Bold', 'Italic', 'Code', 'Code block', 'List', 'Link'].map((name) => `<button class="quiet-action" type="button" aria-label="${name}"><svg aria-hidden="true"><use href="#i-bold"/></svg></button>`).join('')}<span class="format-hint">Markdown</span></div>`
+  + `<p class="composer-hint" id="${id}-hint">Saved to the board.</p></div>`
+const draft = '<div class="cm-line">Add it, but <span class="md-strong mk">**</span><span class="md-strong">merge</span><span class="md-strong mk">**</span> it, like <span class="mk">`</span><span class="md-code">devchat doctor</span><span class="mk">`</span> and <span class="md-link">the notes</span></div>'
+  + '<div class="cm-line md-fence"><span class="mk">```</span>json</div><div class="cm-line md-fence"><span class="md-code">"excludedCommands": []</span></div><div class="cm-line md-fence"><span class="mk">```</span></div>'
+const formatting = `<!doctype html><html lang="en"><head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>@layer ui-sdk, base, components;</style>
+  <link rel="stylesheet" href="language/tokens.css">
+  <link rel="stylesheet" href="language/ui-sdk.css">
+  <link rel="stylesheet" href="language/conversation.css">
+  <style>${codeMirrorBase}</style>
+  </head><body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bold" viewBox="0 0 16 16"><path d="M4.5 2.5h4a2.75 2.75 0 0 1 0 5.5h-4z"/></symbol></svg>
+  ${composer('idle', '<div class="cm-line"><span class="cm-placeholder" aria-hidden="true">Reply</span><br></div>')}
+  ${composer('active', draft, { active: true, focused: true })}
+  ${composer('open', '<div class="cm-line">Scroll for now.</div>', { active: true, open: true })}
+  ${composer('invalid', '<div class="cm-line">Push the fix</div>', { active: true, focused: true, attrs: ' aria-invalid="true"' })}
+  ${composer('long', '<div class="cm-line">A line of a long message</div>'.repeat(20), { active: true })}
+  ${composer('offline', '<div class="cm-line"><br></div>').replace('contenteditable="true"', 'contenteditable="false"')}
+  </body></html>`
+
+const openFormatting = async (target: Page) => {
+  await target.route(`${origin}**`, (route) => {
+    const path = new URL(route.request().url()).pathname.slice(1)
+    if (path === 'formatting.html') return route.fulfill({ contentType: 'text/html', body: formatting })
+    return route.fulfill({ path: new URL(path, root).pathname })
+  })
+  await target.goto(`${origin}formatting.html`)
+}
+
+const formattingState = (target: Page) => target.evaluate(() => {
+  const css = (selector: string) => getComputedStyle(document.querySelector(selector)!)
+  const size = (selector: string) => {
+    const { width, height } = document.querySelector(selector)!.getBoundingClientRect()
+    return { width, height }
+  }
+  const tokens = document.documentElement
+  const resolve = (value: string) => {
+    const probe = tokens.appendChild(document.createElement('i'))
+    probe.style.color = value
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  }
+  const scroller = document.querySelector('#long .cm-scroller')!
+  return {
+    muted: resolve('var(--color-muted)'),
+    accent: resolve('var(--color-accent)'),
+    error: resolve('var(--color-error)'),
+    well: resolve('var(--color-code)'),
+    idleField: size('#idle .md-field'),
+    outline: css('#active .cm-editor').outlineStyle,
+    font: { family: css('#active .cm-scroller').fontFamily, lineHeight: css('#active .cm-scroller').lineHeight, size: css('#active .cm-scroller').fontSize },
+    linePadding: css('#active .cm-line').padding,
+    contentPadding: css('#active .cm-content').paddingTop,
+    placeholder: css('#idle .cm-placeholder').color,
+    edges: { active: css('#active .composer-box').borderTopColor, invalid: css('#invalid .composer-box').borderTopColor, offline: css('#offline .composer-box').backgroundColor },
+    offlineOpacity: css('#offline .cm-content').opacity,
+    mark: { color: css('#active .mk.md-strong').color, weight: css('#active .mk.md-strong').fontWeight },
+    strong: css('#active span.md-strong:not(.mk)').fontWeight,
+    code: css('#active .md-code').fontFamily,
+    fence: { background: css('#active .md-fence').backgroundColor, radius: css('#active .md-fence').borderTopLeftRadius },
+    long: { height: size('#long .cm-editor').height, scrolls: scroller.scrollHeight > scroller.clientHeight },
+    rows: Object.fromEntries(['idle', 'active', 'open'].map((id) => [id, css(`#${id} .format-row`).display])),
+    toggles: Object.fromEntries(['idle', 'active', 'open'].map((id) => [id, css(`#${id} .format-toggle`).display])),
+    button: size('#active .format-row > .quiet-action'),
+    icon: size('#active .format-row > .quiet-action > svg'),
+    hint: css('#active .format-hint').display,
+    overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  }
+})
+
+test('with only the package stylesheets and CodeMirror’s base theme loaded after them, the formatting composer draws as specified', async ({ page: target }) => {
+  await target.setViewportSize({ width: 1280, height: 900 })
+  await openFormatting(target)
+  const got = await formattingState(target)
+  expect(got.idleField.height).toBe(28)
+  expect(got.outline).toBe('none')
+  expect(got.font.family).toMatch(/^Inter/)
+  expect(got.font.size).toBe('14px')
+  expect(parseFloat(got.font.lineHeight)).toBeCloseTo(20.3, 1)
+  expect(got.linePadding).toBe('0px')
+  expect(parseFloat(got.contentPadding)).toBeCloseTo((28 - 20.3) / 2, 1)
+  expect(got.placeholder).toBe(got.muted)
+  expect(got.edges.active).toBe(got.accent)
+  expect(got.edges.invalid).toBe(got.error)
+  expect(got.edges.offline).not.toBe('rgba(0, 0, 0, 0)')
+  expect(got.offlineOpacity).toBe('0.58')
+  expect(got.mark).toEqual({ color: got.muted, weight: '400' })
+  expect(got.strong).toBe('600')
+  expect(got.code).toMatch(/^"JetBrains Mono"/)
+  expect(got.fence).toEqual({ background: got.well, radius: '0px' })
+  expect(got.long.height).toBe(160)
+  expect(got.long.scrolls).toBe(true)
+  expect(got.rows).toEqual({ idle: 'none', active: 'flex', open: 'flex' })
+  expect(got.toggles).toEqual({ idle: 'none', active: 'none', open: 'none' })
+  expect(got.button).toEqual({ width: 28, height: 28 })
+  expect(got.icon).toEqual({ width: 16, height: 16 })
+  expect(got.hint).not.toBe('none')
+})
+
+test('with only the package stylesheets, a phone shows the formatting row only after Aa, at touch size', async ({ page: target }) => {
+  await target.setViewportSize({ width: 390, height: 844 })
+  await openFormatting(target)
+  const got = await formattingState(target)
+  expect(got.idleField.height).toBe(44)
+  // A flex item's inline-flex computes to flex.
+  expect(got.toggles).toEqual({ idle: 'none', active: 'flex', open: 'flex' })
+  expect(got.rows).toEqual({ idle: 'none', active: 'none', open: 'flex' })
+  expect(await target.evaluate(() => {
+    const { width, height } = document.querySelector('#open .format-row > .quiet-action')!.getBoundingClientRect()
+    const toggle = document.querySelector('#open .format-toggle')!.getBoundingClientRect()
+    return { button: { width, height }, toggle: { width: toggle.width, height: toggle.height } }
+  })).toEqual({ button: { width: 44, height: 44 }, toggle: { width: 44, height: 44 } })
+  expect(await target.evaluate(() => getComputedStyle(document.querySelector('#open .format-hint')!).display)).toBe('none')
+  expect(got.overflow).toBe(false)
+})
+
+test('with only the package stylesheets, the open format row wraps inside a 260px phone composer', async ({ page: target }) => {
+  await target.setViewportSize({ width: 320, height: 844 })
+  await openFormatting(target)
+  await target.addStyleTag({ content: 'body { padding: 0 30px; }' })
+  const got = await target.evaluate(() => {
+    const composer = document.querySelector('#open')!.getBoundingClientRect()
+    const buttons = [...document.querySelectorAll('#open .format-row > .quiet-action')].map((button) => button.getBoundingClientRect())
+    return {
+      composer: composer.width,
+      inside: buttons.every((button) => button.left >= composer.left - 0.5 && button.right <= composer.right + 0.5),
+      sizes: [...new Set(buttons.map((button) => `${button.width}x${button.height}`))],
+    }
+  })
+  expect(got).toEqual({ composer: 260, inside: true, sizes: ['44x44'] })
+})
