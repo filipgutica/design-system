@@ -171,8 +171,8 @@
 /* A mark stays in the text, muted and upright, even inside the bold or italic run it opens, so it comes last. */
 .md-field .mk { color: var(--color-muted); font-weight: var(--weight-regular); font-style: normal; }
 /* A fenced code block is a run of lines the host marks .md-fence: one square well, since each line is its own box. The
-   well reaches into the box's padding, so its text lines up with the other lines. */
-.composer-box .md-field .cm-line.md-fence { margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
+   well stays inside the scroller, which would clip it, so its text sits --space-1 in from the other lines. */
+.composer-box .md-field .cm-line.md-fence { padding-inline: var(--space-1); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
 
 /* The format row: quiet formatting buttons under the box while the composer is active (focus anywhere in it, or text in
    the field), so an idle composer is one line. On a phone the row waits for the Aa toggle, which sits before Send. */
