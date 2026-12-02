@@ -454,6 +454,12 @@ body { background: var(--color-bg); color: var(--color-text); }
   :where(:is(input:is([type="checkbox"], [type="radio"]), [role="switch"], [role="checkbox"], [role="radio"]):not(:disabled, [aria-disabled="true"], [data-disabled]) + label) { cursor: pointer; }
   /* The file input's chooser button is its own box, so it takes the input's cursor. */
   :where(input[type="file"]:not(:disabled, [aria-disabled="true"], [data-disabled]))::file-selector-button { cursor: inherit; }
+  /* An in-page jump (a link to #id, a contents row, a hash change) glides to its target, so the reader sees which
+     way the page went. Reduced motion keeps it instant, below. Script that moves the page for its own bookkeeping,
+     such as putting a position back, passes behavior: 'instant'. */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important; }
     /* A busy spinner slows instead of stopping, so the busy state stays visible. */

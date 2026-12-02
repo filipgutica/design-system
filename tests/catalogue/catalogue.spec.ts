@@ -188,7 +188,11 @@ test.describe('desktop', () => {
   test('the location follows a hash and scrolling', async ({ page }) => {
     await page.goto(`${url}#slider`)
     await expect(current(page)).toHaveText('Slider')
-    await page.evaluate(() => { location.hash = 'badge' })
+    // The jump glides, and Chromium finishes it over a wheel made on the way, so the reader scrolls once it lands.
+    await page.evaluate(() => new Promise((done) => {
+      addEventListener('scrollend', done, { once: true })
+      location.hash = 'badge'
+    }))
     await expect(current(page)).toHaveText('Badge')
     await page.mouse.move(900, 450)
     await page.mouse.wheel(0, 1600)
@@ -307,13 +311,12 @@ test.describe('desktop', () => {
   })
 
   test('a resize keeps a jump whose smooth scroll is still on its way', async ({ page }) => {
-    // The page scrolls smoothly under normal motion only where a site opts in, so the test opts in. The resize
+    // The tokens.css base scrolls the page smoothly under normal motion. The resize
     // fires after the hash change, which measures the jump again, and before the scroll arrives.
     // The viewport is tall enough that the page bottom clamps the jump, below the target's own landing.
     await page.setViewportSize({ width: 1280, height: 2400 })
     await page.goto(url)
     const startY = await page.evaluate(async () => {
-      document.documentElement.style.scrollBehavior = 'smooth'
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
       document.querySelector<HTMLAnchorElement>('#rail a[href="#page-type-and-helpers"]')!.click()
       await hashed
@@ -332,7 +335,6 @@ test.describe('desktop', () => {
     await page.setViewportSize({ width: 1280, height: 2400 })
     await page.goto(url)
     await page.evaluate(async () => {
-      document.documentElement.style.scrollBehavior = 'smooth'
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
       document.querySelector<HTMLAnchorElement>('#rail a[href="#page-type-and-helpers"]')!.click()
       await hashed
@@ -587,7 +589,7 @@ test.describe('tablet and phone', () => {
         await page.goto(url)
         // Scrolled by the reader, not by a deep link: WebKit on Linux scrolls back to a link's target when the
         // drawer opens, whatever takes focus.
-        await page.evaluate(() => new Promise((done) => { scrollTo(0, 5000); requestAnimationFrame(() => requestAnimationFrame(done)) }))
+        await page.evaluate(() => new Promise((done) => { scrollTo({ top: 5000, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)) }))
         const before = await page.evaluate(() => scrollY)
         expect(before).toBe(5000)
         await page.keyboard.press('/')

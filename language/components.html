@@ -2982,10 +2982,10 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
   };
   tablet.addEventListener('change', () => { place(); rebase(); });
   place();
-  // Moving the rail shifts the page under a deep link, so the target is scrolled back into place and its
-  // landing measured after the move.
+  // Moving the rail shifts the page under a deep link, so the target is put back in place at once, with no
+  // glide, and its landing measured after the move.
   if (location.hash) {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     jumpTo(location.hash.slice(1));
   }
   update();

@@ -245,7 +245,7 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
   - Order: skip link, banner (the header), local navigation, `main`, contentinfo. Focus follows that order. At tablet width the section rail's labelled trigger comes before `main`.
 - **Scroll offset.**
   - One offset: `html { scroll-padding-top }`, equal to any sticky bar plus `--space-4`. Sections do not set `scroll-margin-top`.
-  - Use `scroll-behavior: smooth` only under `prefers-reduced-motion: no-preference`.
+  - In-page jumps glide: the `tokens.css` base sets `html { scroll-behavior: smooth }` under `prefers-reduced-motion: no-preference`, and reduced motion keeps them instant. Script that moves the page for its own bookkeeping, such as putting a position back, passes `behavior: 'instant'`.
 - **Location tracking.**
   - The current section is the last tracked heading, in page order, whose top has passed the scroll-padding inset. At the bottom of the page, the last tracked heading is current.
   - After a jump (a click, a hash change, or a deep link), the target stays current until the reader scrolls away from where it landed.
