@@ -2236,7 +2236,7 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       options.forEach((option) => option.toggleAttribute('data-active', option === target));
       if (!target) { input.removeAttribute('aria-activedescendant'); return; }
       input.setAttribute('aria-activedescendant', target.id);
-      target.scrollIntoView({ block: 'nearest' });
+      target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
     // Shows the options that contain the query. Opening on the chosen label shows every option.
     const filter = (query) => {
@@ -2394,7 +2394,7 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       if (ends) list.dataset.clip = ends; else delete list.dataset.clip;
     };
     list.addEventListener('scroll', clip, { passive: true });
-    list.addEventListener('focusin', (e) => e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    list.addEventListener('focusin', (e) => e.target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }));
     new ResizeObserver(clip).observe(list);
   };
 
@@ -2615,7 +2615,7 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       menu.classList.remove('is-above');
       const room = menu.getBoundingClientRect();
       if (room.bottom > innerHeight && trigger.getBoundingClientRect().top - room.height - 4 >= 0) menu.classList.add('is-above');
-      menu.scrollIntoView({ block: 'nearest' });
+      menu.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       trigger.setAttribute('aria-expanded', 'true');
       items().at(index)?.focus();
     };

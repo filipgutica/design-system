@@ -544,7 +544,7 @@ test.describe('tablet and phone', () => {
     await page.keyboard.press('Escape')
     await expect(page.locator('#nav-drawer')).toBeHidden()
     expect(await page.evaluate(() => scrollY)).toBe(before)
-    await page.evaluate(() => scrollTo(0, 0))
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
     await page.locator('#section-menu').click()
     await expect(page.locator('#nav-drawer')).toBeVisible()
     expect(await page.evaluate(() => scrollY)).toBe(0)
@@ -1805,3 +1805,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await context.close()
   })
 }
+
+test('docs.html keeps a clicked section current through its smooth jump, even when the page end stops it short', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto(new URL('docs.html', url).href)
+  const rail = page.getByRole('navigation', { name: 'On this page' })
+  await rail.getByRole('link', { name: 'Structure', exact: true }).click()
+  // Wait until the glide lands: the page holds still for three frames.
+  await page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done))
+    for (let still = 0, last = scrollY; still < 3;) { await frame(); still = scrollY === last ? still + 1 : 0; last = scrollY }
+  })
+  await expect(rail.locator('[aria-current="location"]')).toHaveText('Structure')
+})
