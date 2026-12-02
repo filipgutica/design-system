@@ -72,23 +72,25 @@
 /* The body sits in a list item of the stream, so its bullets are set, not left to the nested-list default. */
 .msg-body :where(ul) { list-style-type: disc; }
 .msg-body :where(ul ul) { list-style-type: circle; }
+.msg-body :where(ol) { list-style-type: decimal; }
 .msg-body li + li { margin-top: 0.125rem; }
 /* A component inside the body keeps its own row spacing. */
 .tool-body li + li { margin-top: 0; }
-/* A task list item: its checkbox takes the marker's place. The renderer makes it disabled, and a browser greys a disabled
+/* A task list item: its checkbox takes the marker's place, as the item's first child, or its first paragraph's in a loose list. The renderer makes it disabled, and a browser greys a disabled
    native box, so it is drawn here, as the checkbox is, at full strength: it is a mark, not a control the reader can use. */
-.msg-body li:has(> input[type="checkbox"]:first-child) { list-style: none; }
-.msg-body li > input[type="checkbox"]:first-child { appearance: none; display: inline-grid; place-items: center; width: 0.875rem; height: 0.875rem; margin-block: 0; margin-inline: -1.25rem var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface-raised); vertical-align: -0.125rem; }
-.msg-body li > input[type="checkbox"]:first-child:checked { border-color: var(--color-accent); background: var(--color-accent); }
-.msg-body li > input[type="checkbox"]:first-child:checked::before { content: ""; width: 4px; height: 7px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.msg-body li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child) { list-style: none; }
+.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child { appearance: none; display: inline-grid; place-items: center; width: 0.875rem; height: 0.875rem; margin-block: 0; margin-inline: -1.25rem var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface-raised); vertical-align: -0.125rem; }
+.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child:checked { border-color: var(--color-accent); background: var(--color-accent); }
+.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child:checked::before { content: ""; width: 4px; height: 7px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .msg-body code { padding: 0.0625rem 0.25rem; border-radius: var(--radius-mark); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
 /* A code block wraps its lines rather than scroll, so it needs no Tab stop and a phone reader never pans inside it. */
 .msg-body pre { padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-code); color: var(--color-code-text); font-size: var(--text-code); line-height: var(--leading-tight); white-space: pre-wrap; }
 .msg-body pre code { padding: 0; border-radius: 0; background: none; }
 .msg-body blockquote { padding-inline-start: var(--space-3); border-inline-start: 2px solid var(--color-border); color: var(--color-muted); }
 .msg-body hr { border: 0; border-top: 1px solid var(--color-border-subtle); }
-/* A table's cells wrap, so it fits the body's width; the body breaks a long word anywhere. */
-.msg-body table { border-collapse: collapse; font-size: var(--text-sm); }
+/* A table takes the body's width and splits it between its columns, whose cells wrap, so even a wide table fits on a
+   phone; the body breaks a long word anywhere. */
+.msg-body table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-sm); }
 .msg-body :is(th, td) { padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border-subtle); text-align: start; vertical-align: top; }
 .msg-body th { font-weight: var(--weight-semibold); }
 
@@ -101,6 +103,7 @@
 .answered[open] > summary { margin-bottom: var(--space-1); }
 /* The link after a list that shows its closed items, such as "Show 5 resolved". */
 .row-more { margin: var(--space-1) 0 0; padding-inline: var(--space-2); font-size: var(--text-sm); }
+.row-more > a { display: inline-flex; align-items: center; min-height: var(--control-sm); }
 
 /* ---------- Hover toolbar ---------- */
 /* A floating strip at the row's top right. Its buttons sit 4px inside its outer edge, so their corners are the
@@ -191,7 +194,9 @@ a.row-text:focus-visible { outline: none; }
    name, and an optional action such as Search. Wider screens show the sidebar instead, so it hides there. */
 .appbar { display: flex; align-items: center; gap: var(--space-1); min-height: 3rem; padding: 0.125rem var(--space-2); border-bottom: 1px solid var(--color-border-subtle); }
 .appbar > :is(h1, h2, h3, h4) { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
-.appbar > .quiet-action { flex: none; width: var(--control-touch); height: var(--control-touch); padding: 0; color: var(--color-muted); }
+.appbar > .quiet-action { flex: none; width: var(--control-touch); height: var(--control-touch); padding: 0; }
+/* :where keeps the muted rest below the quiet action's hover colour. */
+:where(.appbar) > .quiet-action { color: var(--color-muted); }
 /* Inset: the 44px action nearly fills the bar, so an outer ring would cross its rule. */
 .appbar > .quiet-action:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 .appbar > .quiet-action > svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -209,9 +214,9 @@ a.row-text:focus-visible { outline: none; }
   /* The selected list row loses its fill too, so it takes the same leading border. */
   .rows > li[aria-current="true"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-2) - 2px); }
   .row-check { border-color: CanvasText; }
-  .msg-body li > input[type="checkbox"]:first-child { border-color: CanvasText; }
-  .msg-body li > input[type="checkbox"]:first-child:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
-  .msg-body li > input[type="checkbox"]:first-child:checked::before { border-color: HighlightText; }
+  .msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child { border-color: CanvasText; }
+  .msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child:checked::before { border-color: HighlightText; }
 }
 
 /* ---------- Tablet and phone ---------- */

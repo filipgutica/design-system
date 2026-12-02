@@ -602,7 +602,7 @@ test.describe('tablet and phone', () => {
 
     test('the live drawer specimen closes on a click outside and focuses its button', async ({ page }) => {
       await page.goto(url)
-      const button = page.locator('[data-open="live-drawer"]')
+      const button = page.locator('#drawer [data-open="live-drawer"]')
       await button.click()
       await expect(page.locator('#live-drawer')).toBeVisible()
       await page.mouse.click(outside.x, outside.y)
@@ -932,7 +932,7 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
   '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.group-toggle', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
-  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body li > input[type="checkbox"]:first-child'],
+  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
@@ -1392,6 +1392,18 @@ test.describe('segmented control alignment', () => {
 // that the arrow keys resize from 20rem to 40rem. Neither shows on a touch-width screen.
 // The thread panel's live demo; the resolved specimen beside it is inert.
 const liveThread = '#thread-panel .state:not([inert]) > .thread-demo'
+
+test('the app bar specimen’s Menu opens the navigation drawer and says so, and closing it says it is closed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(url)
+  const menu = page.locator('#app-bar .appbar [aria-label="Menu"]').first()
+  await menu.click()
+  await expect(page.locator('#live-drawer')).toHaveAttribute('open', '')
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#live-drawer')).not.toHaveAttribute('open', '')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
 
 test.describe('conversation keyboard', () => {
   test.use({ viewport: { width: 1280, height: 900 } })

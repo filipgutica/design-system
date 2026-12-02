@@ -64,7 +64,7 @@ test('with only the package stylesheets, both icons take the system text colour 
 // (data-slot="button"), as devchat renders them: the message body's Markdown, the answer actions, a list row, and the app bar.
 const quieter = `<!doctype html><html lang="en"><head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>@layer ui-sdk, base, components;</style>
+  <style>@layer ui-sdk, base, components; @layer base { ol, ul { list-style: none; } }</style>
   <link rel="stylesheet" href="language/tokens.css">
   <link rel="stylesheet" href="language/ui-sdk.css">
   <link rel="stylesheet" href="language/feedback.css">
@@ -73,10 +73,11 @@ const quieter = `<!doctype html><html lang="en"><head>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></symbol></svg>
   <div class="appbar"><button class="quiet-action" type="button" aria-label="Menu" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button><h1>A channel name long enough to end in an ellipsis on a phone screen</h1></div>
   <ol class="stream"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="tag">Blocked on you</span><time>Today 18:42</time></div>
-    <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li></ul><pre><code>${'x'.repeat(400)}</code></pre>
+    <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li></ul><ol><li>first</li></ol><ul><li><p><input type="checkbox" checked disabled aria-label="a loose task"> a loose task</p></li></ul><pre><code>${'x'.repeat(400)}</code></pre>
+    <table><tr>${'<th>Column</th>'.repeat(12)}</tr><tr>${'<td>value</td>'.repeat(12)}</tr></table>
     <div class="answers"><button data-slot="button" data-variant="secondary" data-size="sm" type="button">Yes</button><button data-slot="button" data-variant="secondary" data-size="sm" type="button">No</button><a class="reply" href="#x">Reply</a></div></div></div></li></ol>
   <details class="answered"><summary>You answered 2</summary></details>
-  <ul class="rows" aria-label="Work items"><li><span class="row-check" aria-hidden="true"></span><a class="row-text" href="#x">${'A long work item title '.repeat(20)}</a><span class="row-meta">PR #318</span></li></ul>
+  <ul class="rows" aria-label="Work items"><li><span class="row-check" aria-hidden="true"></span><a class="row-text" href="#x">${'A long work item title '.repeat(20)}</a><span class="row-meta">PR #318</span></li></ul><p class="row-more"><a href="#x">Show 5 resolved</a></p>
   </body></html>`
 
 const openQuieter = async (target: Page) => {
@@ -100,9 +101,11 @@ test('with only the package stylesheets, the message body, answers, answered sum
     const cover = getComputedStyle(link, '::after')
     return {
       heading: css('.msg-body h1').fontSize, body: css('.msg-body p').fontSize,
-      codeFill: css('.msg-body p code').backgroundColor, codeToken: css('.msg-body p code').getPropertyValue('--color-code').trim(),
+      codeFill: css('.msg-body p code').backgroundColor,
       listLink: css('.msg-body li a').textDecorationLine,
       taskMarker: css('.msg-body li:has(> input)').listStyleType,
+      looseTask: { marker: css('.msg-body li:has(> p > input)').listStyleType, box: css('.msg-body li > p > input').appearance },
+      ordered: css('.msg-body ol').listStyleType, bullets: css('.msg-body ul').listStyleType,
       preWraps: css('.msg-body pre').whiteSpace, preFits: document.querySelector('.msg-body pre')!.scrollWidth <= document.querySelector('.msg-body pre')!.clientWidth,
       answersGap: no.left - yes.right, buttonHeight: yes.height,
       chevron: css('.answered > summary', '::before').content,
@@ -116,6 +119,9 @@ test('with only the package stylesheets, the message body, answers, answered sum
   expect(got.codeFill).not.toBe('rgba(0, 0, 0, 0)')
   expect(got.listLink).toBe('underline')
   expect(got.taskMarker).toBe('none')
+  // A loose list puts the box in a paragraph; a host's base reset leaves the Markdown lists' markers alone.
+  expect(got.looseTask).toEqual({ marker: 'none', box: 'none' })
+  expect([got.ordered, got.bullets]).toEqual(['decimal', 'disc'])
   expect(got).toMatchObject({ preWraps: 'pre-wrap', preFits: true, answersGap: 8, buttonHeight: 28, chevron: '""' })
   expect(got.rowHeight).toBe(36)
   expect(got.rowText).toEqual({ ellipsis: 'ellipsis', clipped: true })
@@ -142,6 +148,7 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
       title: { ellipsis: getComputedStyle(title).textOverflow, clipped: title.scrollWidth > title.clientWidth },
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       row: document.querySelector('.rows > li')!.getBoundingClientRect().height,
+      more: document.querySelector('.row-more > a')!.getBoundingClientRect().height,
     }
   })
   expect(got).toEqual({
@@ -151,5 +158,19 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
     title: { ellipsis: 'ellipsis', clipped: true },
     overflow: false,
     row: 44,
+    more: 44,
   })
+})
+
+test('with only the package stylesheets, an app bar action takes the text colour on hover', async ({ page: target }) => {
+  await target.setViewportSize({ width: 390, height: 844 })
+  await openQuieter(target)
+  const menu = target.locator('.appbar > .quiet-action')
+  const muted = await menu.evaluate((el) => getComputedStyle(el).color)
+  await menu.hover()
+  // The colour eases over --duration-fast; read it where the transition ends.
+  await menu.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
+  const [hovered, text] = await menu.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(document.querySelector('.author')!).color])
+  expect(hovered).not.toBe(muted)
+  expect(hovered).toBe(text)
 })
