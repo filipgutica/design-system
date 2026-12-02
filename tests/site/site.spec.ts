@@ -634,7 +634,11 @@ for (const width of [390, 320]) {
       await page.goto('foundations.html')
       const trigger = page.locator('#section-menu')
       await expect(trigger).toHaveText('Foundations: Identity inputs')
-      await page.goto('foundations.html#motion')
+      // The jump glides, and Chromium finishes it over a wheel made on the way, so the reader scrolls once it lands.
+      await page.evaluate(() => new Promise((done) => {
+        addEventListener('scrollend', done, { once: true })
+        location.hash = 'motion'
+      }))
       await expect(trigger).toHaveText(`Foundations: ${await page.locator('#rail a[href="#motion"]').textContent()}`)
       await page.mouse.move(200, 500)
       await page.mouse.wheel(0, -100000)
@@ -691,7 +695,7 @@ test.describe('phone drawer, outside it', { tag: '@webkit' }, () => {
       await page.goto('components.html')
       // Scrolled by the reader, not by a deep link: WebKit on Linux scrolls back to a link's target when the
       // drawer opens, whatever takes focus.
-      await page.evaluate(() => new Promise((done) => { scrollTo(0, 5000); requestAnimationFrame(() => requestAnimationFrame(done)) }))
+      await page.evaluate(() => new Promise((done) => { scrollTo({ top: 5000, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)) }))
       const before = await page.evaluate(() => scrollY)
       expect(before).toBe(5000)
       await page.keyboard.press('/')

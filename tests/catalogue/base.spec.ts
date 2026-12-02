@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-// The base rules tokens.css ships on its own, with no component styles: the tablet touch sizes and the pointer cursor.
+// The base rules tokens.css ships on its own, with no component styles: the tablet touch sizes, the pointer cursor,
+// and smooth in-page jumps.
 const tokens = decodeURIComponent(new URL('../../language/tokens.css', import.meta.url).pathname)
 
 test.describe('tokens.css base', () => {
@@ -51,4 +52,25 @@ test.describe('tokens.css base', () => {
       wrapping: 'pointer', 'wrapping-disabled': 'default', switch: 'pointer', following: 'pointer', 'following-disabled': 'default', plain: 'default',
     })
   })
+
+  for (const { reducedMotion, behavior } of [{ reducedMotion: 'no-preference', behavior: 'smooth' }, { reducedMotion: 'reduce', behavior: 'auto' }] as const) {
+    test(`with reduced motion ${reducedMotion}, a jump to a section scrolls the page with ${behavior} behavior`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.setViewportSize({ width: 800, height: 600 })
+      await page.setContent('<a href="#end">End</a><div style="height: 4000px"></div><h2 id="end">End</h2><div style="height: 600px"></div>')
+      await page.addStyleTag({ path: tokens })
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe(behavior)
+      // The glide shows as positions between the start and the target on the frames after the click.
+      const path = await page.evaluate(async () => {
+        const frame = () => new Promise((done) => requestAnimationFrame(done))
+        document.querySelector('a')!.click()
+        const ys: number[] = []
+        for (let i = 0; i < 6; i++) { await frame(); ys.push(Math.round(scrollY)) }
+        return ys
+      })
+      const target = await page.evaluate(() => Math.round(document.getElementById('end')!.getBoundingClientRect().top + scrollY))
+      if (behavior === 'smooth') expect(path.some((y) => y > 0 && y < target)).toBe(true)
+      else expect(path.every((y) => y === target)).toBe(true)
+    })
+  }
 })
