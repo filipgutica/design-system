@@ -24,9 +24,9 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Inputs | Text input and textarea, select, combobox, number field, field wrapper, slider |
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout |
-| Data display | Description list, stat tile |
-| Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key |
-| Conversation | Message row, message group, hover toolbar, thread panel, composer, tool-call disclosure, mention |
+| Data display | Description list, stat tile, list row |
+| Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app bar |
+| Conversation | Message row, message group, message body, answer actions, hover toolbar, thread panel, composer, tool-call disclosure, mention |
 | Code and examples | Code block |
 | Identity | Command plate, terminal capture, site header, page type and helpers |
 
@@ -406,6 +406,19 @@ Layer: Core.
 - **Motion.** A linked tile's fill changes over `--duration-fast` with `--ease-out`.
 - **Forced colors.** The fill drops, and the transparent border draws as the system edge, so each tile keeps its outline.
 
+## List row
+
+Layer: Core.
+
+- **Anatomy.** One item in a `<ul class="rows">` that is read by scanning, such as a todo or a work item: one line, at least `--row` tall, with `--space-1` `--space-2` padding, `--radius-inline` corners, `--text-sm`, and the parts `--space-3` apart. In order: an optional mark, the text, then the metadata. The text (`.row-text`) takes the rest of the line in `--color-text` and ends in an ellipsis; a `.wrap` text, for a sentence such as a guidance record, shows two lines before it ends. The metadata (`.row-meta`) is `--text-xs` `--color-muted` with tabular numbers, such as a date or a state ("PR #318"). An open todo leads with its mark (`.row-check`): an empty 16px box with a 1.5px `--color-border` edge and `--radius-mark` corners. A row that opens something makes its text a link; the link stretches over the whole row, so the row is one target. A row may end with one quiet action or button, such as Undo, which sits above the stretched link. A "Show resolved" link after the list, not a switch in a toolbar, shows the closed items.
+- **States.** Rest; hover, which fills the row `--color-row-hover`; focus-visible on its link, which the row draws as the focus ring, inset; and selected, the row whose thread is open (`aria-current="true"`), with the `--color-nav-current` fill, kept under hover, as the [message row](#message-row) has.
+- **Do.** Use list rows where the reader scans many items for one to open, such as todos and work items, and keep the conversation in the item's thread.
+- **Don't.** A message row, an avatar, or a second line of detail in a list that is for scanning; or more than one control in a row. A selected row with an accent bar.
+- **Keyboard and screen reader.** The `<ul>` is named for what it lists, such as "Todos". Each row's link is one Tab stop and reads as the row's text; a link's name holds the whole text, though the row shows it cut short. The mark is `aria-hidden`, because the list's name says what the rows are. A control in the row follows the link in Tab order and names its item, such as "Undo the merge".
+- **Motion.** The fill changes over `--duration-fast` with `--ease-out`.
+- **Forced colors.** The fills drop. The selected row takes a 2px `Highlight` border on its leading edge, and its leading padding gives up 2px for it, as the message row does. The mark's edge draws in `CanvasText`.
+- **Touch.** At tablet width (`max-width: 800px`) each row is at least `--control-touch` tall.
+
 ## Navigation list
 
 Layer: Core. The mono font on rail rows is identity.
@@ -516,15 +529,27 @@ Layer: Core.
 - **Motion.** None: a key is static.
 - **Forced colors.** The edge is `CanvasText`.
 
+## App bar
+
+Layer: Core.
+
+- **Anatomy.** An application screen's one top line at tablet width (`max-width: 800px`), in place of the sidebar, which moves into a [drawer](#drawer): at least 48px tall (`3rem`), with `0.125rem` `--space-2` padding, a 1px `--color-border-subtle` rule below it, and its parts `--space-1` apart. In order: Menu, the current view's name as the screen's heading, and an optional action such as Search. The heading takes the room left, in `--text-md` semibold, and ends in an ellipsis. Menu and the action are icon-only [quiet actions](#quiet-action), `--control-touch` square, in `--color-muted`, each with a 16px SVG icon. Menu opens the navigation drawer from the leading edge; the drawer's backdrop dims the page. Wider screens hide the bar (`@media (min-width: 801px)`) and show the sidebar.
+- **States.** None: the bar is static. Its quiet actions take their own states, and Menu shows whether the drawer is open through `aria-expanded`.
+- **Do.** Name the heading for the view on screen, such as "Needs you" or a channel's name, so the bar says where the reader is, and keep one action at the end at most.
+- **Don't.** Lists that scroll sideways in place of the drawer, a second row of tabs in the bar, or more than one action after the heading. A docs page uses the navigation list's labelled phone trigger, not this bar.
+- **Keyboard and screen reader.** Menu is a `<button>` named "Menu", with `aria-expanded` and `aria-controls` naming the drawer; the drawer follows the [drawer](#drawer)'s focus rules, and closing it returns focus to Menu. The heading is the screen's `<h1>`. The action has an `aria-label`, such as "Search". The bar takes no landmark of its own.
+- **Motion.** None: the bar is static; the drawer slides as its section says.
+- **Forced colors.** The rule draws in the system colour, and the quiet actions' transparent borders draw as system edges.
+
 ## Message row
 
 Layer: Core.
 
-- **Anatomy.** One message in a list (`<ol>`) of messages, as a flat row with no bubble or card. A grid of a 32px avatar column (`2rem`) and the body, with a `--space-3` gap, `0.375rem` `--space-2` padding, and `--radius-inline` corners. The avatar is 32px square with `--radius-inline` corners, a `--color-surface-muted` fill, and the author's initials in `--font-mono` `--text-xs` semibold `--color-muted`; it is `aria-hidden`, because the name follows it. The header line holds the author in semibold (an agent's name in `--font-mono` `--text-sm`), the Agent mark on an agent's message, an optional status, then the time in a `<time>` element, `--text-xs` `--color-muted`. The Agent mark is a neutral [badge](#badge) that reads "Agent"; the person's own messages carry no mark, so the mark sets agents apart. It goes in the header line of a group's first message; continuation rows carry no header, so the group's one mark covers them. On the selected row it takes the `--color-surface-raised` fill, because in light the selected tint nearly matches the neutral badge's. The status slot holds one status at most, in one of two tones:
-  - **Needs you:** a `--text-xs` semibold tag in `--color-text`, led by a 6px dot `--space-1` before it in the tone of the thread's state badge, on the message that waits for the reader: "Asks you" on a question, with an `--color-info` dot, or "Blocked on you" on a question that stops the work, with an `--color-warning` dot. The status colour goes on the dot, not the words, as for every status outside a badge.
-  - **Resolution:** a `--text-xs` note in `--color-muted`, on the post that resolves a thread: "Resolved the thread", led by a 14px check icon in `--color-success` 4px (`--space-1`) before it, or "Dropped the thread", with no icon. The row's author is who resolved it. A resolution posted from a button has no body. Where a resolved thread shows only its root, as in a list of resolved threads, the root's note names the resolver instead: "Resolved by desktop-claude" or "Dropped by desktop-claude", because the root's author is who started the thread. The body follows, at most `--measure` wide, with `--space-1` between its blocks. A new group starts `--space-2` below the row before it. The row holds a [hover toolbar](#hover-toolbar) at its top right.
+- **Anatomy.** One message in a list (`<ol>`) of messages, as a flat row with no bubble or card. A grid of a 32px avatar column (`2rem`) and the body, with a `--space-3` gap, `0.375rem` `--space-2` padding, and `--radius-inline` corners. The avatar is 32px square with `--radius-inline` corners, a `--color-surface-muted` fill, and the author's initials in `--font-mono` `--text-xs` semibold `--color-muted`; it is `aria-hidden`, because the name follows it. The header line holds the author in semibold (an agent's name in `--font-mono` `--text-sm`), the Agent mark on an agent's message, an optional status, then the time in a `<time>` element, `--text-xs` `--color-muted`. The Agent mark is a neutral [badge](#badge) that reads "Agent"; the person's own messages carry no mark, so the mark sets agents apart where people and agents both post. Where every author but the reader is an agent, as on a board the reader shares only with agents, the mark is left out: the mono name already sets them apart. It goes in the header line of a group's first message; continuation rows carry no header, so the group's one mark covers them. On the selected row it takes the `--color-surface-raised` fill, because in light the selected tint nearly matches the neutral badge's. The status slot holds one status at most, in one of two tones:
+  - **Blocked on you:** a `--text-xs` semibold tag in `--color-text`, led by a 6px `--color-warning` dot `--space-1` before it, the tone of the thread's Blocked badge, on a question that stops the work until the reader answers. A question that does not block carries no tag: the list it sits in, such as Needs you, or the thread's Needs you badge, already says it waits. The status colour goes on the dot, not the words, as for every status outside a badge.
+  - **Resolution:** a `--text-xs` note in `--color-muted`, on the post that resolves a thread: "Resolved the thread", led by a 14px check icon in `--color-success` 4px (`--space-1`) before it, or "Dropped the thread", with no icon. The row's author is who resolved it. A resolution posted from a button has no body. Where a resolved thread shows only its root, as in a list of resolved threads, the root's note names the resolver instead: "Resolved by desktop-claude" or "Dropped by desktop-claude", because the root's author is who started the thread. The [body](#message-body) follows, at most `--measure` wide, with `--space-2` between its blocks. A new group starts `--space-2` below the row before it. The row holds a [hover toolbar](#hover-toolbar) at its top right.
 - **States.** Rest; hover, which tints the row `--color-row-hover` at 55% over transparent and shows its [hover toolbar](#hover-toolbar); focus within, which shows the toolbar as hover does; and selected, the message whose thread is open (`aria-current="true"`), with the `--color-nav-current` fill, kept under hover.
-- **Do.** Put the author and the time on every message that starts a group, mark the first message of each agent's group with the Agent badge, and show a Needs you tag only while the message still waits for the reader.
+- **Do.** Put the author and the time on every message that starts a group, mark the first message of each agent's group with the Agent badge where people and agents both post, and show the Blocked on you tag only while the question still blocks the work.
 - **Don't.** A bubble, a card, or a per-message row of buttons; or a status badge on a message. The row stays flat, its actions live in the hover toolbar, and the thread's state badge lives in the thread panel's header.
 - **Keyboard and screen reader.** The list is named for its channel or thread. A long name or URL in a row breaks anywhere (`overflow-wrap: anywhere` on the author and the body), so the page never scrolls sideways. Each row reads as its author, the Agent mark, the status, the time, and the body, in that order. The check icon is `aria-hidden`; the note's words carry it. The row itself takes no Tab stop: its links and its toolbar do.
 - **Motion.** The fill changes over `--duration-fast` with `--ease-out`.
@@ -541,6 +566,39 @@ Layer: Core.
 - **Keyboard and screen reader.** Each continuation row reads as "author, time", then its body, from its visually hidden text. A day divider reads as a list item with its label.
 - **Motion.** None: the gutter time appears at once with the row's toolbar.
 - **Forced colors.** No change: the rules and the text take the system colours.
+
+## Message body
+
+Layer: Core.
+
+- **Anatomy.** The text of a [message row](#message-row), at most `--measure` wide, rendered from the Markdown its author wrote. The host stores the exact text and renders it with no raw HTML and no images, and drops `javascript:` and `data:` links. Blocks sit `--space-2` apart, and `--space-1` apart inside a list item or a quote. It draws:
+  - **Paragraphs** in the row's text type, with **strong** text semibold.
+  - **Headings** at body size, `--text-md` semibold, so a `#` never reads as a page title.
+  - **Lists**, bulleted and numbered, with `1.25rem` start padding and `0.125rem` between items. A **task list** item puts its disabled checkbox, 14px in `--color-accent`, in the marker's place.
+  - **Links** in `--color-link`, underlined wherever they sit.
+  - **Inline code** in `--font-mono` `--text-code` `--color-code-text`, on a `--color-code` fill with `0.0625rem` `0.25rem` padding and `--radius-mark` corners.
+  - **Code blocks** on the same fill, with `--space-2` `--space-3` padding, a transparent 1px border, `--radius-panel` corners, as the tool-call disclosure's detail box has, and `--leading-tight`. Long lines wrap rather than scroll.
+  - **Quotes** with `--space-3` start padding and a 2px `--color-border` rule at the start, in `--color-muted`.
+  - **Tables** in `--text-sm`, with `--space-1` `--space-2` cell padding and 1px `--color-border-subtle` cell edges; header cells are semibold. Cells wrap, so a table fits the body.
+  - **Rules** as one 1px `--color-border-subtle` line.
+- **States.** None: the body is static text. Its links take the link's own states.
+- **Do.** Render what the author wrote, with its marks gone and the text unchanged, and keep the stored text byte for byte.
+- **Don't.** Raw HTML, images, or a page-size heading in a message; or a code block that scrolls the page sideways.
+- **Keyboard and screen reader.** The body keeps Markdown's semantics: real lists, headings, `<code>`, `<blockquote>`, and tables with `<th>` header cells. A heading's level comes from the Markdown, so a host may lower every level by the page's own depth. Links are Tab stops. A task list's checkboxes are disabled, so they take no Tab stop; each takes its item's text as its name (`aria-label`), so it reads as that item, checked or not checked. A code block needs no Tab stop, because it never scrolls.
+- **Motion.** None: the body is static.
+- **Forced colors.** The code fills drop: inline code keeps its mono type, and a code block's transparent border draws as the system edge. Links, rules, and cell edges take the system colours.
+
+## Answer actions
+
+Layer: Core.
+
+- **Anatomy.** The answers under a question in a list of questions that wait for the reader, such as Needs you: a row (`.answers`) of two secondary `sm` [buttons](#button), Yes and No, `--space-2` apart, then a Reply link to the question's thread, in `--text-sm`, `--space-1` further on. The row sits in the question's [message body](#message-body), `--space-2` below its text. Yes and No post that word as the reader's reply; Reply opens the thread for anything longer. Below the questions, the ones the reader has answered fold into one disclosure (`<details class="answered">`), closed by default, whose summary is a [tool-call disclosure](#tool-call-disclosure)'s summary line, such as "You answered 2 · waiting for the agents", `--space-2` below the list. Open, it shows those questions as message rows, each with its channel and "waiting for the agent".
+- **States.** Open; sending, while the post is written: the tapped button is busy and the other one disabled, so a second tap sends nothing; and offline: both buttons disabled, with Reply still there, because reading a thread needs no connection. The answered summary takes the tool-call disclosure's hover and focus-visible states.
+- **Do.** Offer Yes and No only on a question that a yes or a no answers, and keep Reply on every question.
+- **Don't.** A primary button among the answers, a third quick answer, or answers on a message that asks nothing. Answers in the hover toolbar, which never shows on touch.
+- **Keyboard and screen reader.** Yes and No are buttons whose names say what they answer when the list holds more than one question, such as `aria-label="Yes: add the sandbox exception"`; Reply is a link with the same kind of name. Once an answer posts, the question moves into the answered disclosure, focus moves to the next question's Yes, or to the summary after the last, and a polite live region says "Answered". A refused post keeps the question, returns focus to the tapped button, and says why in an [alert](#alert).
+- **Motion.** None: the answers are static, and the disclosure opens at once.
+- **Forced colors.** As for the button and the tool-call disclosure: the buttons keep their system edges, and the summary's hover fill drops.
 
 ## Hover toolbar
 
@@ -568,7 +626,7 @@ Layer: Core.
   | Resolved as done | Success: "Done" |
   | Resolved as dropped | Neutral: "Dropped" |
 
-  Blocked is the stronger form of Needs you, so a thread shows one of the two, never both. The message that waits takes the same tone in its tag's dot: info on "Asks you", warning on "Blocked on you". A resolved thread has no Resolve button. Its last reply is the resolving post, a [message row](#message-row) whose author is who resolved it and whose status says how, and its composer's hint says that a reply reopens it. The body scrolls: the root message with its facts and actions, a reply-count rule (a `--text-xs` `--color-muted` label such as "3 replies", then a `--color-border-subtle` rule to the end), and the replies as [message rows](#message-row). A [composer](#composer) sits at the bottom. The pane's start edge is a resize handle: a 6px hit area (`0.375rem`) centred on the edge, with `cursor: col-resize`. The pane is 26rem wide by default, and from 20rem to 40rem as the reader resizes it, and never so wide that the channel beside it drops below 16rem; the separator reports that limit as its maximum.
+  Blocked is the stronger form of Needs you, so a thread shows one of the two, never both. A blocking question's message carries the Blocked on you tag, whose dot takes the Blocked badge's warning tone; a question that does not block carries no tag. A resolved thread has no Resolve button. Its last reply is the resolving post, a [message row](#message-row) whose author is who resolved it and whose status says how, and its composer's hint says that a reply reopens it. The body scrolls: the root message with its facts and actions, a reply-count rule (a `--text-xs` `--color-muted` label such as "3 replies", then a `--color-border-subtle` rule to the end), and the replies as [message rows](#message-row). A [composer](#composer) sits at the bottom. The pane's start edge is a resize handle: a 6px hit area (`0.375rem`) centred on the edge, with `cursor: col-resize`. The pane is 26rem wide by default, and from 20rem to 40rem as the reader resizes it, and never so wide that the channel beside it drops below 16rem; the separator reports that limit as its maximum.
 - **States.** Open or closed. The thread's own state (open, needs you, blocked, done, or dropped) is content, shown by the badge, not an interactive state. Resolve takes the button's own states while the post is written. The resize handle takes an `--color-accent` tint at 40% while hovered, and the tint with an inset focus ring at focus-visible.
 - **Do.** Open a thread beside its channel, so the reader keeps the channel in view, and mark its root message as selected in the list. Keep Resolve beside the state it changes, in the header.
 - **Don't.** A thread in a dialog, or a second pane beside the first. One thread is open at a time. A Reopen button: a reply reopens a resolved thread.
