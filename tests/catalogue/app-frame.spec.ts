@@ -70,9 +70,10 @@ test('the catalogue rail spaces its groups --space-6 apart', async ({ page }) =>
   expect((await box(groups.nth(1))).top - (await box(groups.nth(0))).bottom).toBeCloseTo(24, 1)
 })
 
-test('in the application example, a group label starts where its rows’ text starts, after their icons', async ({ page }) => {
+for (const fontSize of ['16px', '24px']) test(`in the application example, a group label starts where its rows’ text starts, after their icons, at a ${fontSize} root`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(new URL('../../language/reference.html', import.meta.url).href)
+  await page.evaluate((size) => { document.documentElement.style.fontSize = size }, fontSize)
   const starts = await page.locator('.sidebar .navlist[role="group"]').evaluate((group) => {
     const textStart = (el: Element) => {
       const node = [...el.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!
