@@ -17,7 +17,7 @@ const preview = (id, mode) => {
         <div class="spec-row"><button class="btn" type="button">${icon('plus')}New monitor</button><button class="btn secondary" type="button">Cancel</button><button class="btn is-focus" type="button">Focused</button></div>
         <div class="spec-row"><div class="segmented" role="group" aria-label="View"><button type="button" aria-pressed="true">List</button><button type="button" aria-pressed="false">Board</button><button type="button" aria-pressed="false">Timeline</button></div></div>
         <div class="spec-split">
-          <div class="navlist" role="group" aria-label="Rows"><a href="#${id}" aria-current="page">Overview</a><a class="is-hover" href="#${id}">Checks</a><a href="#${id}">History</a></div>
+          <div class="navlist" role="group" aria-label="Rows"><ul><li><a href="#${id}" aria-current="page">Overview</a></li><li><a class="is-hover" href="#${id}">Checks</a></li><li><a href="#${id}">History</a></li></ul></div>
           <div class="spec-stack">
             <div class="switch-row"><button class="switch" id="sw-${n}" type="button" role="switch" aria-checked="true" aria-labelledby="sw-${n}-label"><span class="switch-track" aria-hidden="true"></span></button><label id="sw-${n}-label" for="sw-${n}">Alerts</label></div>
             <label class="check"><input type="checkbox" checked>Notify on recovery</label>

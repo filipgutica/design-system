@@ -201,7 +201,7 @@ const templatePager = (template) => between(template, '<nav class="pager" aria-l
  */
 export const railGroups = (groups) => groups.map(({ id, label, links }) => `    <div class="navlist" role="group" aria-labelledby="rail-${id}">
       <span class="group-label" id="rail-${id}">${esc(label)}</span>
-      ${links.map(({ href, text, terms = '' }) => `<a href="${href}" data-terms="${esc(`${text} ${label} ${terms}`.toLowerCase().replace(/\s+/g, ' ').trim())}">${esc(text)}</a>`).join('')}
+      <ul>${links.map(({ href, text, terms = '' }) => `<li><a href="${href}" data-terms="${esc(`${text} ${label} ${terms}`.toLowerCase().replace(/\s+/g, ' ').trim())}">${esc(text)}</a></li>`).join('')}</ul>
     </div>`).join('\n')
 
 // The catalogue's rail groups: everything in the rail list before its empty state.

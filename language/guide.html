@@ -28,7 +28,9 @@ html { scroll-padding-top: var(--space-4); }
 /* Navigation rows: components.html#navigation-list, unchanged. The page rail's current page takes the fill;
    the contents list's current section takes the pip. */
 .navlist { display: grid; gap: 0.125rem; width: min(100%, 240px); }
-.navlist .group-label { padding: 0 var(--space-3) var(--space-1); color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
+.navlist .group-label { padding: 0 var(--space-3); color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.navlist:has(> .group-label) { gap: var(--space-1); }
+.navlist ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
 .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
 .navlist a.is-hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; }
 @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
@@ -89,7 +91,7 @@ main { grid-area: main; min-width: 0; display: grid; gap: var(--space-12); paddi
 .contents-list { display: flex; flex-direction: column; min-height: 0; }
 .contents .navlist { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.125rem; }
 /* The heading sits outside the scrolling rows, so it stays put while they scroll. */
-.contents-list > .group-label { flex: none; margin: 0; padding: 0 var(--space-3) var(--space-1); color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
+.contents-list > .group-label { flex: none; margin: 0; padding: 0 var(--space-3) var(--space-1); color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 /* Beside the column every list shows, so the summaries hide and each list stays open without the script,
    except in WebKit, which shows no closed disclosure's rows; there the script opens them. */
 :is(.pages, .contents) .rail-summary { display: none; }
@@ -148,7 +150,7 @@ footer { padding-block: var(--space-6); border-top: 1px solid var(--color-border
 <div class="layout">
 <div class="docs">
 <div class="pages">
-  <details class="rail-details"><summary class="btn secondary rail-summary" data-size="lg">Documentation</summary><nav class="navlist" aria-labelledby="pages-title"><h2 class="group-label" id="pages-title">Documentation</h2><a href="docs.html">One-page docs</a><a href="guide.html" aria-current="page">Write a guide</a><a href="reference.html">Application</a><a href="product.html">Product page</a></nav></details>
+  <details class="rail-details"><summary class="btn secondary rail-summary" data-size="lg">Documentation</summary><nav class="navlist" aria-labelledby="pages-title"><span class="group-label" id="pages-title">Documentation</span><ul><li><a href="docs.html">One-page docs</a></li><li><a href="guide.html" aria-current="page">Write a guide</a></li><li><a href="reference.html">Application</a></li><li><a href="product.html">Product page</a></li></ul></nav></details>
 </div>
 <div class="contents">
   <details class="rail-details"><summary class="btn secondary rail-summary" data-size="lg">On this page</summary><div class="contents-list"><h2 class="group-label" id="contents-title">On this page</h2><nav class="navlist" aria-labelledby="contents-title"><a href="#question">The question</a><a href="#reader">Know the reader</a><a href="#first-step">Lead with the first step</a><a href="#examples">Show real examples</a><a href="#structure">Let the structure work</a><a href="#length">Keep it short</a><a href="#review">Review it cold</a><a href="#ship">Ship and maintain</a></nav></div></details>
