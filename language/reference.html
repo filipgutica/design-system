@@ -41,6 +41,8 @@
     .navlist a[aria-current="location"]::before, .pip-sample::before { forced-color-adjust: none; background: Highlight; }
   }
   .sidebar .navlist a { gap: var(--space-2); }
+  /* The rows lead with a 16px icon, so the group label starts where their text starts. */
+  .sidebar .navlist .group-label { padding-inline-start: calc(var(--space-3) + 1rem + var(--space-2)); }
   .sidebar .navlist .count { margin-left: auto; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .sidebar-foot { margin-top: auto; }
 

@@ -1408,12 +1408,16 @@ test('the app bar specimen’s Menu opens the navigation drawer and says so, and
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url)
   const menu = page.locator('#app-bar .appbar [aria-label="Menu"]').first()
+  // aria-controls names the drawer only while it is rendered.
+  await expect(menu).not.toHaveAttribute('aria-controls')
   await menu.click()
   await expect(page.locator('#app-drawer')).toHaveAttribute('open', '')
   await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu).toHaveAttribute('aria-controls', 'app-drawer')
   await page.keyboard.press('Escape')
   await expect(page.locator('#app-drawer')).not.toHaveAttribute('open', '')
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).not.toHaveAttribute('aria-controls')
 })
 
 test.describe('conversation keyboard', () => {

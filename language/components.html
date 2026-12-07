@@ -2669,7 +2669,9 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       trigger.setAttribute('aria-expanded', String(open));
       if (refocus) trigger.focus();
     };
-    trigger.addEventListener('click', () => toggle(panel.hidden));
+    // Safari does not focus a button on click. The trigger takes focus, so Escape reaches the panel's handler before
+    // a drawer around it.
+    trigger.addEventListener('click', () => { trigger.focus(); toggle(panel.hidden); });
     account.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || panel.hidden) return;
       e.preventDefault();

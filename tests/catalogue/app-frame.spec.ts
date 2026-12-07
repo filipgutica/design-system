@@ -70,17 +70,19 @@ test('the catalogue rail spaces its groups --space-6 apart', async ({ page }) =>
   expect((await box(groups.nth(1))).top - (await box(groups.nth(0))).bottom).toBeCloseTo(24, 1)
 })
 
-test('Menu names the drawer in aria-controls only while the drawer is open', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(url)
-  const menu = page.locator('#app-bar .appbar [aria-label="Menu"]').first()
-  await expect(menu).not.toHaveAttribute('aria-controls')
-  await menu.click()
-  await expect(page.locator('#app-drawer')).toHaveAttribute('open', '')
-  await expect(menu).toHaveAttribute('aria-controls', 'app-drawer')
-  await page.keyboard.press('Escape')
-  await expect(page.locator('#app-drawer')).not.toHaveAttribute('open', '')
-  await expect(menu).not.toHaveAttribute('aria-controls')
+test('in the application example, a group label starts where its rows’ text starts, after their icons', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(new URL('../../language/reference.html', import.meta.url).href)
+  const starts = await page.locator('.sidebar .navlist[role="group"]').evaluate((group) => {
+    const textStart = (el: Element) => {
+      const node = [...el.childNodes].find((child) => child.nodeType === Node.TEXT_NODE && child.textContent!.trim())!
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return range.getBoundingClientRect().left
+    }
+    return { label: textStart(group.querySelector('.group-label')!), row: textStart(group.querySelector('a')!) }
+  })
+  expect(starts.label).toBeCloseTo(starts.row, 0)
 })
 
 test.describe('account panel', () => {
@@ -168,10 +170,10 @@ test('the drawer holds the moved sidebar: identity and Close first, then the gro
   await expect(drawer.locator('nav :is(h1, h2, h3, h4, h5, h6)')).toHaveCount(0)
   const trigger = drawer.locator('.account-trigger')
   const panel = drawer.locator('.account-panel')
-  await trigger.click()
+  // Safari does not focus a button on click, so focus stays where the drawer put it; a script click does the same here.
+  await trigger.evaluate((button: HTMLElement) => button.click())
   await expect(panel).toBeVisible()
   await expect(panel).toBeInViewport({ ratio: 1 })
-  await panel.getByRole('button', { name: 'Light', exact: true }).focus()
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(drawer).toHaveAttribute('open', '')
