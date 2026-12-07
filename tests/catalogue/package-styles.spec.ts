@@ -72,6 +72,7 @@ const quieter = `<!doctype html><html lang="en"><head>
   </head><body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></symbol></svg>
   <div class="appbar"><button class="quiet-action" type="button" aria-label="Menu" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button><h1>A channel name long enough to end in an ellipsis on a phone screen</h1></div>
+  <div class="appbar"><button class="quiet-action" type="button" aria-label="Menu, identity bar" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button><span class="appbar-title">An app identity long enough to end in an ellipsis on a phone screen</span></div>
   <ol class="stream"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="tag">Blocked on you</span><time>Today 18:42</time></div>
     <div class="msg-body"><h1>Heading</h1><p>Run <code>devchat setup</code>.</p><ul><li><a href="#x">a link in a list</a></li><li><input type="checkbox" disabled aria-label="a task"> a task</li><li><input type="checkbox" checked disabled aria-label="a done task"> a done task</li></ul><ol><li>first</li></ol><ul><li><p><input type="checkbox" checked disabled aria-label="a loose task"> a loose task</p></li></ul><pre><code>${'x'.repeat(400)}</code></pre>
     <div class="table-scroll" role="region" tabindex="0" aria-label="Wide table"><table><tr>${'<th>Column</th>'.repeat(32)}</tr><tr>${'<td><code>abcdef</code></td>'.repeat(32)}</tr></table></div>
@@ -150,6 +151,8 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
       menu: { width: menu.getBoundingClientRect().width, height: menu.getBoundingClientRect().height, fill: getComputedStyle(menu).backgroundColor },
       icon: { width: icon.width, height: icon.height },
       title: { ellipsis: getComputedStyle(title).textOverflow, clipped: title.scrollWidth > title.clientWidth },
+      // Identity text in place of the heading takes the heading's type and ellipsis.
+      identity: (({ fontSize, fontWeight, textOverflow }, el) => ({ textOverflow, clipped: el.scrollWidth > el.clientWidth, same: fontSize === getComputedStyle(title).fontSize && fontWeight === getComputedStyle(title).fontWeight }))(getComputedStyle(document.querySelector('.appbar > .appbar-title')!), document.querySelector('.appbar > .appbar-title')!),
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       row: document.querySelector('.rows > li')!.getBoundingClientRect().height,
       tableScrolls: document.querySelector('.table-scroll')!.scrollWidth > document.querySelector('.table-scroll')!.clientWidth,
@@ -161,6 +164,7 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
     menu: { width: 44, height: 44, fill: 'rgba(0, 0, 0, 0)' },
     icon: { width: 16, height: 16 },
     title: { ellipsis: 'ellipsis', clipped: true },
+    identity: { textOverflow: 'ellipsis', clipped: true, same: true },
     overflow: false,
     tableScrolls: true,
     row: 44,
@@ -171,7 +175,7 @@ test('with only the package stylesheets, the app bar shows at tablet width with 
 test('with only the package stylesheets, an app bar action takes the text colour on hover', async ({ page: target }) => {
   await target.setViewportSize({ width: 390, height: 844 })
   await openQuieter(target)
-  const menu = target.locator('.appbar > .quiet-action')
+  const menu = target.locator('.appbar > .quiet-action').first()
   const muted = await menu.evaluate((el) => getComputedStyle(el).color)
   await menu.hover()
   // The colour eases over --duration-fast; read it where the transition ends.

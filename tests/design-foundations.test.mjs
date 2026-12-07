@@ -351,10 +351,15 @@ test('example pages copy the state rules of every component variant their markup
 
 // Viewport media queries use only the two named breakpoints, the desktop-only query, and the
 // documented hero split (DESIGN.md, layout and spacing). Container queries are not viewport breakpoints.
-const allowedWidths = new Set(['max-width: 640px', 'max-width: 800px', 'min-width: 801px', 'min-width: 1024px'])
+// The application frame's switch uses the complementary range pair, width <= 800px and width > 800px, so
+// no fractional width falls between them.
+const allowedWidths = new Set(['max-width: 640px', 'max-width: 800px', 'min-width: 801px', 'min-width: 1024px', 'width <= 800px', 'width > 800px'])
 const offBreakpoints = (file, css) => [...css.matchAll(/@media\b([^{]*)\{/g)]
-  .flatMap(([, query]) => [...query.matchAll(/\((min|max)-width\s*:\s*([^)]+?)\s*\)/g)])
-  .map(([, edge, width]) => `${edge}-width: ${width}`)
+  .flatMap(([, query]) => [
+    ...[...query.matchAll(/\((min|max)-width\s*:\s*([^)]+?)\s*\)/g)].map(([, edge, width]) => `${edge}-width: ${width}`),
+    ...[...query.matchAll(/\(\s*width\s*(<=|>=|<|>)\s*([^)]+?)\s*\)/g)].map(([, edge, width]) => `width ${edge} ${width}`),
+    ...[...query.matchAll(/\(\s*([^()]+?)\s*(<=|>=|<|>)\s*width\b[^)]*\)/g)].map(([whole]) => whole.slice(1, -1).trim()),
+  ])
   .filter((width) => !allowedWidths.has(width))
   .map((width) => `${file}: ${width}`)
 
@@ -363,9 +368,29 @@ test('the breakpoint guard catches an unnamed viewport breakpoint in spaced or m
   assert.deepEqual(offBreakpoints('planted.css', planted), ['planted.css: max-width: 700px', 'planted.css: max-width: 560px'])
 })
 
+test('the breakpoint guard reads range queries, and allows only the application frame’s complementary pair', () => {
+  const planted = '@media (width <= 800px) {} @media (width > 800px) {} @media(width>=801px){} @media (width < 700px) {} @media (400px <= width <= 800px) {}'
+  assert.deepEqual(offBreakpoints('planted.css', planted), ['planted.css: width >= 801px', 'planted.css: width < 700px', 'planted.css: 400px <= width <= 800px'])
+})
+
 test('pages and the report stylesheet use only the named breakpoints', () => {
   const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'visualizations/report.css']
   assert.deepEqual(files.flatMap((file) => offBreakpoints(file, read(file))), [])
+})
+
+// A navigation group's label is visible text, not a heading: a heading inside a <nav> ahead of the page's
+// <h1> would put the navigation's labels first in the heading outline (components.md, Navigation list).
+const navHeadingsBeforeH1 = (file, html) => [...html.slice(0, Math.max(0, html.search(/<h1\b/))).matchAll(/<nav\b[\s\S]*?<\/nav>/g)]
+  .flatMap(([nav]) => [...nav.matchAll(/<(h[1-6])\b[^>]*>([^<]*)/g)].map(([, tag, text]) => `${file}: <${tag}> ${text}`))
+
+test('the nav heading guard catches a heading inside a nav ahead of the h1', () => {
+  const planted = '<nav aria-labelledby="g"><h2 id="g">Guides</h2><a href="#">Install</a></nav><main><h1>Install</h1><nav><h2>Later</h2></nav></main>'
+  assert.deepEqual(navHeadingsBeforeH1('planted.html', planted), ['planted.html: <h2> Guides'])
+})
+
+test('pages put no heading inside a nav ahead of their h1', () => {
+  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  assert.deepEqual(pages.flatMap((file) => navHeadingsBeforeH1(file, read(file))), [])
 })
 
 // Depth lives in tokens.css. A page's shadow is none, a tokens.css variable, or a zero-blur line in a

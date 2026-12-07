@@ -228,16 +228,18 @@ a.row-text:focus-visible { outline: none; }
 
 /* ---------- App bar ---------- */
 /* An application screen's one top line at tablet width: Menu, which opens the navigation drawer, the current view's
-   name, and an optional action such as Search. Wider screens show the sidebar instead, so it hides there. */
+   name, and an optional action such as Search. The bar text may instead be the app's identity (.appbar-title), text that
+   is not a heading, when each page renders its own h1 below the bar. Wider screens show the sidebar instead, so it hides
+   there: width > 800px is the complement of the tablet range (width <= 800px), so no fractional width falls between. */
 .appbar { display: flex; align-items: center; gap: var(--space-1); min-height: 3rem; padding: 0.125rem var(--space-2); border-bottom: 1px solid var(--color-border-subtle); }
-.appbar > :is(h1, h2, h3, h4) { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+.appbar > :is(h1, h2, h3, h4, .appbar-title) { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: var(--text-md); font-weight: var(--weight-semibold); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
 .appbar > .quiet-action { flex: none; width: var(--control-touch); height: var(--control-touch); padding: 0; }
 /* :where keeps the muted rest below the quiet action's hover colour. */
 :where(.appbar) > .quiet-action { color: var(--color-muted); }
 /* Inset: the 44px action nearly fills the bar, so an outer ring would cross its rule. */
 .appbar > .quiet-action:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 .appbar > .quiet-action > svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-@media (min-width: 801px) { .appbar { display: none; } }
+@media (width > 800px) { .appbar { display: none; } }
 
 /* ---------- Forced colors ---------- */
 @media (forced-colors: active) {

@@ -17,7 +17,7 @@ const touchHeight = 44
 const controlTargets = [
   '.btn', '.input', '.select', '.range', '.check', '.switch', '.toggle', '.search', '.number-field',
   '.segmented', '.segmented > button', '.tab', '.radio-card', 'textarea',
-  '[role="option"]', '.navlist a', '.crumbs a', '.group-toggle', '.chip[href]',
+  '[role="option"]', '.navlist a', '.crumbs a', '.chip[href]',
   '.overflow > button:not(.msg-tools *)', '.menu-list [role="menuitem"]', '.copy-link', '.page-head > .site-name',
   '.header a', '.actions > a:not(.btn)', 'button.copy', '.close', '.full', '.projects > summary', '.wrap-toggle',
   '.number-field > .quiet-action', '.combobox-toggle',
@@ -36,7 +36,7 @@ const renderedControls = (page: Page) => page.locator(`:is(${controlTargets}):vi
     height,
     width,
     // Search and a few standalone compact actions use the small height on desktop.
-    compact: element.matches('.search, .crumbs a, .group-toggle, .overflow > button, .copy-link, .page-head > .site-name, .composer-box textarea'),
+    compact: element.matches('.search, .crumbs a, .overflow > button, .copy-link, .page-head > .site-name, .composer-box textarea'),
     // Header links are navigation rows at the control height, not the row height.
     row: element.matches('[role="option"], .navlist a, .menu-list [role="menuitem"]') && !element.matches('.page-head .strip a, .site-links a'),
     // The phone header samples and the phone composer frame show the touch size at every width.
@@ -314,7 +314,7 @@ test.describe('desktop', () => {
     // The tokens.css base scrolls the page smoothly under normal motion. The resize
     // fires after the hash change, which measures the jump again, and before the scroll arrives.
     // The viewport is tall enough that the page bottom clamps the jump, below the target's own landing.
-    await page.setViewportSize({ width: 1280, height: 2400 })
+    await page.setViewportSize({ width: 1280, height: 2600 })
     await page.goto(url)
     const startY = await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -332,7 +332,7 @@ test.describe('desktop', () => {
   test('many small resizes during a jump do not move its landing', async ({ page }) => {
     // Each 1px resize is within the tolerance alone. Measuring the landing again on each one would let it drift
     // 40px, and the jump would then hold the row after the reader scrolls away.
-    await page.setViewportSize({ width: 1280, height: 2400 })
+    await page.setViewportSize({ width: 1280, height: 2600 })
     await page.goto(url)
     await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -341,7 +341,7 @@ test.describe('desktop', () => {
     })
     // A frame between resizes delivers each one as its own resize event; without it they coalesce into one.
     for (let shrink = 1; shrink <= 40; shrink++) {
-      await page.setViewportSize({ width: 1280, height: 2400 - shrink })
+      await page.setViewportSize({ width: 1280, height: 2600 - shrink })
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
     }
     const settled = () => page.evaluate(async () => {
@@ -928,23 +928,23 @@ const below = (measured: { name: string; ratio: number; unmeasured?: string }[],
 // The slider track and the select picker are engine pseudo-elements that computed styles cannot reach;
 // the node literal-radius guard covers them.
 const shapeRoles: Record<string, string[]> = {
-  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action)', '.segmented:not([data-icon-only])', '.chip'],
+  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.chip'],
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
-  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.group-toggle', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary'],
+  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
 // Each radius resolves inside its container, where a local gap such as --inset is set.
 const concentricShapes = [
-  { radius: 'calc(var(--radius-panel) - var(--space-1))', container: 'body', selectors: ['.select option', '.picker li', '.projects .navlist a', '.menu-list [role="menuitem"]', '.code:not(.example > .code) > pre'] },
+  { radius: 'calc(var(--radius-panel) - var(--space-1))', container: 'body', selectors: ['.select option', '.picker li', '.projects .navlist a', '.menu-list [role="menuitem"]', '.account-action', '.code:not(.example > .code) > pre'] },
   { radius: 'calc(var(--radius-control) - var(--inset))', container: '.segmented:not([data-icon-only])', selectors: ['.segmented:not([data-icon-only]) button', '.segmented:not([data-icon-only]) button::before'] },
   // Icon-only: round options in a pill track. A px radius keeps the thumb a pill, not an ellipse, while it glides.
   { radius: 'calc(var(--radius-pill) - var(--inset))', container: '.segmented[data-icon-only]', selectors: ['.segmented[data-icon-only] button', '.segmented[data-icon-only] button::before'] },
@@ -1408,12 +1408,16 @@ test('the app bar specimen’s Menu opens the navigation drawer and says so, and
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(url)
   const menu = page.locator('#app-bar .appbar [aria-label="Menu"]').first()
+  // aria-controls names the drawer only while it is rendered.
+  await expect(menu).not.toHaveAttribute('aria-controls')
   await menu.click()
-  await expect(page.locator('#live-drawer')).toHaveAttribute('open', '')
+  await expect(page.locator('#app-drawer')).toHaveAttribute('open', '')
   await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await expect(menu).toHaveAttribute('aria-controls', 'app-drawer')
   await page.keyboard.press('Escape')
-  await expect(page.locator('#live-drawer')).not.toHaveAttribute('open', '')
+  await expect(page.locator('#app-drawer')).not.toHaveAttribute('open', '')
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).not.toHaveAttribute('aria-controls')
 })
 
 test.describe('conversation keyboard', () => {
