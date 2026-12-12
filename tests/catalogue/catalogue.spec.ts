@@ -1822,3 +1822,37 @@ test('docs.html keeps a clicked section current through its smooth jump, even wh
   })
   await expect(rail.locator('[aria-current="location"]')).toHaveText('Structure')
 })
+
+for (const width of [320, 375]) {
+  test(`double text keeps the account choices and catalogue in bounds at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto(url)
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    await page.locator('[aria-controls="acct-live-panel"]').click()
+    const panel = page.locator('#acct-live-panel')
+    await expect(panel).toBeVisible()
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    for (const name of ['System', 'Light', 'Dark']) {
+      await expect(panel.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+
+  test(`double text leaves the dialog actions in reach at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto(url)
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    await page.locator('[data-open="live-dialog"]').click()
+    const dialog = page.locator('#live-dialog')
+    for (const name of ['Cancel', 'Delete']) {
+      await expect(dialog.getByRole('button', { name })).toBeInViewport({ ratio: 1, timeout: 1500 })
+    }
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const body = dialog.locator('.dialog-body')
+    await body.evaluate((el) => { el.textContent = el.textContent!.repeat(3) })
+    expect(await body.evaluate((el) => el.clientHeight > 0 && el.scrollHeight > el.clientHeight)).toBe(true)
+    await expect(dialog.getByRole('button', { name: 'Delete' })).toBeInViewport({ ratio: 1 })
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.locator('[data-open="live-dialog"]')).toBeFocused()
+  })
+}

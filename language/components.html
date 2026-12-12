@@ -217,12 +217,14 @@
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .account-panel { position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: max-content; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
+  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: max-content; max-width: min(100%, calc(100vw - var(--space-8))); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
   .account-panel.is-static { position: static; margin: 0; }
-  .account-who { display: grid; padding: var(--space-2) var(--space-3); }
+  .account-who { display: grid; overflow-wrap: anywhere; padding: var(--space-2) var(--space-3); }
   .account-who > .account-name { color: var(--color-text); font-weight: var(--weight-semibold); }
   .account-who > .account-email { color: var(--color-muted); font-size: var(--text-xs); }
-  .account-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-inline-start: var(--space-3); color: var(--color-muted); }
+  .account-theme { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); color: var(--color-muted); }
+  .account-theme > :first-child { padding-inline-start: var(--space-3); }
+  .account-theme > .segmented { max-width: 100%; }
   .account-panel [role="separator"] { margin: var(--space-1) calc(var(--space-1) * -1); border-top: 1px solid var(--color-border-subtle); }
   .account-action { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: calc(var(--radius-panel) - var(--space-1)); background: transparent; color: var(--color-text); font: inherit; text-align: start; transition: background-color var(--duration-fast) var(--ease-out); }
   .account-action.is-hover { background: var(--color-row-hover); }
@@ -429,9 +431,9 @@
 
   /* Stat tile: a headline count on the surface fill, in a grid of tiles outside a card. The label comes first in
      the DOM, and the value takes no status colour. A linked tile fills on hover and takes the focus ring. */
-  .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-4); width: 100%; }
+  .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-4); width: 100%; }
   .stat, .stat > dl { display: grid; align-content: start; gap: var(--space-1); min-width: 0; margin: 0; }
-  .stat { padding: var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); text-decoration: none; }
+  .stat { overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); text-decoration: none; }
   .stat-label { color: var(--color-muted); font-size: var(--text-sm); }
   .stat-value { margin: 0; font: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-ui); font-variant-numeric: tabular-nums; }
   .stat-unit { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
@@ -447,13 +449,20 @@
   .figure figcaption b { color: var(--color-text); font-weight: var(--weight-medium); }
 
   /* Dialog, drawer, and slideout. The catalogue shows them in place; real ones are native dialogs opened with showModal(). */
-  .dialog { display: grid; width: min(512px, 100%); max-height: min(672px, calc(100dvh - var(--space-8))); overflow: hidden; padding: 0; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); }
+  .dialog { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; width: min(512px, 100%); max-height: min(672px, calc(100dvh - var(--space-8))); overflow: auto; padding: 0; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); }
   /* The component sets display, so a closed native dialog needs its hidden state back. */
   dialog:not([open]) { display: none; }
   dialog.dialog { margin: auto; }
   dialog.dialog::backdrop { background: var(--color-overlay); }
   .dialog-head, .dialog-foot, .slideout-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); }
   .dialog-head { border-bottom: 1px solid var(--color-border-subtle); }
+  /* When even the header and actions take up the height, scroll the whole sheet. */
+  @media (max-height: 640px) {
+    .dialog:not(.viewer) { grid-template-rows: auto auto auto; }
+    .dialog:not(.viewer) .dialog-body { overflow: visible; }
+  }
+  .dialog-head > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .dialog-foot { flex-wrap: wrap; }
   .dialog-head h4 { font-size: 1.125rem; font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
   .dialog-head p { margin-top: var(--space-1); color: var(--color-muted); }
   .dialog-body { min-height: 0; overflow: auto; padding: var(--space-4); }
@@ -687,6 +696,7 @@
   .thread-demo > .stream { align-content: start; padding: var(--space-5) var(--space-3); }
   /* Catalogue specimens: a stream leaves room above its first row for the toolbar, and a handle sits on a pane edge. */
   .state > .stream { width: min(100%, 36rem); padding-top: var(--space-4); }
+  .state > ul.rows .row-meta { max-width: 50%; overflow-wrap: anywhere; }
   .state > ul.rows { width: min(100%, 36rem); }
   .state > .composer { width: 22rem; max-width: 100%; }
   .state > .pane-head { width: 24rem; max-width: 100%; }
@@ -829,7 +839,7 @@
   .projects.is-open .navlist { position: static; }
   /* Rows sit --space-1 inside the menu, so they are concentric with it, as select picker rows are. */
   .projects .navlist a { border-radius: calc(var(--radius-panel) - var(--space-1)); font-family: var(--font-mono); }
-  .site-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin-left: auto; }
+  .site-end { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin-left: auto; }
   /* The site links are a navigation strip at the control height; they grow to --control-touch at tablet width. */
   .site-links a { min-height: var(--control-md); }
 
@@ -968,7 +978,7 @@
   /* The spec's Do and Don't lines, as a two-column definition list under the purpose. components.md owns the text. */
   .guidance { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); max-width: var(--measure); margin: 0; font-size: var(--text-sm); }
   .guidance dt { font-weight: var(--weight-medium); }
-  .guidance dd { margin: 0; color: var(--color-muted); }
+  .guidance dd { overflow-wrap: anywhere; margin: 0; color: var(--color-muted); }
   .copy-link { width: var(--control-sm); height: var(--control-sm); align-self: center; color: var(--color-muted); }
   .note { max-width: var(--measure); color: var(--color-muted); font-size: var(--text-sm); }
   .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-2) var(--space-6); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
@@ -979,6 +989,7 @@
   /* The column may shrink below a specimen's content, so a scrolling tab list scrolls instead of widening the page. */
   .state { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; justify-items: start; min-width: 0; max-width: 100%; }
   .state > :first-child { max-width: 100%; }
+  .state > .menu-glyph { max-width: 100%; overflow-wrap: anywhere; }
   /* Layout only: a segmented control scrolls inside its column at large text sizes, labels on one line. */
   :is(.state, .page-head) > .segmented { max-width: 100%; overflow-x: auto; white-space: nowrap; }
   :is(.state, .page-head) > .segmented button { flex: none; }
@@ -993,6 +1004,7 @@
   .state .pager { padding-top: 0; border-top: 0; }
   .rail-specimen { display: grid; gap: var(--space-3); width: 240px; }
   .phone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); width: min(100%, 360px); padding-block: var(--space-2); border-bottom: 1px solid var(--color-text); }
+  :is(.phone-head, .site-end) > .segmented { max-width: 100%; }
   .phone-head > .strip { flex-basis: 100%; margin-inline: -2px; }
   /* The phone header samples show the touch size at every width. */
   .phone-head .projects > summary, .phone-head > .strip a { min-height: var(--control-touch); }
@@ -1094,6 +1106,7 @@
   @media (max-width: 640px) {
     /* Phones: a dialog becomes a bottom sheet with rounded top corners. */
     dialog.dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+    .dialog:not(.viewer) :is(.dialog-head, .dialog-body, .dialog-foot) { padding: min(var(--space-4), 5vw); }
     /* The slideout's actions stack in source order, so the primary action, last, sits nearest the thumb. */
     .slideout-foot { flex-direction: column; align-items: stretch; }
     dialog.viewer { max-height: calc(100dvh - var(--space-4)); }
