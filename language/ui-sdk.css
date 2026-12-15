@@ -171,12 +171,17 @@
      The content holds a <header> (the title and description, then the close button), a body that scrolls,
      and an optional <footer> with the actions at the end. Without a <header>, the content itself pads and scrolls. */
   [data-slot="dialog-backdrop"] { position: fixed; inset: 0; background: var(--color-overlay); }
-  [data-slot="dialog-content"][data-presentation="dialog"] { position: fixed; inset: 0; display: flex; flex-direction: column; width: min(512px, calc(100% - var(--space-8))); height: fit-content; max-height: min(672px, calc(100dvh - var(--space-8))); margin: auto; overflow: hidden; padding: 0; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); }
-  [data-slot="dialog-content"][data-presentation="dialog"]:not(:has(> header)) { overflow: auto; padding: var(--space-4); }
-  [data-slot="dialog-content"][data-presentation="dialog"] > :is(header, footer) { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-4); }
+  [data-slot="dialog-content"][data-presentation="dialog"] { position: fixed; inset: 0; display: flex; flex-direction: column; width: min(512px, calc(100% - var(--space-8))); height: fit-content; max-height: min(672px, calc(100dvh - var(--space-8))); margin: auto; overflow: auto; padding: 0; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); }
+  [data-slot="dialog-content"][data-presentation="dialog"]:not(:has(> header)) { padding: var(--space-4); }
+  [data-slot="dialog-content"][data-presentation="dialog"] > :is(header, footer) { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: min(var(--space-4), 5vw); }
   [data-slot="dialog-content"][data-presentation="dialog"] > header { border-bottom: 1px solid var(--color-border-subtle); }
-  [data-slot="dialog-content"][data-presentation="dialog"]:has(> header) > :not(header, footer) { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--space-4); }
-  [data-slot="dialog-content"][data-presentation="dialog"] > footer { justify-content: flex-end; gap: var(--space-2); border-top: 1px solid var(--color-border-subtle); background: var(--color-surface); }
+  [data-slot="dialog-content"][data-presentation="dialog"]:has(> header) > :not(header, footer) { flex: 1 1 auto; min-height: 0; overflow: auto; padding: min(var(--space-4), 5vw); }
+  [data-slot="dialog-content"][data-presentation="dialog"] > footer { flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); border-top: 1px solid var(--color-border-subtle); background: var(--color-surface); }
+  [data-slot="dialog-content"][data-presentation="dialog"] > header > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  /* Narrow sheets need extra height for a wrapped title and stacked actions. */
+  @media (max-height: 30em), (max-width: 640px) and (max-height: 40em) {
+    [data-slot="dialog-content"][data-presentation="dialog"]:has(> header) > :not(header, footer) { flex: none; overflow: visible; }
+  }
   [data-slot="dialog-title"] { margin: 0; font-size: 1.125rem; font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
   [data-slot="dialog-description"] { margin: var(--space-1) 0 0; color: var(--color-muted); }
   /* The header's close button, in a dialog or a drawer, is a quiet action. A Close rendered as a Button is drawn as that button. */

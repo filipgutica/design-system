@@ -527,7 +527,7 @@
       </div>
       <span class="spacer"></span>
       <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Filter monitors" aria-label="Filter monitors"><kbd>/</kbd></label>
-      <button class="btn" type="button" data-size="sm"><svg class="icon"><use href="#i-plus"/></svg>New monitor</button>
+      <button class="btn" id="new-monitor" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New monitor</button>
     </div>
 
     <div class="content">
@@ -536,10 +536,10 @@
           <div><dt>Requests (24h)</dt><dd class="num">12.4M <span class="delta better"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg><span class="sr-only">up </span>3.1%<span class="sr-only">, better</span></span></dd></div>
           <div><dt>p95 latency</dt><dd class="num">184 ms <span class="delta worse"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg><span class="sr-only">up </span>22 ms<span class="sr-only">, worse</span></span></dd></div>
           <div><dt>Error rate</dt><dd class="num">0.42% <span class="delta">flat</span></dd></div>
-          <div><dt>Alerting</dt><dd class="num">2 of 6</dd></div>
+          <div><dt>Alerting</dt><dd class="num" id="alert-count">2 of 6</dd></div>
         </dl>
         <div>
-          <div class="list-group">Sample data. Values are illustrative.</div>
+          <div class="list-group" role="status">Sample data. Values are illustrative.</div>
           <div class="list" id="list" role="listbox" aria-label="Monitors"></div>
           <div class="empty" id="empty" hidden>
             <p>No monitors match this filter.</p>
@@ -1069,6 +1069,32 @@
     renderList();
     // Clearing hides this button with the empty state, so focus moves to the search field.
     search.focus();
+  });
+
+  // A single reversible example. No monitor is created outside this tab.
+  const newMonitor = document.getElementById('new-monitor');
+  const sample = { id: 'MON-24', status: 'ok', name: 'Queue depth', service: 'jobs', metric: 'queue_depth', unit: 'jobs', value: '18', threshold: 50, op: '>', base: 18, noise: 5, event: null, max: 60 };
+  sample.data = series(sample, 53);
+  newMonitor.addEventListener('click', () => {
+    const adding = !MONITORS.includes(sample);
+    if (adding) {
+      MONITORS.unshift(sample);
+      selected = sample.id;
+      query = ''; search.value = '';
+      pressFilter(filters.querySelector('[data-filter="all"]'));
+    } else {
+      MONITORS.splice(MONITORS.indexOf(sample), 1);
+    }
+    newMonitor.innerHTML = adding ? 'Remove sample' : icon('i-plus') + 'New monitor';
+    document.querySelector('.list-group').textContent = adding
+      ? 'Queue depth added to this demo. Reload to reset.'
+      : 'Sample removed. Values are illustrative.';
+    for (const count of document.querySelectorAll('.sidebar .count, [data-filter="all"] .count')) {
+      count.textContent = MONITORS.length;
+    }
+    const alerts = MONITORS.filter((m) => m.status === 'alerting').length;
+    document.getElementById('alert-count').textContent = `${alerts} of ${MONITORS.length}`;
+    renderList();
   });
 
   // In-page anchors land below the sticky toolbar, which wraps on narrow screens.
