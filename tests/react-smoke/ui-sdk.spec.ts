@@ -612,6 +612,28 @@ test('the dialog opens centred over the overlay, and as a bottom sheet on phones
   expect(phone.corners[0]).not.toBe('0px')
 })
 
+test('the packaged dialog keeps both actions reachable at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 })
+  await page.goto('/ui-sdk.html')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  await page.getByTestId('dialog-trigger').click()
+  const dialog = page.getByTestId('dialog')
+  const actions = dialog.getByTestId('dialog-footer').getByRole('button')
+  await actions.last().evaluate((el) => { el.textContent = 'Delete project' })
+  await expect(actions.first()).toBeInViewport({ ratio: 1 })
+  await expect(actions.last()).toBeInViewport({ ratio: 1 })
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+
+  await page.setViewportSize({ width: 320, height: 480 })
+  const body = page.getByTestId('dialog-body')
+  expect(await body.evaluate((el) => el.scrollHeight === el.clientHeight)).toBe(true)
+  await dialog.hover()
+  await page.mouse.wheel(0, 800)
+  await expect(actions.last()).toBeInViewport({ ratio: 1 })
+  await actions.first().click()
+  await expect(page.getByTestId('dialog-trigger')).toBeFocused()
+})
+
 test('menu keyboard navigation opens, moves, and Escape restores the trigger', async ({ page }) => {
   await page.goto('/ui-sdk.html')
   const trigger = page.getByTestId('menu-trigger')

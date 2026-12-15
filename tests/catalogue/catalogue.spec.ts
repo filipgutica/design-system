@@ -1823,6 +1823,23 @@ test('docs.html keeps a clicked section current through its smooth jump, even wh
   await expect(rail.locator('[aria-current="location"]')).toHaveText('Structure')
 })
 
+test('a long dialog keeps its actions visible on a laptop and scrolls as a sheet when space runs out', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 600 })
+  await page.goto(url)
+  await page.locator('[data-open="live-dialog"]').click()
+  const dialog = page.locator('#live-dialog')
+  const body = dialog.locator('.dialog-body')
+  await body.evaluate((el) => { el.textContent = el.textContent!.repeat(20) })
+  await expect(dialog.getByRole('button', { name: 'Delete' })).toBeInViewport({ ratio: 1 })
+  expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+  expect(await body.evaluate((el) => el.scrollHeight === el.clientHeight)).toBe(true)
+  await dialog.evaluate((el) => { el.scrollTop = el.scrollHeight })
+  await expect(dialog.getByRole('button', { name: 'Delete' })).toBeInViewport({ ratio: 1 })
+})
+
 for (const width of [320, 375]) {
   test(`double text keeps the account choices and catalogue in bounds at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 })
