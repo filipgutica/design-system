@@ -40,11 +40,11 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.5
-        version: 0.1.0-beta.5
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25
       '@ui-sdk/react':
-        specifier: 0.1.0-beta.5
-        version: 0.1.0-beta.5(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.1.0-beta.25
+        version: 0.1.0-beta.25(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@vitejs/plugin-react':
         specifier: 6.2.1
         version: 6.2.1(vite@8.3.8(@types/node@24.19.5)(jiti@2.7.0))
@@ -466,14 +466,14 @@ packages:
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
-  '@ui-sdk/core@0.1.0-beta.5':
-    resolution: {integrity: sha512-dmunrxWrZ+vwldKJ6THQNYyyfbLFY6K82hBvIZSnuGwpEQmXKmM0iuANgGXtaqw8unSB2p9E5s3y7zfE9rgP6Q==}
+  '@ui-sdk/core@0.1.0-beta.25':
+    resolution: {integrity: sha512-hKF2mFYdD+nzW8j6M38wXeLPWz/EP1D3DsoXN0XEjnRxTXNgTJvoAiL+MOl7xoqMPqMGQAeKx2shNeRB0xh7yg==}
 
-  '@ui-sdk/react@0.1.0-beta.5':
-    resolution: {integrity: sha512-Zfvl94ulACX511lQKQDnK7wVjhYUYsR5LLnCZ800NzQ3983TxZasHxXyC+KYNlvppkYfpELPlAbVslsSIGQ9/A==}
+  '@ui-sdk/react@0.1.0-beta.25':
+    resolution: {integrity: sha512-v6gJ/VvMJRU0ZjKA6NJ5tqICrembZ4WC8VMY+Yzc+SbnWAZvM3WqKs8v1Q9/UqnWdTaGE4Gfdm8OcgPdfJS+cw==}
     peerDependencies:
       '@types/react': '>=19.2.10'
-      '@ui-sdk/core': ^0.1.0-beta.5
+      '@ui-sdk/core': ^0.1.0-beta.25
       react: '>=19'
       react-dom: '>=19'
     peerDependenciesMeta:
@@ -2311,11 +2311,11 @@ snapshots:
     dependencies:
       csstype: 3.2.3
 
-  '@ui-sdk/core@0.1.0-beta.5': {}
+  '@ui-sdk/core@0.1.0-beta.25': {}
 
-  '@ui-sdk/react@0.1.0-beta.5(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ui-sdk/react@0.1.0-beta.25(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.5
+      '@ui-sdk/core': 0.1.0-beta.25
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
