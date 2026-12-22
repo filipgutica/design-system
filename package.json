@@ -73,8 +73,8 @@
   "homepage": "https://github.com/filipgutica/design-system#readme",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.65.2",
     "@semantic-release/commit-analyzer": "13.0.1",
     "@semantic-release/git": "10.0.1",
