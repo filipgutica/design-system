@@ -443,8 +443,8 @@
     .segmented button { min-width: calc(var(--item) - 2 * var(--inset)); }
     .btn:not([data-specimen="size"] *), .navlist a, .tab { min-height: var(--control-touch); }
     /* A small filled button draws 32px; a pseudo-element takes the 44px tap, and the margin keeps that room clear. */
-    .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *) { --size: 2rem; position: relative; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
-    .btn[data-size="sm"][data-icon-only]:not(.ghost, .text, [data-specimen="size"] *) { margin-inline: calc((var(--control-touch) - 2rem) / 2); }
+    .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *) { --size: 2rem; position: relative; min-width: 2.25rem; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
+    .btn[data-size="sm"][data-icon-only]:not(.ghost, .text, [data-specimen="size"] *) { min-width: 0; margin-inline: calc((var(--control-touch) - 2rem) / 2); }
     .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *)::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--control-touch); height: var(--control-touch); translate: -50% -50%; }
     .search { height: var(--control-touch); }
     .copy { min-width: var(--control-touch); min-height: var(--control-touch); }

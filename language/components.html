@@ -705,8 +705,8 @@
   .side-panel-demo > .side-panel-frame { height: 30rem; }
   .side-panel-frame > div { overflow-y: auto; padding: var(--space-5) var(--space-4); }
   .side-panel-phone-demo { width: min(100%, 22rem); height: 30rem; contain: layout; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); --control-sm: var(--control-touch); }
-  :is(.composer-phone-demo, .side-panel-phone-demo) .btn[data-size="sm"]:not(.ghost) { --size: 2rem; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
-  :is(.composer-phone-demo, .side-panel-phone-demo) .btn[data-size="sm"][data-icon-only]:not(.ghost) { margin-inline: calc((var(--control-touch) - 2rem) / 2); }
+  :is(.composer-phone-demo, .side-panel-phone-demo) .btn[data-size="sm"]:not(.ghost) { --size: 2rem; min-width: 2.25rem; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
+  :is(.composer-phone-demo, .side-panel-phone-demo) .btn[data-size="sm"][data-icon-only]:not(.ghost) { min-width: 0; margin-inline: calc((var(--control-touch) - 2rem) / 2); }
   .thread-demo > .stream { align-content: start; padding: var(--space-5) var(--space-3); }
   /* Catalogue specimens: a stream leaves room above its first row for the toolbar, and a handle sits on a pane edge. */
   .state > .turns { width: min(100%, 42rem); }
@@ -1093,8 +1093,8 @@
     /* An icon-only button grows on both sides, so it stays a circle. */
     .btn[data-icon-only]:not([data-specimen="size"] *) { --size: var(--control-touch); }
     /* A small filled button draws 32px; a pseudo-element takes the 44px tap, and the margin keeps that room clear. */
-    .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *) { --size: 2rem; position: relative; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
-    .btn[data-size="sm"][data-icon-only]:not(.ghost, .text, [data-specimen="size"] *) { margin-inline: calc((var(--control-touch) - 2rem) / 2); }
+    .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *) { --size: 2rem; position: relative; min-width: 2.25rem; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
+    .btn[data-size="sm"][data-icon-only]:not(.ghost, .text, [data-specimen="size"] *) { min-width: 0; margin-inline: calc((var(--control-touch) - 2rem) / 2); }
     .btn[data-size="sm"]:not(.ghost, .text, [data-specimen="size"] *)::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--control-touch); height: var(--control-touch); translate: -50% -50%; }
     /* A segmented control grows its item size too, so icon-only options stay square. */
     .segmented:not([data-specimen="size"] *) { --item: var(--control-touch); }

@@ -339,13 +339,15 @@ test('with only the package stylesheets, the open format row wraps inside a 260p
 test('at 375px, a small filled button draws 32px and takes a 44px tap', async ({ page: target }) => {
   await target.setViewportSize({ width: 375, height: 800 })
   await openQuieter(target)
+  // The shortest labels put two tap areas closest together.
+  await target.locator('.answers > [data-slot="button"]').evaluateAll((nodes) => { for (const node of nodes) node.textContent = 'I' })
   const got = await target.locator('.answers > [data-slot="button"]').evaluateAll((nodes) => nodes.map((node) => {
     node.scrollIntoView({ block: 'center', behavior: 'instant' })
     const { left, top, width, height } = node.getBoundingClientRect()
     const hit = (x: number, y: number) => document.elementFromPoint(x, y) === node
     const [x, y] = [left + width / 2, top + height / 2]
-    // Above and below the box, and just past each side, inside the gap to its neighbour.
-    return { height, natural: width < 44, above: hit(x, y - 21), below: hit(x, y + 21), before: hit(left - 1, y), after: hit(left + width + 1, y) }
+    // Just inside each edge of the 44px target, which its neighbour must not take.
+    return { height, natural: width < 44, above: hit(x, y - 21), below: hit(x, y + 21), before: hit(x - 21, y), after: hit(x + 21, y) }
   }))
   const small = { height: 32, natural: true, above: true, below: true, before: true, after: true }
   expect(got).toEqual([small, small])
