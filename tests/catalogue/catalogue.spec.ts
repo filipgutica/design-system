@@ -39,8 +39,8 @@ const renderedControls = (page: Page) => page.locator(`:is(${controlTargets}):vi
     compact: element.matches('.search, .crumbs a, .overflow > button, .copy-link, .page-head > .site-name, .composer-box textarea'),
     // Header links are navigation rows at the control height, not the row height.
     row: element.matches('[role="option"], .navlist a, .menu-list [role="menuitem"]') && !element.matches('.page-head .strip a, .site-links a'),
-    // The phone header samples and the phone composer frame show the touch size at every width.
-    alwaysTouch: element.matches('.navlist.text-links a, .phone-head .projects > summary, .phone-head > .strip a, .composer-phone-demo .btn'),
+    // The phone header samples and the phone frames show the touch size at every width.
+    alwaysTouch: element.matches('.navlist.text-links a, .phone-head .projects > summary, .phone-head > .strip a, .composer-phone-demo .btn, .side-panel-phone-demo .btn'),
     // Toggle cards and padded menu triggers can grow to fit their contents.
     contentHeight: element.matches('.toggle, .btn.menu-glyph, .radio-card, textarea, .navlist a, .crumbs a'),
     textButton: element.matches('.btn.text'),
@@ -865,6 +865,8 @@ const contrastPairs: Record<string, Pair> = {
   'every status badge label': { selector: '.badge:is(.success, .warning, .danger, .info)', min: 4.5 },
   'every message tag and resolution note, on its row': { selector: '.msg-head .tag', min: 4.5 },
   'the Agent badge on a selected message': { selector: '.msg[aria-current="true"] .msg-head .badge', min: 4.5 },
+  'every link card title and detail, at rest and current': { selector: '.link-card:not(.is-hover) :is(.link-card-title, .link-card-detail)', min: 4.5 },
+  'the text of the reader’s own turns, on its bubble': { selector: '.turn.own .msg-body p', min: 4.5 },
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
   'shell command text on the code well': { selector: '.code.command .line', min: 4.5 },
@@ -938,7 +940,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1588,6 +1590,94 @@ test.describe('conversation keyboard', () => {
     await expect(page.locator(`${liveThread} .pane-resize`)).toBeHidden()
     const [frame, pane] = await Promise.all(['', ' .thread-pane'].map((selector) => page.locator(`${liveThread}${selector}`).evaluate((node) => node.getBoundingClientRect().width)))
     expect(Math.abs(frame - 2 - pane)).toBeLessThan(0.5)
+  })
+})
+
+// The side panel's live demo: a card opens it docked where the frame has 46rem, and in a modal dialog elsewhere.
+test.describe('side panel', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+  const parts = (page: Page) => {
+    const demo = page.locator('.side-panel-demo:not([inert] *)')
+    return { demo, docked: demo.locator('.side-panel-frame > .side-panel'), modal: demo.locator('dialog'), first: demo.locator('[data-panel="plan"]'), second: demo.locator('[data-panel="run"]') }
+  }
+  const widthOf = (box: { evaluate: (fn: (node: Element) => number) => Promise<number> }) => box.evaluate((node) => node.getBoundingClientRect().width)
+
+  test('a card opens it docked with focus on its title, and Escape gives the page its width and the card its focus back', async ({ page }) => {
+    await page.goto(url)
+    const { demo, docked, first, second } = parts(page)
+    const column = demo.locator('.side-panel-frame > div')
+    const full = await widthOf(column)
+    await first.click()
+    const title = docked.locator('.pane-title > h4')
+    await expect(title).toHaveText('table-rendering-plan.md')
+    await expect(title).toBeFocused()
+    await expect(first).toHaveAttribute('aria-current', 'true')
+    expect(await widthOf(column)).toBeCloseTo(full - await widthOf(docked), 0)
+    // Another card replaces the content and takes over as the current one.
+    await second.click()
+    await expect(title).toHaveText(/^narrow-width-snapshots/)
+    await expect(title).toBeFocused()
+    await expect(demo.locator('.link-card[aria-current="true"]')).toHaveCount(1)
+    // Escape in the page beside the panel belongs to the page.
+    await first.focus()
+    await page.keyboard.press('Escape')
+    await expect(docked).toBeVisible()
+    await docked.getByRole('button', { name: 'Close preview' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(docked).toBeHidden()
+    await expect(second).toBeFocused()
+    await expect(second).not.toHaveAttribute('aria-current')
+    expect(await widthOf(column)).toBe(full)
+  })
+
+  test('the handle resizes it with the arrow keys and a drag, between 22rem and a page of 24rem', async ({ page }) => {
+    await page.goto(url)
+    const { demo, docked, first } = parts(page)
+    await first.click()
+    const handle = docked.locator('.pane-resize')
+    const max = Math.floor(await demo.locator('.side-panel-frame').evaluate((node) => node.clientWidth) / 16) - 24
+    await expect(handle).toHaveAttribute('aria-valuemax', String(max))
+    // The start width is the 34rem default, cut to what the frame allows.
+    await expect(handle).toHaveAttribute('aria-valuenow', String(Math.min(34, max)))
+    await handle.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(handle).toHaveAttribute('aria-valuenow', String(max - 1))
+    expect(await widthOf(docked)).toBe((max - 1) * 16)
+    const box = (await handle.boundingBox())!
+    await page.mouse.move(box.x + 3, box.y + 100)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 600, box.y + 100, { steps: 4 })
+    await page.mouse.up()
+    await expect(handle).toHaveAttribute('aria-valuenow', '22')
+    expect(await widthOf(docked)).toBe(22 * 16)
+  })
+
+  test('on a phone it is a modal that covers the page, a resize moves it between its forms, and Close returns focus', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 480 })
+    await page.goto(url)
+    const { docked, modal, second } = parts(page)
+    await second.click()
+    await expect(modal).toBeVisible()
+    // It is as wide as the whole page, which reserves a gutter for a desktop browser's scrollbar.
+    expect(await modal.boundingBox()).toEqual({ x: 0, y: 0, width: await widthOf(page.locator('body')), height: 480 })
+    expect(await modal.evaluate((node) => node.matches(':modal'))).toBe(true)
+    await expect(modal.locator('.pane-resize')).toBeHidden()
+    await expect(modal.locator('.pane-title > h4')).toBeFocused()
+    const body = modal.locator('.pane-body')
+    expect(await body.evaluate((node) => node.scrollHeight > node.clientHeight && node.scrollWidth <= node.clientWidth)).toBe(true)
+    await page.setViewportSize({ width: 1280, height: 480 })
+    await expect(modal).toBeHidden()
+    await expect(docked.locator('.pane-title > h4')).toBeFocused()
+    await page.setViewportSize({ width: 375, height: 480 })
+    await expect(modal).toBeVisible()
+    await modal.getByRole('button', { name: 'Close preview' }).click()
+    await expect(modal).toBeHidden()
+    await expect(second).toBeFocused()
+    await second.press('Enter')
+    await expect(modal).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeHidden()
+    await expect(second).toBeFocused()
   })
 })
 
