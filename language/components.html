@@ -668,6 +668,8 @@
   .answered > summary.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
   .rows > li.is-hover { background: var(--color-row-hover); }
   .rows > li.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+  a.link-card.is-hover { background: var(--color-row-hover); }
+  .link-card.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
   /* The app bar's frame: a phone-width screen top. conversation.css hides the bar above tablet width, so the frame shows it. */
   .appbar-demo { width: min(100%, 24rem); overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
   .appbar-demo .appbar { display: flex; border-bottom: 0; }
@@ -679,7 +681,7 @@
   /* The formatting specimens are CodeMirror's DOM without CodeMirror, so they copy the one base-theme rule that changes
      their layout: line wrapping, which the host turns on. */
   .md-field .cm-lineWrapping { white-space: break-spaces; word-break: break-word; overflow-wrap: anywhere; }
-  .composer-phone-demo .composer.is-active .composer-box > .format-toggle { display: inline-flex; }
+  .composer-phone-demo .composer.is-active .composer-box .format-toggle { display: inline-flex; }
   .composer-phone-demo .composer:not(:has(.format-toggle[aria-expanded="true"])) .format-row { display: none; }
   .composer-phone-demo .format-row > .format-hint { display: none; }
   .pane-resize.is-hover { background: color-mix(in srgb, var(--color-accent) 40%, transparent); }
@@ -693,8 +695,16 @@
     .thread-demo .thread-pane { border-left: 0; border-top: 1px solid var(--color-border-subtle); }
     .thread-demo .pane-resize { display: none; }
   }
+  /* The side panel's frames: a window beside a page, and a phone that the modal panel fills. Layout containment makes the
+     phone frame the panel's window. */
+  .side-panel-demo { width: 100%; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
+  .side-panel-demo > .side-panel-frame { height: 30rem; }
+  .side-panel-frame > div { overflow-y: auto; padding: var(--space-5) var(--space-4); }
+  .side-panel-phone-demo { width: min(100%, 22rem); height: 30rem; contain: layout; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); --control-sm: var(--control-touch); }
   .thread-demo > .stream { align-content: start; padding: var(--space-5) var(--space-3); }
   /* Catalogue specimens: a stream leaves room above its first row for the toolbar, and a handle sits on a pane edge. */
+  .state > .turns { width: min(100%, 42rem); }
+  .state > .link-card { width: 22rem; }
   .state > .stream { width: min(100%, 36rem); padding-top: var(--space-4); }
   .state > ul.rows .row-meta { max-width: 50%; overflow-wrap: anywhere; }
   .state > ul.rows { width: min(100%, 36rem); }
@@ -702,7 +712,7 @@
   .state > .pane-head { width: 24rem; max-width: 100%; }
   .state > .tool { max-width: 30rem; }
   .chip-stage { display: grid; justify-items: center; gap: var(--space-3); width: min(100%, 36rem); }
-  .handle-specimen { position: relative; width: 6rem; height: 4rem; border-left: 1px solid var(--color-border-subtle); }
+  .state > .handle-specimen { position: relative; width: 6rem; height: 4rem; border-left: 1px solid var(--color-border-subtle); }
 
   /* Code block: a frame that holds the header, with the source in an inset panel */
   .code { width: 100%; max-width: var(--measure); min-width: 0; overflow: hidden; padding: var(--space-1); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-code-text); box-shadow: var(--shadow-surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -1160,6 +1170,9 @@
   <symbol id="i-italic" viewBox="0 0 16 16"><path d="M7 2.5h5.5M3.5 13.5H9M9.75 2.5l-3.5 11"/></symbol>
   <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.5 4.5 2.5 8l3 3.5M10.5 4.5l3 3.5-3 3.5"/></symbol>
   <symbol id="i-codeblock" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M6.5 6l-2 2 2 2M9.5 6l2 2-2 2"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M9 2.5H4.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6zM9 2.5V6h3.5M6 9h4M6 11h2.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.5 12V4a1 1 0 0 1 1-1h2.8l1.5 2h4.7a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 16 16"><path d="m13 7.3-5.2 5.2a3 3 0 0 1-4.3-4.3l5.3-5.2a2 2 0 0 1 2.9 2.8l-5.3 5.3a1 1 0 0 1-1.4-1.5l4.8-4.8"/></symbol>
   <symbol id="i-send" viewBox="0 0 16 16"><path d="M14.5 1.5 10 14.5l-2.5-6-6-2.5z"/><path d="M14.5 1.5l-7 7"/></symbol>
   <symbol id="i-dark" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></symbol>
 </svg>
@@ -1221,7 +1234,7 @@
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-conversation">
       <span class="group-label" id="rail-conversation">Conversation</span>
-      <ul><li><a href="#message-row" data-terms="message row conversation one message: avatar, author, time, and body, with no bubble. chat post comment reply">Message row</a></li><li><a href="#message-group" data-terms="message group conversation consecutive messages by one author under one avatar. chat continuation day divider">Message group</a></li><li><a href="#message-body" data-terms="message body conversation a message’s markdown, drawn as text: lists, code, quotes, links, and tables. markdown code block table task list">Message body</a></li><li><a href="#answer-actions" data-terms="answer actions conversation yes, no, and reply under a question that waits for the reader. needs you quick reply answered">Answer actions</a></li><li><a href="#hover-toolbar" data-terms="hover toolbar conversation quick actions on a message, shown on hover or focus. message actions reply">Hover toolbar</a></li><li><a href="#thread-panel" data-terms="thread panel conversation a resizable side pane with a message and its replies. thread replies side pane split resize">Thread panel</a></li><li><a href="#composer" data-terms="composer conversation one growing field with an inline send button, and formatting buttons while you write. message input chat box send reply markdown formatting bold codemirror">Composer</a></li><li><a href="#tool-call-disclosure" data-terms="tool-call disclosure conversation a collapsed one-line summary of tool output or a handoff note. details collapse expand log handoff">Tool-call disclosure</a></li><li><a href="#mention" data-terms="mention conversation an inline @name in a message. at name user">Mention</a></li></ul>
+      <ul><li><a href="#message-row" data-terms="message row conversation one message: avatar, author, time, and body, with no bubble. chat post comment reply">Message row</a></li><li><a href="#message-group" data-terms="message group conversation consecutive messages by one author under one avatar. chat continuation day divider">Message group</a></li><li><a href="#assistant-conversation" data-terms="assistant conversation conversation one person and an assistant: the reader’s own turns at the end, and the replies flat. chat bubble turn ai assistant own message">Assistant conversation</a></li><li><a href="#message-body" data-terms="message body conversation a message’s markdown, drawn as text: lists, code, quotes, links, and tables. markdown code block table task list">Message body</a></li><li><a href="#answer-actions" data-terms="answer actions conversation yes, no, and reply under a question that waits for the reader. needs you quick reply answered">Answer actions</a></li><li><a href="#hover-toolbar" data-terms="hover toolbar conversation quick actions on a message, shown on hover or focus. message actions reply">Hover toolbar</a></li><li><a href="#thread-panel" data-terms="thread panel conversation a resizable side pane with a message and its replies. thread replies side pane split resize">Thread panel</a></li><li><a href="#side-panel" data-terms="side panel conversation one file or record, open beside the page. preview pane split resize dock file viewer">Side panel</a></li><li><a href="#composer" data-terms="composer conversation one growing field with an inline send button, and formatting buttons while you write. toolbar row attach files message input chat box send reply markdown formatting bold codemirror">Composer</a></li><li><a href="#tool-call-disclosure" data-terms="tool-call disclosure conversation a collapsed one-line summary of tool output or a handoff note. details collapse expand log handoff">Tool-call disclosure</a></li><li><a href="#link-card" data-terms="link card conversation a file or a record in a message, as one link. attachment file record preview">Link card</a></li><li><a href="#mention" data-terms="mention conversation an inline @name in a message. at name user">Mention</a></li></ul>
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-code">
       <span class="group-label" id="rail-code">Code and examples</span>
@@ -1259,7 +1272,7 @@
       <div><h3><a href="#group-containers">Containers and overlays</a></h3><ul><li><a href="#surface-and-card">Surface and card</a><span>Panels and cards for parallel, comparable content.</span></li><li><a href="#figure">Figure</a><span>An image or diagram with a caption.</span></li><li><a href="#dialog">Dialog</a><span>A modal task that needs an answer before the page continues.</span></li><li><a href="#drawer">Drawer</a><span>Navigation in a panel from the leading edge, such as phone navigation.</span></li><li><a href="#slideout">Slideout</a><span>A modal panel from an edge for filters and secondary detail.</span></li><li><a href="#account-panel">Account panel</a><span>Who is signed in, the theme, and Sign out, in a small panel at the foot of the sidebar.</span></li></ul></div>
       <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#stat-tile">Stat tile</a><span>A headline count with its label and context.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li></ul></div>
       <div><h3><a href="#group-navigation">Navigation</a></h3><ul><li><a href="#navigation-list">Navigation list</a><span>Rows of links with current page and current location.</span></li><li><a href="#section-rail">Section rail</a><span>A sticky list of sections that moves into a drawer on phones.</span></li><li><a href="#find-field">Find field</a><span>Filter a navigation list as you type.</span></li><li><a href="#breadcrumbs">Breadcrumbs</a><span>The path from the site to this page.</span></li><li><a href="#pager">Pager</a><span>Previous and next pages in a sequence.</span></li><li><a href="#tabs">Tabs</a><span>Switch panels about one object, without leaving the page.</span></li><li><a href="#skip-link">Skip link</a><span>Jump past the header to the content.</span></li><li><a href="#keyboard-key">Keyboard key</a><span>Show a key or shortcut in text.</span></li><li><a href="#app-bar">App bar</a><span>The view’s name and the menu at tablet width, in place of the sidebar.</span></li></ul></div>
-      <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
+      <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#assistant-conversation">Assistant conversation</a><span>One person and an assistant: the reader’s own turns at the end, and the replies flat.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#side-panel">Side panel</a><span>One file or record, open beside the page.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#link-card">Link card</a><span>A file or a record in a message, as one link.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
       <div><h3><a href="#group-code">Code and examples</a></h3><ul><li><a href="#code-block">Code block</a><span>Source code with an optional header and Copy, and a live example above it.</span></li></ul></div>
       <div><h3><a href="#group-identity">Identity: terminal folio</a></h3><ul><li><a href="#command-plate">Command plate</a><span>A shell command in the code well.</span></li><li><a href="#terminal-capture">Terminal capture</a><span>A recorded terminal screen with a status line.</span></li><li><a href="#site-header">Site header</a><span>The ~/name header with project switcher and appearance.</span></li><li><a href="#page-type-and-helpers">Page type and helpers</a><span>Mono headings, steps, definitions, facts, and the footer.</span></li></ul></div>
     </div>
@@ -1943,6 +1956,19 @@
     </div></div>
   </section>
 
+  <section class="component" id="assistant-conversation" data-layer="Core" aria-labelledby="assistant-conversation-title">
+    <header><h3 id="assistant-conversation-title">Assistant conversation</h3><span class="badge">Core</span><a href="components.md#assistant-conversation">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="assistant-conversation" aria-label="Copy link to Assistant conversation" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">One person and an assistant: the reader’s own turns at the end, and the replies flat.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Put the name and the time on every reply, and “You” as the author of each of the reader’s own turns, so a screen reader hears who speaks.</dd><dt>Don’t</dt><dd>A bubble around a reply, the accent as the bubble’s fill, or a bubble in a thread between several people.</dd></dl>
+    <div class="row"><h4>Live</h4><div class="states">
+      <div class="state wide"><ol class="turns" aria-label="Conversation with Assistant"><li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>Today 09:38</time></div><div class="msg-body"><p>Which narrow-terminal cases do the table tests miss?</p></div></div></li><li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>Today 09:39</time></div><div class="msg-body"><p>Two of the five cases in the plan have no test:</p><ul><li>A cell with one word wider than its column.</li><li>A table inside a list item, where the indent takes <code>4</code> columns.</li></ul><p>The plan lists the widths to cover.</p><a class="link-card" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a></div></div></li><li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>Today 09:52</time></div><div class="msg-body"><p>Add the first one now. The second can wait until the list work lands, because the indent will change with it.</p></div></div></li></ol><span class="caption">The reader’s turns sit at the end in a bubble as wide as its text; a screen reader hears “You” before each one</span></div>
+    </div></div>
+    <div class="row"><h4>Turns</h4><div class="states">
+      <div class="state wide" inert><ol class="turns" aria-label="Conversation with a colleague"><li class="turn"><span class="avatar" aria-hidden="true">SL</span><div><div class="msg-head"><span class="author">Sam Lee</span><time>Today 10:04</time></div><div class="msg-body"><p>The indent is final, so you can add both.</p></div></div></li><li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><span class="badge">Agent</span><time>Today 10:05</time></div><div class="msg-body"><p>Both cases are in, and all tests pass.</p></div></div></li></ol><span class="caption">A colleague joins: every reply is flat, and the Agent mark sets the assistant apart</span></div>
+      <div class="state wide" inert><ol class="turns" aria-label="Conversation with a pasted command"><li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>Today 10:11</time></div><div class="msg-body"><p>This one fails on my machine:</p><pre><code>annoterm render --width 40 notes/table-inside-a-nested-list.md</code></pre><a class="link-card" href="#link-card" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">render-output.txt</span><span class="link-card-detail">Text, 12 KB</span></a></div></div></li></ol><span class="caption">Own turn with a code block and the file that is open: long lines wrap inside the bubble</span></div>
+    </div></div>
+  </section>
+
   <section class="component" id="message-body" data-layer="Core" aria-labelledby="message-body-title">
     <header><h3 id="message-body-title">Message body</h3><span class="badge">Core</span><a href="components.md#message-body">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="message-body" aria-label="Copy link to Message body" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</p>
@@ -2010,10 +2036,53 @@
     </div></div>
   </section>
 
+  <section class="component" id="side-panel" data-layer="Core" data-states="hover focus" aria-labelledby="side-panel-title">
+    <header><h3 id="side-panel-title">Side panel</h3><span class="badge">Core</span><a href="components.md#side-panel">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="side-panel" aria-label="Copy link to Side panel" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">One file or record, open beside the page.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Open one file or record at a time from its link card, and mark that card as current. A second card replaces the panel’s content.</dd><dt>Don’t</dt><dd>A thread, filters, or settings in the side panel, or a side panel beside an open thread panel. A thread has its own panel, and filters and settings go in a slideout.</dd></dl>
+    <p class="note">In an application the docked panel is an <code>&lt;aside&gt;</code>; the catalogue uses a section, because a complementary landmark belongs at the top level, outside <code>main</code>. Open a card, then drag the handle, click it, or focus it and use Left and Right Arrow. In a frame narrower than 46rem the same card opens the panel over the whole page.</p>
+    <div class="row"><h4>Live</h4><div class="states">
+      <div class="state wide"><div class="side-panel-demo"><div class="side-panel-frame"><div><ol class="turns" aria-label="Conversation beside the panel"><li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>Today 09:38</time></div><div class="msg-body"><p>What do we have on narrow tables?</p></div></div></li><li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>Today 09:39</time></div><div class="msg-body"><p>A plan and the last test run.</p><a class="link-card" href="#side-panel" data-panel="plan"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><a class="link-card" href="#side-panel" data-panel="run"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">narrow-width-snapshots-2026-11-20-second-run.txt</span><span class="link-card-detail">Text, 12 KB</span></a></div></div></li></ol></div><section class="side-panel" id="sp-live" aria-labelledby="sp-live-title" hidden><div class="pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize preview" aria-controls="sp-live" aria-valuemin="22" aria-valuemax="60" aria-valuenow="34" tabindex="0"></div><div class="pane-head"><div class="pane-title"><h4 id="sp-live-title" tabindex="-1"></h4><p></p></div><div class="pane-actions"><button class="btn secondary" type="button" data-size="sm">Download</button><button class="quiet-action" type="button" aria-label="Close preview" data-close-panel><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div><div class="pane-body msg-body" tabindex="0" role="region" aria-labelledby="sp-live-title"></div></section></div><dialog class="side-panel" aria-modal="true" aria-labelledby="sp-live-title"></dialog><template data-panel-content="plan"><p>Tables wrap their cells before they scroll. These are the widths to cover.</p><ul><li>80 columns: every cell on one line.</li><li>60 columns: the longest column wraps.</li><li>40 columns: every column wraps, and no word is cut.</li></ul><p>A word wider than its column breaks at the edge of the cell. The renderer never adds a hyphen, because the reader may copy the word.</p></template><template data-panel-content="run"><p>38 of 40 snapshots match. Two differ at 40 columns.</p><pre><code>row 01  40 columns  ok
+row 02  40 columns  ok
+row 03  40 columns  ok
+row 04  40 columns  ok
+row 05  40 columns  ok
+row 06  40 columns  ok
+row 07  40 columns  ok
+row 08  40 columns  ok
+row 09  40 columns  ok
+row 10  40 columns  ok
+row 11  40 columns  ok
+row 12  40 columns  ok
+row 13  40 columns  ok
+row 14  40 columns  ok
+row 15  40 columns  ok
+row 16  40 columns  ok
+row 17  40 columns  ok
+row 18  40 columns  ok
+row 19  40 columns  ok
+row 20  40 columns  ok
+row 21  40 columns  ok
+row 22  40 columns  ok
+row 23  40 columns  ok
+row 24  40 columns  ok
+</code></pre></template></div><span class="caption">Open a card: the page gives up the width, and gets it back on Close or Escape</span></div>
+    </div></div>
+    <div class="row"><h4>In place</h4><div class="states">
+      <div class="state wide" inert><div class="side-panel-demo"><div class="side-panel-frame"><div><ol class="turns" aria-label="Conversation beside the panel, pinned"><li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>Today 09:38</time></div><div class="msg-body"><p>What do we have on narrow tables?</p></div></div></li><li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>Today 09:39</time></div><div class="msg-body"><p>A plan and the last test run.</p><a class="link-card" href="#side-panel" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><a class="link-card" href="#side-panel"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">narrow-width-snapshots-2026-11-20-second-run.txt</span><span class="link-card-detail">Text, 12 KB</span></a></div></div></li></ol></div><section class="side-panel" aria-labelledby="sp-dock-title"><div class="pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize preview" aria-valuemin="22" aria-valuemax="60" aria-valuenow="34" tabindex="0"></div><div class="pane-head"><div class="pane-title"><h4 id="sp-dock-title">table-rendering-plan.md</h4><p>Markdown, 4 KB, changed today</p></div><div class="pane-actions"><button class="btn secondary" type="button" data-size="sm">Download</button><button class="quiet-action" type="button" aria-label="Close preview"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div><div class="pane-body msg-body"><p>Tables wrap their cells before they scroll. These are the widths to cover.</p><ul><li>80 columns: every cell on one line.</li><li>60 columns: the longest column wraps.</li><li>40 columns: every column wraps, and no word is cut.</li></ul><p>A word wider than its column breaks at the edge of the cell. The renderer never adds a hyphen, because the reader may copy the word.</p></div></section></div></div><span class="caption">Docked: the card whose content is open is current</span></div>
+      <div class="state wide" inert><div class="side-panel-phone-demo"><section class="side-panel" role="dialog" aria-modal="true" aria-labelledby="sp-phone-title"><div class="pane-head"><div class="pane-title"><h4 id="sp-phone-title">narrow-width-snapshots-2026-11-20-second-run.txt</h4><p>Text, 12 KB, changed 20 Nov</p></div><div class="pane-actions"><button class="btn secondary" type="button" data-size="sm">Download</button><button class="quiet-action" type="button" aria-label="Close preview"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div><div class="pane-body msg-body"><p>Tables wrap their cells before they scroll. These are the widths to cover.</p><ul><li>80 columns: every cell on one line.</li><li>60 columns: the longest column wraps.</li><li>40 columns: every column wraps, and no word is cut.</li></ul><p>A word wider than its column breaks at the edge of the cell. The renderer never adds a hyphen, because the reader may copy the word.</p></div></section></div><span class="caption">Modal, on a phone: it covers the page, and the actions move under a long name</span></div>
+    </div></div>
+    <div class="row"><h4>Handle</h4><div class="states">
+      <div class="state" inert><div class="side-panel handle-specimen"><div class="pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize preview" aria-valuemin="22" aria-valuemax="60" aria-valuenow="34" tabindex="0"></div></div><span class="caption">Rest</span></div>
+      <div class="state" inert><div class="side-panel handle-specimen"><div class="pane-resize is-hover" role="separator" aria-orientation="vertical" aria-label="Resize preview" aria-valuemin="22" aria-valuemax="60" aria-valuenow="34" tabindex="0"></div></div><span class="caption">Hover</span></div>
+      <div class="state" inert><div class="side-panel handle-specimen"><div class="pane-resize is-focus" role="separator" aria-orientation="vertical" aria-label="Resize preview" aria-valuemin="22" aria-valuemax="60" aria-valuenow="34" tabindex="0"></div></div><span class="caption">Focus visible: the tint and an inset ring</span></div>
+    </div></div>
+  </section>
+
   <section class="component" id="composer" data-layer="Core" data-states="focus disabled busy invalid" aria-labelledby="composer-title">
     <header><h3 id="composer-title">Composer</h3><span class="badge">Core</span><a href="components.md#composer">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="composer" aria-label="Copy link to Composer" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">One growing field with an inline send button, and formatting buttons while you write.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Name the field for where the message goes, such as “Reply to desktop-claude”, and say in the hint what happens after sending.</dd><dt>Don’t</dt><dd>A Send label beside the field, a second field for a title, or formatting buttons on an idle composer. An idle composer is one field and one icon.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Name the field for where the message goes, such as “Reply to desktop-claude”, and say in the hint what happens after sending.</dd><dt>Don’t</dt><dd>A Send label beside the field, a second field for a title, or formatting buttons on an idle composer. Without a toolbar row, an idle composer is one field and one icon.</dd></dl>
     <div class="row"><h4>States</h4><div class="states">
       <div class="state"><div class="composer"><label class="sr-only" for="cmp-live">Reply to desktop-claude</label><div class="composer-box"><textarea id="cmp-live" rows="1" placeholder="Reply to desktop-claude" aria-describedby="cmp-live-hint"></textarea><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div><p class="composer-hint" id="cmp-live-hint">Saved to the board.</p></div><span class="caption">Rest, live: Enter sends and clears the field, and Shift+Enter starts a new line</span></div>
       <div class="state" inert><div class="composer"><label class="sr-only" for="cmp-typing">Reply, typing</label><div class="composer-box"><textarea id="cmp-typing" rows="1" placeholder="Reply to desktop-claude" aria-describedby="cmp-typing-hint">Scroll for now.
@@ -2032,6 +2101,16 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       <div class="state wide" inert><div class="composer-phone-demo"><div class="composer is-active"><div class="composer-box"><div class="md-field"><div class="cm-editor cm-focused"><div class="cm-scroller"><div class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" aria-label="Reply to desktop-claude" aria-describedby="fmt-phone-hint"><div class="cm-line">Scroll for now. <span class="md-strong mk">**</span><span class="md-strong">Wrap</span><span class="md-strong mk">**</span> needs a design pass.</div></div></div></div></div><button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="false" aria-controls="fmt-phone-format"><span aria-hidden="true">Aa</span></button><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div><div class="format-row" id="fmt-phone-format" role="group" aria-label="Formatting"><button class="quiet-action" type="button" aria-label="Bold" aria-keyshortcuts="Control+B"><svg class="icon" aria-hidden="true"><use href="#i-bold"/></svg></button><button class="quiet-action" type="button" aria-label="Italic" aria-keyshortcuts="Control+I"><svg class="icon" aria-hidden="true"><use href="#i-italic"/></svg></button><button class="quiet-action" type="button" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></button><button class="quiet-action" type="button" aria-label="Code block"><svg class="icon" aria-hidden="true"><use href="#i-codeblock"/></svg></button><button class="quiet-action" type="button" aria-label="List"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button><button class="quiet-action" type="button" aria-label="Link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button><span class="format-hint">Markdown</span></div><p class="composer-hint" id="fmt-phone-hint">Saved to the board.</p></div></div><span class="caption">Phone, writing: Aa sits before Send, and the format row waits for it</span></div>
       <div class="state wide" inert><div class="composer-phone-demo"><div class="composer is-active"><div class="composer-box"><div class="md-field"><div class="cm-editor"><div class="cm-scroller"><div class="cm-content cm-lineWrapping" role="textbox" aria-multiline="true" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" aria-label="Reply to desktop-claude" aria-describedby="fmt-phone-open-hint"><div class="cm-line">Scroll for now. <span class="md-strong mk">**</span><span class="md-strong">Wrap</span><span class="md-strong mk">**</span> needs a design pass.</div></div></div></div></div><button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="true" aria-controls="fmt-phone-open-format"><span aria-hidden="true">Aa</span></button><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div><div class="format-row" id="fmt-phone-open-format" role="group" aria-label="Formatting"><button class="quiet-action" type="button" aria-label="Bold" aria-keyshortcuts="Control+B"><svg class="icon" aria-hidden="true"><use href="#i-bold"/></svg></button><button class="quiet-action" type="button" aria-label="Italic" aria-keyshortcuts="Control+I"><svg class="icon" aria-hidden="true"><use href="#i-italic"/></svg></button><button class="quiet-action" type="button" aria-label="Code"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg></button><button class="quiet-action" type="button" aria-label="Code block"><svg class="icon" aria-hidden="true"><use href="#i-codeblock"/></svg></button><button class="quiet-action" type="button" aria-label="List"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button><button class="quiet-action" type="button" aria-label="Link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button><span class="format-hint">Markdown</span></div><p class="composer-hint" id="fmt-phone-open-hint">Saved to the board.</p></div></div><span class="caption">Phone, Aa open: the format row at touch size</span></div>
     </div></div>
+    <div class="row"><h4>Toolbar row</h4><div class="states">
+      <div class="state"><div class="composer"><label class="sr-only" for="bar-live">Ask, with attachments</label><div class="composer-box"><textarea id="bar-live" rows="1" placeholder="Ask about this project" aria-describedby="bar-live-hint"></textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-live-hint">The assistant can read what you attach.</p></div><span class="caption">Rest, live: attach actions at the start, Send at the end</span></div>
+      <div class="state" inert><div class="composer"><label class="sr-only" for="bar-icon">Ask, icon action</label><div class="composer-box"><textarea id="bar-icon" rows="1" placeholder="Ask about this project" aria-describedby="bar-icon-hint"></textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="quiet-action" type="button" aria-label="Attach files"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg></button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-icon-hint">The assistant can read what you attach.</p></div><span class="caption">One attach action whose icon is clear alone: a quiet action</span></div>
+      <div class="state" inert><div class="composer"><label class="sr-only" for="bar-focus">Ask, focused</label><div class="composer-box is-focus"><textarea id="bar-focus" rows="1" placeholder="Ask about this project" aria-describedby="bar-focus-hint">Which narrow-terminal cases do the table tests miss?
+Check the plan first.</textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-focus-hint">The assistant can read what you attach.</p></div><span class="caption">Focus visible: the field grows above the row</span></div>
+      <div class="state" inert><div class="composer"><label class="sr-only" for="bar-busy">Ask, sending</label><div class="composer-box"><textarea id="bar-busy" rows="1" placeholder="Ask about this project" aria-describedby="bar-busy-hint" readonly>Which cases do the tests miss?</textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm" disabled><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm" disabled><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send" aria-busy="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-busy-hint">The assistant can read what you attach.</p></div><span class="caption">Busy: sending; the attach actions wait too</span></div>
+      <div class="state" inert><div class="composer"><label class="sr-only" for="bar-invalid">Ask, refused</label><div class="composer-box"><textarea id="bar-invalid" rows="1" placeholder="Ask about this project" aria-describedby="bar-invalid-hint" aria-invalid="true" aria-errormessage="bar-invalid-error">Compare these two captures.</textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="field-error" id="bar-invalid-error">Not sent: capture-2.mov is larger than 25 MB. Remove it, or attach a shorter capture.</p><p class="composer-hint" id="bar-invalid-hint">The assistant can read what you attach.</p></div><span class="caption">Invalid: a refused file, named in the error</span></div>
+      <div class="state" inert><div class="composer"><label class="sr-only" for="bar-off">Ask, offline</label><div class="composer-box"><textarea id="bar-off" rows="1" placeholder="Ask about this project" aria-describedby="bar-off-hint" disabled></textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm" disabled><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm" disabled><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-off-hint">Offline: sending comes back when the connection does.</p></div><span class="caption">Disabled: offline, with the reason in the hint</span></div>
+      <div class="state wide" inert><div class="composer-phone-demo"><div class="composer"><label class="sr-only" for="bar-phone">Ask, phone</label><div class="composer-box"><textarea id="bar-phone" rows="1" placeholder="Ask about this project" aria-describedby="bar-phone-hint"></textarea><div class="composer-bar"><div role="group" aria-label="Attach"><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-paperclip"/></svg>Files</button><button class="btn ghost" type="button" data-size="sm"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Folder</button></div><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div></div><p class="composer-hint" id="bar-phone-hint">The assistant can read what you attach.</p></div></div><span class="caption">Phone: every action is a 44px target</span></div>
+    </div></div>
   </section>
 
   <section class="component" id="tool-call-disclosure" data-layer="Core" data-states="hover focus" aria-labelledby="tool-title">
@@ -2043,6 +2122,22 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       <div class="state" inert><details class="tool"><summary class="is-hover"><span>Handoff note · <b>PR #31 open, checks pass</b></span></summary><div class="tool-body"><ul><li>Tables up to 80 columns render.</li><li>Wider tables clip at the edge.</li></ul></div></details><span class="caption">Hover</span></div>
       <div class="state" inert><details class="tool"><summary class="is-focus"><span>Handoff note · <b>PR #31 open, checks pass</b></span></summary><div class="tool-body"><ul><li>Tables up to 80 columns render.</li><li>Wider tables clip at the edge.</li></ul></div></details><span class="caption">Focus visible</span></div>
       <div class="state wide" inert><details class="tool" open><summary><span>Handoff note · <b>PR #31 open, checks pass</b></span></summary><div class="tool-body"><ul><li>Tables up to 80 columns render.</li><li>Wider tables clip at the edge.</li></ul></div></details><span class="caption">Open</span></div>
+    </div></div>
+  </section>
+
+  <section class="component" id="link-card" data-layer="Core" data-states="hover selected focus" aria-labelledby="link-card-title">
+    <header><h3 id="link-card-title">Link card</h3><span class="badge">Core</span><a href="components.md#link-card">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="link-card" aria-label="Copy link to Link card" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">A file or a record in a message, as one link.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Use the file’s or the record’s own name as the title, and point the link at its own page, so opening it in a new tab works.</dd><dt>Don’t</dt><dd>A button, a menu, or a second link in the card, or a card for a link that a sentence can hold. A thumbnail or a lift on hover.</dd></dl>
+    <div class="row"><h4>States</h4><div class="states">
+      <div class="state"><a class="link-card" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><span class="caption">Rest, live</span></div>
+      <div class="state" inert><a class="link-card is-hover" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><span class="caption">Hover</span></div>
+      <div class="state" inert><a class="link-card is-focus" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><span class="caption">Focus visible</span></div>
+      <div class="state" inert><a class="link-card" href="#link-card" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">table-rendering-plan.md</span><span class="link-card-detail">Markdown, 4 KB</span></a><span class="caption">Current: its content is open in the side panel</span></div>
+    </div></div>
+    <div class="row"><h4>Content</h4><div class="states">
+      <div class="state" inert><a class="link-card" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="link-card-title">narrow-width-snapshots-2026-11-20-second-run-after-the-column-fix.txt</span><span class="link-card-detail">Text, 12 KB</span></a><span class="caption">A long name wraps, so its end stays readable</span></div>
+      <div class="state" inert><a class="link-card" href="#link-card"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="link-card-title">Wide tables clip at the edge</span><span class="link-card-detail">Issue 34, open</span></a><span class="caption">A record: the icon says its kind</span></div>
     </div></div>
   </section>
 
@@ -2184,8 +2279,10 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
       <tr data-for="answer-actions"><th scope="row"><a href="#answer-actions">Answer actions</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="hover-toolbar"><th scope="row"><a href="#hover-toolbar">Hover toolbar</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="thread-panel"><th scope="row"><a href="#thread-panel">Thread panel</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="side-panel"><th scope="row"><a href="#side-panel">Side panel</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="composer"><th scope="row"><a href="#composer">Composer</a></th><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td></tr>
       <tr data-for="tool-call-disclosure"><th scope="row"><a href="#tool-call-disclosure">Tool-call disclosure</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="link-card"><th scope="row"><a href="#link-card">Link card</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -2847,32 +2944,106 @@ I’ll open a ticket for it.</textarea><button class="btn" type="button" data-si
     });
   });
 
-  // Thread panel: drag the handle, or focus it and use Left and Right Arrow, to set the pane from 20rem to 40rem,
-  // and never so wide that the channel beside it drops below 16rem. The separator reports the width the pane takes.
+  // Side panel: a card opens its content docked beside the page, or, where the frame is narrower than 46rem or at tablet
+  // width, in a modal dialog that covers it. A resize across that limit moves an open panel to the other form. Focus goes
+  // to the title on open, and back to the card on close.
+  document.querySelectorAll('.side-panel-demo:not([inert] *)').forEach((demo) => {
+    const frame = demo.querySelector('.side-panel-frame');
+    const docked = frame.querySelector('.side-panel');
+    const modal = demo.querySelector('dialog');
+    const parts = [...docked.children];
+    const heading = docked.querySelector('.pane-title > h4');
+    const body = docked.querySelector('.pane-body');
+    let card = null;
+    const roomy = () => matchMedia('(width > 800px)').matches && frame.clientWidth >= 46 * parseFloat(getComputedStyle(root).fontSize);
+    const place = () => {
+      const form = roomy() ? docked : modal;
+      if (!card || (form === docked ? !docked.hidden : modal.open)) return;
+      const focused = form.contains(parts[1]) ? null : document.activeElement;
+      const keep = parts.some((part) => part.contains(focused)) && focused.getAttribute('role') !== 'separator' ? focused : heading;
+      const top = body.scrollTop;
+      form.append(...parts);
+      docked.hidden = form !== docked;
+      if (form === modal) modal.showModal(); else modal.close();
+      body.scrollTop = top;
+      keep.focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (!card) return;
+      const opener = card;
+      card = null;
+      opener.removeAttribute('aria-current');
+      docked.hidden = true;
+      modal.close();
+      // A resize can leave the card outside the window, and the browser may have focused it already, so scroll to it.
+      opener.focus({ preventScroll: true });
+      opener.scrollIntoView({ block: 'nearest' });
+    };
+    frame.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-panel]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      card?.removeAttribute('aria-current');
+      card = link;
+      card.setAttribute('aria-current', 'true');
+      heading.textContent = link.querySelector('.link-card-title').textContent;
+      heading.nextElementSibling.textContent = link.querySelector('.link-card-detail').textContent;
+      body.replaceChildren(demo.querySelector(`[data-panel-content="${link.dataset.panel}"]`).content.cloneNode(true));
+      place();
+      body.scrollTop = 0;
+      heading.focus({ preventScroll: true });
+    });
+    parts[1].querySelector('[data-close-panel]').addEventListener('click', close);
+    docked.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); });
+    modal.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    new ResizeObserver(place).observe(frame);
+  });
+
+  // Thread panel and side panel: drag the handle, or focus it and use Left and Right Arrow, to set the pane's width in rem
+  // between its limits, and never so wide that the page beside it drops below its own minimum. The separator reports the
+  // width the pane takes.
   document.querySelectorAll('.pane-resize[role="separator"]:not([inert] *)').forEach((handle) => {
-    const frame = handle.closest('.thread-demo');
-    const pane = handle.closest('.thread-pane');
+    const pane = handle.parentElement;
+    const [frame, name, widest, beside] = pane.matches('.side-panel')
+      ? [handle.closest('.side-panel-frame'), '--pane-width', 60, 24]
+      : [handle.closest('.thread-demo'), '--pane', 40, 16];
+    const least = Number(handle.getAttribute('aria-valuemin'));
+    const initial = Number(handle.getAttribute('aria-valuenow'));
     const set = (rem) => {
-      // Stacked (a narrow frame, or tablet width), the handle hides and the pane takes the full width.
-      if (getComputedStyle(handle).display === 'none') return;
+      // Stacked (a narrow frame, or tablet width), modal, or closed, the handle hides and sets no width.
+      if (!handle.getClientRects().length) return;
       const px = parseFloat(getComputedStyle(root).fontSize);
-      const max = Math.max(20, Math.min(40, Math.floor(frame.clientWidth / px - 16)));
-      frame.style.setProperty('--pane', `${Math.min(max, Math.max(20, rem))}rem`);
+      const max = Math.max(least, Math.min(widest, Math.floor(frame.clientWidth / px - beside)));
+      frame.style.setProperty(name, `${Math.min(max, Math.max(least, rem))}rem`);
       handle.setAttribute('aria-valuemax', String(max));
       handle.setAttribute('aria-valuenow', String(Math.round(pane.getBoundingClientRect().width / px)));
     };
-    set(26);
-    new ResizeObserver(() => set(Number(handle.getAttribute('aria-valuenow')))).observe(frame);
+    const sync = new ResizeObserver(() => set(Number(handle.getAttribute('aria-valuenow'))));
+    sync.observe(frame);
+    sync.observe(pane);
     handle.addEventListener('keydown', (e) => {
       const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
       set(Number(handle.getAttribute('aria-valuenow')) + step);
     });
+    // On the side panel a click without a drag steps to the next wider of the narrowest, default, and widest widths, then
+    // around again.
+    const steps = pane.matches('.side-panel');
+    let dragged = false;
+    if (steps) handle.addEventListener('click', (e) => {
+      if (dragged && e.detail) return;
+      const [now, max] = ['aria-valuenow', 'aria-valuemax'].map((limit) => Number(handle.getAttribute(limit)));
+      set([initial, max].find((width) => width > now && width <= max) ?? least);
+    });
     handle.addEventListener('pointerdown', (e) => {
       handle.setPointerCapture(e.pointerId);
       const rem = parseFloat(getComputedStyle(root).fontSize);
-      const move = (ev) => set((frame.getBoundingClientRect().right - ev.clientX) / rem);
+      dragged = false;
+      const move = (ev) => {
+        dragged ||= !steps || Math.abs(ev.clientX - e.clientX) > 3;
+        if (dragged) set((frame.getBoundingClientRect().right - ev.clientX) / rem);
+      };
       handle.addEventListener('pointermove', move);
       handle.addEventListener('pointerup', () => handle.removeEventListener('pointermove', move), { once: true });
     });

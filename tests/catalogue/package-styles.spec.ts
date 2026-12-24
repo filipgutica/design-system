@@ -335,3 +335,165 @@ test('with only the package stylesheets, the open format row wraps inside a 260p
   })
   expect(got).toEqual({ composer: 260, inside: true, sizes: ['44x44'] })
 })
+
+// A conversation between one person and an assistant, from the package stylesheets alone: turns, link cards, the
+// composer's toolbar row, and the side panel, docked in its frame. An app renders the buttons with ui-sdk's markup.
+const icon = '<svg aria-hidden="true"><use href="#i-file"/></svg>'
+const button = (label: string, attrs = '') => `<button data-slot="button" data-size="sm" type="button" ${attrs}>${label}</button>`
+const linkCard = (title: string, attrs = '') => `<a class="link-card" href="#x" ${attrs}>${icon}<span class="link-card-title">${title}</span><span class="link-card-detail">Text, 12 KB</span></a>`
+const attach = `<div role="group" aria-label="Attach">${['Files', 'Folder from this computer'].map((name) => button(`${icon}${name}`, 'data-variant="ghost"')).join('')}<button class="quiet-action" type="button" aria-label="Attach a link">${icon}</button></div>`
+const toolbar = (id: string, fieldMarkup: string, extra = '') => `<div class="composer is-active" id="${id}"><div class="composer-box">${fieldMarkup}<div class="composer-bar">${attach}${extra}${button(icon, 'data-icon-only aria-label="Send"')}</div></div></div>`
+const assistant = `<!doctype html><html lang="en"><head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>@layer ui-sdk, base, components;</style>
+  ${['tokens', 'ui-sdk', 'feedback', 'conversation'].map((name) => `<link rel="stylesheet" href="language/${name}.css">`).join('')}
+  </head><body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h8v12H4z"/></symbol></svg>
+  <div class="side-panel-frame"><main><ol class="turns" aria-label="Conversation with Assistant">
+    <li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>09:38</time></div><div class="msg-body"><p>Short question?</p></div></div></li>
+    <li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>09:39</time></div><div class="msg-body"><p>Two files.</p>${linkCard('plan.md', 'aria-current="true"')}${linkCard(`${'a-long-file-name'.repeat(8)}.txt`)}</div></div></li></ol>
+    ${toolbar('plain', '<textarea aria-label="Ask" rows="1"></textarea>')}
+    ${toolbar('rich', field('rich', '<div class="cm-line">Ask</div>'), '<button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="false">Aa</button>')}
+    <div style="height: 200vh"></div></main>
+    <aside class="side-panel" aria-labelledby="title"><div class="pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize" tabindex="0"></div><div class="pane-head"><div class="pane-title"><h2 id="title" tabindex="-1">${'a-long-file-name'.repeat(4)}.txt</h2><p>Text, 12 KB</p></div><div class="pane-actions">${button('Download', 'data-variant="secondary"')}<button class="quiet-action" type="button" aria-label="Close">${icon}</button></div></div><div class="pane-body"><div style="height: 200vh"></div></div></aside></div>
+  </body></html>`
+
+const openAssistant = async (target: Page, width: number, height = 900) => {
+  await target.setViewportSize({ width, height })
+  await target.route(`${origin}**`, (route) => {
+    const path = new URL(route.request().url()).pathname.slice(1)
+    if (path === 'assistant.html') return route.fulfill({ contentType: 'text/html', body: assistant })
+    return route.fulfill({ path: new URL(path, root).pathname })
+  })
+  await target.goto(`${origin}assistant.html`)
+}
+const rect = (target: Page, selector: string) => target.locator(selector).first().evaluate((node) => {
+  const { left, right, top, bottom, width, height } = node.getBoundingClientRect()
+  return { left, right, top, bottom, width, height }
+})
+
+test('with only the package stylesheets, the assistant conversation sets the reader’s own turns apart, by place and by name', async ({ page: target, browser }) => {
+  await openAssistant(target, 1280)
+  const [list, bubble, reply] = [await rect(target, '.turns'), await rect(target, '.turn.own .msg-body'), await rect(target, '.turn:not(.own) .msg-body')]
+  expect(bubble.right).toBeCloseTo(list.right, 0)
+  expect(bubble.width).toBeLessThan(200)
+  expect(reply.left).toBe(list.left + 32 + 12)
+  const fills = await target.evaluate(() => ['.turn.own .msg-body', '.turn:not(.own) .msg-body'].map((selector) => getComputedStyle(document.querySelector(selector)!).backgroundColor))
+  expect(fills[0]).not.toBe('rgba(0, 0, 0, 0)')
+  expect(fills[1]).toBe('rgba(0, 0, 0, 0)')
+  // "You" takes no room, and a screen reader still reads it first.
+  expect((await rect(target, '.turn.own .author')).width).toBe(1)
+  await expect(target.locator('.turns')).toMatchAriaSnapshot(`
+    - list "Conversation with Assistant":
+      - listitem:
+        - text: You
+        - time: 09:38
+        - paragraph: Short question?
+      - listitem:
+        - text: Assistant
+        - time: 09:39`)
+  const forced = await browser.newContext({ forcedColors: 'active' })
+  const page = await forced.newPage()
+  await openAssistant(page, 1280)
+  expect((await rect(page, '.turn.own .author')).width).toBeGreaterThan(20)
+  const edges = await page.evaluate(() => {
+    const [bubbleStyle, current, author] = ['.turn.own .msg-body', '.link-card[aria-current]', '.author'].map((selector) => getComputedStyle(document.querySelector(selector)!))
+    return { bubble: bubbleStyle.borderTopColor, text: author.color, current: current.borderInlineStartWidth }
+  })
+  expect(edges).toEqual({ bubble: edges.text, text: edges.text, current: '3px' })
+  await forced.close()
+})
+
+test('with only the package stylesheets, a link card is one link whose long name wraps, and the current card keeps its fill under hover', async ({ page: target }) => {
+  await openAssistant(target, 1280)
+  const cards = target.locator('.link-card')
+  await expect(target.getByRole('link', { name: 'plan.md Text, 12 KB' })).toHaveAttribute('aria-current', 'true')
+  const look = (index: number) => cards.nth(index).evaluate((node) => {
+    const style = getComputedStyle(node)
+    const svg = getComputedStyle(node.querySelector('svg')!)
+    return { fill: style.backgroundColor, line: style.textDecorationLine, fits: node.scrollWidth <= node.clientWidth, icon: [svg.width, svg.fill, svg.strokeWidth], height: node.getBoundingClientRect().height }
+  })
+  const [current, long] = [await look(0), await look(1)]
+  expect(current).toMatchObject({ line: 'none', fits: true, icon: ['16px', 'none', '1.5px'] })
+  expect(long).toMatchObject({ line: 'none', fits: true })
+  expect(long.height).toBeGreaterThan(current.height + 10)
+  const hovered = async (index: number) => {
+    await cards.nth(index).hover()
+    await cards.nth(index).evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)))
+    return look(index)
+  }
+  expect((await hovered(0)).fill).toBe(current.fill)
+  expect(await hovered(1)).toMatchObject({ line: 'none' })
+  expect((await look(1)).fill).not.toBe(long.fill)
+})
+
+test('with only the package stylesheets, the composer’s toolbar row sits under the text, and wraps at 320px with Send at the end', async ({ page: target }) => {
+  await openAssistant(target, 1600)
+  const at = async (id: string, fieldSelector: string) => {
+    const [box, text, group, send] = [await rect(target, `#${id} .composer-box`), await rect(target, `#${id} ${fieldSelector}`), await rect(target, `#${id} [role="group"]`), await rect(target, `#${id} [aria-label="Send"]`)]
+    return { box, text, group, send }
+  }
+  for (const [id, selector] of [['plain', 'textarea'], ['rich', '.md-field']]) {
+    const { box, text, group, send } = await at(id, selector)
+    expect([text.width, text.height]).toEqual([box.width - 12, 28])
+    expect([group.top - text.bottom, group.height, group.left - box.left]).toEqual([4, 28, 6])
+    expect([box.right - send.right, box.bottom - send.bottom, send.width]).toEqual([6, 6, 28])
+  }
+  await expect(target.locator('#rich .format-toggle')).toBeHidden()
+  expect(await rect(target, '#plain .quiet-action')).toMatchObject({ width: 28, height: 28 })
+  await target.locator('.side-panel').evaluate((node) => node.remove())
+  await target.setViewportSize({ width: 320, height: 800 })
+  const { box, text, group, send } = await at('plain', 'textarea')
+  expect(text.height).toBe(44)
+  expect(group.height).toBe(44 * 2 + 4)
+  expect([box.right - send.right, box.bottom - send.bottom, send.width]).toEqual([6, 6, 44])
+  expect(await target.locator('#plain [role="group"] > button').evaluateAll((nodes, limit) => nodes.every((node) => node.getBoundingClientRect().height === 44 && node.getBoundingClientRect().right <= limit), send.left)).toBe(true)
+  await expect(target.locator('#rich .format-toggle')).toBeVisible()
+  expect(await rect(target, '#rich .format-toggle')).toMatchObject({ width: 44, height: 44 })
+  expect(await target.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('with only the package stylesheets, the side panel docks beside the page, and covers it when modal', async ({ page: target }) => {
+  await openAssistant(target, 1280)
+  expect(await rect(target, 'main')).toMatchObject({ left: 0, width: 1280 - 34 * 16 })
+  expect(await rect(target, '.side-panel')).toMatchObject({ right: 1280, top: 0, width: 34 * 16, height: 900 })
+  // It stays in view while the page scrolls, and its own body scrolls under the header.
+  await target.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
+  expect((await rect(target, '.side-panel')).top).toBe(0)
+  expect(await target.locator('.pane-body').evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true)
+  // The host sets the width; the page keeps 24rem and the panel 22rem.
+  const width = async (value: string) => {
+    await target.locator('.side-panel-frame').evaluate((node, size) => (node as HTMLElement).style.setProperty('--pane-width', size), value)
+    return (await rect(target, '.side-panel')).width / 16
+  }
+  expect([await width('30rem'), await width('90rem'), await width('5rem')]).toEqual([30, 80 - 24, 22])
+  await target.setViewportSize({ width: 1600, height: 900 })
+  expect(await width('90rem')).toBe(60)
+  await target.setViewportSize({ width: 1280, height: 900 })
+  await target.locator('.side-panel').evaluate((node) => { node.hidden = true })
+  expect((await rect(target, 'main')).width).toBe(1280)
+  // In a native dialog, closed it shows nothing, and modal it fills the window at any width.
+  await target.setViewportSize({ width: 320, height: 640 })
+  await target.locator('.side-panel').evaluate((node) => {
+    const dialog = document.createElement('dialog')
+    dialog.className = 'side-panel'
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.append(...node.childNodes)
+    node.remove()
+    document.body.append(dialog)
+  })
+  await expect(target.locator('.side-panel')).toBeHidden()
+  const lock = () => target.evaluate(() => getComputedStyle(document.documentElement).overflowY)
+  expect(await lock()).toBe('visible')
+  await target.locator('dialog').evaluate((node: HTMLDialogElement) => node.showModal())
+  // The page behind it does not scroll.
+  expect(await lock()).toBe('hidden')
+  expect(await rect(target, 'dialog')).toEqual({ left: 0, top: 0, right: 320, bottom: 640, width: 320, height: 640 })
+  await expect(target.locator('.pane-resize')).toBeHidden()
+  expect(await rect(target, '.pane-actions > .quiet-action')).toMatchObject({ width: 44, height: 44 })
+  // The actions move together under a title that would drop below 12rem.
+  const [title, actions] = [await rect(target, '.pane-title'), await rect(target, '.pane-actions')]
+  expect(actions.top).toBeGreaterThanOrEqual(title.bottom)
+  expect(actions.right).toBe(320 - 8)
+  expect(await target.locator('dialog').evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+})

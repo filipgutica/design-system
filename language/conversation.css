@@ -1,7 +1,8 @@
 /*
- * The conversation components as components.md specifies them: message row, message group, message body,
- * answer actions, hover toolbar, thread panel, composer (with its formatting field), tool-call disclosure, and mention; the list row and
- * the app bar that an application screen around them uses; and the quiet action they hold. components.html
+ * The conversation components as components.md specifies them: message row, message group, assistant conversation,
+ * message body, answer actions, hover toolbar, thread panel, side panel, composer (with its formatting field and its
+ * toolbar row), tool-call disclosure, link card, and mention; the list row and the app bar that an application screen
+ * around them uses; and the quiet action they hold. components.html
  * links this file, so it is the one source of these rules; copy markup from the catalogue's sections.
  *
  * Load it after tokens.css. The rules are unlayered, as the catalogue's own rules are, so they outrank a
@@ -56,6 +57,18 @@
 .msg-body { max-width: var(--measure); overflow-wrap: anywhere; }
 /* Mention: an inline tint around @name. It is static text, not a link. */
 .mention { padding: 0 0.1875rem; border-radius: var(--radius-mark); background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
+
+/* ---------- Assistant conversation ---------- */
+/* One person and an assistant. A turn holds a message row's avatar, header line, and body, with no hover fill. The
+   reader's own turn (.own) has no avatar and sits at the end, its body in a quiet bubble. */
+.turns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.turn { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-3); }
+.turn.own { position: relative; grid-template-columns: minmax(0, 1fr); padding-inline-start: 15%; }
+.turn.own > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: end; gap: var(--space-1); }
+.turn.own .msg-body { padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-muted); }
+/* The place and the bubble say whose turn it is, so "You" is there for a screen reader. Forced colors drop the bubble's
+   fill, so the name shows there. */
+@media (forced-colors: none) { .turn.own .author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 /* ---------- Message body ---------- */
 /* The host renders the stored Markdown to HTML, with no raw HTML and no images, and these rules draw it. Blocks sit
@@ -149,6 +162,14 @@
 .composer-box textarea:disabled { opacity: 0.58; cursor: not-allowed; }
 .composer-hint { color: var(--color-muted); font-size: var(--text-xs); }
 
+/* The toolbar row: a .composer-bar as the box's last child gives the field its own line, with the attach actions at the
+   start of the row under it and Send at the end. The field's text starts where the one-line composer's does. */
+.composer-box:has(> .composer-bar) { flex-direction: column; align-items: stretch; gap: var(--space-1); padding: 0.3125rem; }
+.composer-box:has(> .composer-bar) > :is(textarea, .md-field) { flex: none; padding-inline: calc(var(--space-3) - 0.3125rem); }
+.composer-bar { display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-1); }
+/* The attach actions wrap among themselves, so Send stays at the end of the last line. */
+.composer-bar > [role="group"] { display: flex; flex: 1; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+
 /* The formatting field: a plain-text Markdown editor the host supplies (CodeMirror 6, mounted in .md-field) in place of
    the textarea, with the textarea's size and type. The editor keeps the stored text exactly as typed and only draws it:
    the host's highlighter gives each run a token class, and the box reads the editor's own markers for its states
@@ -175,18 +196,20 @@
 .composer-box .md-field .cm-line.md-fence { padding-inline: var(--space-1); background: var(--color-code); color: var(--color-code-text); font-family: var(--font-mono); font-size: var(--text-code); }
 
 /* The format row: quiet formatting buttons under the box while the composer is active (focus anywhere in it, or text in
-   the field), so an idle composer is one line. On a phone the row waits for the Aa toggle, which sits before Send. */
+   the field), so an idle composer is one line. On a phone the row waits for the Aa toggle, which sits before Send,
+   in the box or in its toolbar row. */
 .format-row { display: flex; align-items: center; gap: 0.125rem; }
 .composer:not(.is-active) .format-row { display: none; }
-.format-row > .quiet-action, .composer-box > .format-toggle { flex: none; width: var(--control-sm); height: var(--control-sm); padding: 0; }
-:where(.format-row) > .quiet-action, :where(.composer-box) > .format-toggle { color: var(--color-muted); }
-.format-row > .quiet-action > svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.format-row > .quiet-action, .composer-bar .quiet-action, .composer-box > .format-toggle { flex: none; width: var(--control-sm); height: var(--control-sm); padding: 0; }
+:where(.format-row) > .quiet-action, :where(.composer-bar) .quiet-action, :where(.composer-box) > .format-toggle { color: var(--color-muted); }
+:is(.format-row > .quiet-action > svg, .composer-bar svg) { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .format-row > .format-hint { margin-inline-start: auto; color: var(--color-muted); font-size: var(--text-xs); }
-.composer-box > .format-toggle { display: none; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
-.composer-box > .format-toggle[aria-expanded="true"] { color: var(--color-text); background: color-mix(in srgb, currentColor 12%, transparent); }
+.composer-box .format-toggle { display: none; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.composer-box .format-toggle[aria-expanded="true"] { color: var(--color-text); background: color-mix(in srgb, currentColor 12%, transparent); }
 
-/* ---------- Thread panel ---------- */
-/* A side pane whose start edge is a resize handle. The page lays it out beside the message list. */
+/* ---------- Thread panel and side panel ---------- */
+/* A side pane whose start edge is a resize handle. The page lays it out beside the message list. The side panel shares the
+   handle, the header, and the scrolling body, and scopes what differs to itself, below. */
 .thread-pane { position: relative; display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--color-border-subtle); }
 .pane-resize { position: absolute; inset: 0 auto 0 -0.1875rem; z-index: 3; width: 0.375rem; cursor: col-resize; }
 @media (hover: hover) { .pane-resize:hover { background: color-mix(in srgb, var(--color-accent) 40%, transparent); } }
@@ -202,6 +225,51 @@
 .reply-count::after { content: ""; flex: 1; border-top: 1px solid var(--color-border-subtle); }
 .thread-pane > .composer { padding: 0 var(--space-3) var(--space-3); }
 .msg-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--color-muted); font-size: var(--text-sm); }
+
+/* ---------- Side panel ---------- */
+/* Docked, the panel is a column of the frame, as tall as the window, and the page takes the rest; without the panel the
+   page takes the whole frame. The host sets --pane-width as the reader resizes, and the page keeps at least 24rem. */
+.side-panel-frame { display: flex; min-width: 0; }
+.side-panel-frame > :not(.side-panel) { flex: 1; min-width: 0; }
+.side-panel { position: sticky; top: 0; display: flex; flex: none; flex-direction: column; align-self: flex-start; width: clamp(22rem, var(--pane-width, 34rem), min(60rem, 100% - 24rem)); min-width: 0; height: 100dvh; max-height: 100%; padding: 0; border-inline-start: 1px solid var(--color-border-subtle); background: var(--color-bg); color: var(--color-text); }
+/* touch-action lets a finger drag the handle where a touch screen is wide enough to show it. */
+.side-panel > .pane-resize { inset-inline: -0.1875rem auto; touch-action: none; }
+/* The grip shows the handle at rest. It is drawn with borders, which forced colors keep. */
+.side-panel > .pane-resize::after { content: ""; position: absolute; inset: 0; width: 0; height: 2rem; margin: auto; border-inline: 0.125rem solid var(--color-muted); }
+/* Modal, it covers the page. The host turns it modal where the page has no room beside it, so the one attribute that makes
+   it a dialog also sets its form; the resets are for a native <dialog>. */
+.side-panel[aria-modal="true"] { position: fixed; inset: 0; z-index: 20; align-self: auto; width: auto; max-width: none; height: auto; max-height: none; margin: 0; border: 0; }
+.side-panel[aria-modal="true"] > .pane-resize, dialog.side-panel:not([open]) { display: none; }
+/* The page behind the open native dialog does not scroll, and keeps its place. A library's dialog brings its own lock. */
+:root:has(dialog.side-panel[aria-modal="true"][open]) { overflow: hidden; }
+/* The actions and Close sit beside the title, or together under it when it would drop below 12rem. */
+.side-panel > .pane-head { flex-wrap: wrap; align-items: flex-start; row-gap: var(--space-1); padding-block: var(--space-2); }
+/* The padding centres the title's first line on the buttons beside it. A long name wraps, and so does its detail. */
+.pane-title { flex: 1 1 12rem; min-width: 0; padding-top: calc((var(--control-sm) - 1lh) / 2); font-size: var(--text-md); overflow-wrap: anywhere; }
+.pane-title > * { margin: 0; }
+.pane-title > :is(h1, h2, h3, h4, h5, h6) { display: block; font-size: inherit; font-weight: var(--weight-semibold); line-height: inherit; letter-spacing: 0; }
+.pane-title > p { color: var(--color-muted); font-size: var(--text-sm); }
+.pane-actions { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.pane-actions > .quiet-action { flex: none; width: var(--control-sm); height: var(--control-sm); padding: 0; }
+/* :where keeps the muted rest below the quiet action's hover colour. */
+:where(.pane-actions) > .quiet-action { color: var(--color-muted); }
+.pane-actions svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.side-panel > .pane-body { padding: var(--space-4); }
+/* The body takes a Tab stop when nothing in it does; its ring is inset, because the body clips it. */
+.side-panel > .pane-body:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+
+/* ---------- Link card ---------- */
+/* A file or a record in a message: one link, drawn as a panel. The a in each selector outranks the message body's link rule. */
+a.link-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); max-width: 26rem; padding: var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-surface); color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; transition: background-color var(--duration-fast) var(--ease-out); }
+/* The icon sits on the title's first line. */
+.link-card > svg { grid-row: span 2; width: 16px; height: 16px; margin-top: calc((1lh - 16px) / 2); color: var(--color-muted); stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.link-card-title { font-weight: var(--weight-medium); }
+.link-card-detail { color: var(--color-muted); font-size: var(--text-xs); }
+@media (hover: hover) { a.link-card:hover { background: var(--color-row-hover); text-decoration: none; } }
+/* Its content is open in the side panel: the selected fill, kept under hover. */
+a.link-card[aria-current="true"] { background: var(--color-nav-current); }
+/* On your own message in dark mode, muted text is too faint on the selected fill. */
+a.link-card[aria-current="true"] .link-card-detail { color: var(--color-text); }
 
 /* ---------- List row ---------- */
 /* One-line rows for scanning a list, such as todos or work items; the thread holds the conversation. A row's link
@@ -246,7 +314,7 @@ a.row-text:focus-visible { outline: none; }
   /* The inset accent line drops, so a focused composer draws the system ring just inside its edge. */
   .composer-box:has(textarea:focus-visible, .md-field .cm-focused) { outline: var(--focus-width) solid Highlight; outline-offset: -1px; }
   /* The open Aa toggle loses its tint, so it takes a system border; the fence's well drops and its marks carry it. */
-  .composer-box > .format-toggle[aria-expanded="true"] { border-color: Highlight; }
+  .composer-box .format-toggle[aria-expanded="true"] { border-color: Highlight; }
   /* The open thread's message loses its fill, so it takes the list selection's system border; the padding absorbs it. */
   .msg[aria-current="true"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-2) - 2px); }
   /* An SVG keeps the colour it sets, and the tag's dot is a fill, so both take the system text colour; the words carry them. */
@@ -254,6 +322,9 @@ a.row-text:focus-visible { outline: none; }
   .tag:not(.resolved)::before { forced-color-adjust: none; background: CanvasText; }
   /* The selected list row loses its fill too, so it takes the same leading border. */
   .rows > li[aria-current="true"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-2) - 2px); }
+  /* The card whose content is open loses its fill too; its system edge is on every side, so the leading one turns Highlight. */
+  a.link-card[aria-current="true"] { border-inline-start: 3px solid Highlight; padding-inline-start: calc(var(--space-3) - 2px); }
+  .link-card > svg { color: CanvasText; }
   .row-check { border-color: CanvasText; }
   .msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child { border-color: CanvasText; }
   .msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
@@ -271,7 +342,7 @@ a.row-text:focus-visible { outline: none; }
   .composer-box textarea { min-height: var(--control-touch); padding-block: calc((var(--control-touch) - 1lh) / 2); }
   /* tokens.css raises --control-sm to --control-touch here, so the formatting field and the buttons grow on their own.
      Formatting waits for Aa: the toggle shows once the composer is active, and the row only while it is open. */
-  .composer.is-active .composer-box > .format-toggle { display: inline-flex; }
+  .composer.is-active .composer-box .format-toggle { display: inline-flex; }
   .composer:not(:has(.format-toggle[aria-expanded="true"])) .format-row { display: none; }
   .format-row { flex-wrap: wrap; }
   .format-row > .format-hint { display: none; }
