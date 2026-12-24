@@ -27,6 +27,8 @@ Choose the identity once per project, from its subject: the materials, vernacula
 
 Choose the format before styling. A public product page and an application screen need different density.
 
+For a screen that people already know from other products, such as a checkout, an inbox, or settings, first look at two or three real products that do the job well. Keep what their readers expect, such as the total beside the button that places the order, and use this language for the look.
+
 | Format | Composition | First useful content |
 | --- | --- | --- |
 | Product page | Centered wide frame, compact top navigation, expressive heading, left-aligned copy | Product purpose, one primary action, real product image |
@@ -266,11 +268,16 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
 - Use `--duration-fast` for hover/press and `--duration` for menus/panels. Animate opacity or transform only where it explains a state change. A component spec may set its own timing, as the segmented control's glide does.
 - Keep content visible without reveal effects, entrance sequences, or continuous decorative animation. Honor reduced motion, including anchor scrolling.
 - An interactive figure first renders as complete static content, so it reads the same without JavaScript; enhancement adds controls, not information. Give each state a text label and announce live results politely. A lesson needs one interactive figure at most; keep the rest static.
+- **Open one dialog at a time.** A dialog, drawer, or slideout never opens another one. Do the second task inside the first, such as picking guests in the event form, or give it a page. Ask about unsaved changes in the open dialog's own footer. A menu, a select, or a tooltip inside a dialog is fine.
+- **Nothing moves under the reader.** Reserve the room of what arrives late: give an image its size or `aspect-ratio`, draw a count over its icon, and keep a button's width while it is busy. New rows wait behind a control such as "Show 3 new", or join below what the reader sees.
+- **Make the whole row the target.** Where a row in a list or a table opens something, a click anywhere on it does so, with the row-hover fill. One link in the row names it and is its one Tab stop. Another control in the row keeps its own click. Never add a small "View" link instead.
+- **Load with one skeleton.** The first load of a list, table, or record shows placeholders in the shape and height of what will arrive, with one label for screen readers. Show the empty state only after loading has finished, and keep what is on screen through a refresh. A spinner is for an action in progress, or for a result whose shape is unknown.
 - Data views account for loading, empty, error, and recovery states. Heuristics guide design; browser evidence validates the result.
 
 ### Copy and density
 
 - Lead with a plain description and a useful action. Keep one idea per short paragraph. Product pages can explain value without unsupported superlatives or invented statistics.
+- Name the thing, not the feeling. A heading or a button says what it holds or does: "Files", "Storage", and "Upload files", not "Your files, finally free", "Room to breathe", and "Let's go!".
 - Say each point once. Put exact payloads, logs, or long reference text behind a useful disclosure when appropriate.
 - Keep table cells short. Put rules, thresholds, and caveats next to what they govern.
 - Label illustrative data and demo outcomes clearly. Credit upstream creators when presenting a derivative product.
@@ -280,7 +287,8 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
 
 For application screens where a reader works through items that belong to several people, such as a home page, a record, or a table of records.
 
-- **What waits on the reader comes first.** Group a list of items by the action they need, such as "Answer" and "Review", with a count on each group. In a table, name who each item waits for in a column of its own, and put the reader's own rows first.
+- **What waits on the reader goes in notifications.** A bell in the application frame, in the same place on every page, counts what is new and opens the list. Each item says what to do and what it is about, opens the page where the reader does it, and leaves the list once it is done. Seeing that page marks it read, whichever way the reader got there. Do not repeat the list on the home page, which starts with its main action. Build it from a [quiet action](components.md#quiet-action), a floating layer, and [list rows](components.md#list-row), with a dot on each new item.
+- **A table names who each row waits for.** Give that a column of its own, and put the reader's own rows first.
 - **The next step is in view.** A record opens at its top, on its name, its state, and what happens next. A conversation opens with its newest message in view.
 - **A shared step is said once.** When every item in a list waits for the same step, say it once above them, and give each item one line with only what differs.
 - **An open question sits by its answer.** Keep the question the reader must answer directly above the message field, in view while the conversation scrolls.
@@ -298,6 +306,7 @@ Every interface built with this language starts minimal: application screens, mo
 - **Primary action in reach.** A row or card shows its primary next action as a button, plus either one secondary button or, for two or more secondary actions, one [overflow menu](components.md#overflow-menu) trigger. A failed or blocked item keeps its recovery action, such as Retry, Resume, or Reconnect, visible.
 - **Forms.** A field takes a description only for a format, limit, or consequence its label does not state. No intro sentence restates the fields. A sticky action bar sits on the page background with a hairline divider, without a panel or shadow.
 - **Containers group.** Never nest a panel, card, or well in another. A component's own parts, as its spec draws them, are fine, such as a code block's source panel. So are controls and alerts inside a container or a dialog. A figure is a well, so it sits on the page, not in a card. Grid cells and stat tiles take a fill or nothing, not a border each.
+- **Critique, then cut again.** When a screen works, go through it once more as its reader and ask of each word, box, and control what they would miss without it. Take out what has no answer, and repeat until a pass finds nothing. The usual ones are a welcome line, stat tiles that lead to no action, filters on a list that fits the screen, and a time nobody uses.
 - **Explanations on request.** Method notes, "How to read this", and multiple-comparison caveats go in a closed disclosure next to what they explain.
 
 Never cut these:
@@ -334,6 +343,7 @@ The personal sites are terminal tools that read Markdown and paths, so their ide
 - Decorative eyebrows, numbered markers on unordered content, and badge rows that repeat the title.
 - Multiple cards around ordinary prose, ornamental grids, glows, gradients, pill-shaped cards, and hover lifts.
 - Tinted wells or panels used for decoration.
+- A coloured border down the leading edge of a row, card, alert, or error. Mark the exception with a badge or an icon, and give an alert its tint. The `Highlight` edge on a selected row in forced colors stays, because fills drop there.
 - Display typography on dense tool screens, or tiny application typography on a product landing page.
 - A mark such as `##` before a heading, which repeats down the page and competes with the content.
 - Large blank gaps that push the action or evidence away from the introduction.
@@ -355,6 +365,8 @@ The personal sites are terminal tools that read Markdown and paths, so their ide
 - [ ] Keyboard, focus, touch, deep links, and reduced motion work across relevant states.
 - [ ] Every control is the owning system's component or class, never a local copy built from its tokens; spacing uses its tokens; each panel and visual effect has a purpose.
 - [ ] Each status sits in one sentence or one alert, and nothing in view repeats it.
+- [ ] Nothing moves when content loads, one skeleton stands in for it, and no dialog opens another.
+- [ ] Rows that open something are one target, with no coloured leading edge.
 - [ ] Rows are one line, and each item shows its primary action plus one secondary button or one menu trigger at most.
 - [ ] Words, boxes, and controls are counted before and after, and nothing on the never-cut list is gone.
 - [ ] Control states match between `components.html`, the example pages, and the owning library: hover, press, focus, disabled, busy, invalid, and forced colors.
