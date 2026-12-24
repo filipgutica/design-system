@@ -268,6 +268,8 @@ a.link-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-
 @media (hover: hover) { a.link-card:hover { background: var(--color-row-hover); text-decoration: none; } }
 /* Its content is open in the side panel: the selected fill, kept under hover. */
 a.link-card[aria-current="true"] { background: var(--color-nav-current); }
+/* On your own message in dark mode, muted text is too faint on the selected fill. */
+a.link-card[aria-current="true"] .link-card-detail { color: var(--color-text); }
 
 /* ---------- List row ---------- */
 /* One-line rows for scanning a list, such as todos or work items; the thread holds the conversation. A row's link
