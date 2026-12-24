@@ -177,6 +177,7 @@
    classes and can load after this file, so each rule here that overrides one carries three classes or more. */
 .composer-box .md-field { flex: 1 1 0; min-width: 0; color: var(--color-text); font: var(--text-md) / 1.45 var(--font-ui); }
 /* The editor is a column, as CodeMirror's base theme makes it, so at 10rem its scroller shrinks and scrolls. */
+@media (pointer: coarse) { .composer-box .md-field { font-size: 1rem; } }
 .composer-box .md-field > .cm-editor { display: flex; flex-direction: column; max-height: 10rem; }
 .composer-box .md-field > .cm-editor.cm-focused { outline: 0; }
 .composer-box .md-field .cm-scroller { min-height: 0; overflow-y: auto; font: inherit; }

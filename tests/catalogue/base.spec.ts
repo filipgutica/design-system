@@ -16,6 +16,17 @@ test.describe('tokens.css base', () => {
     })
   }
 
+  test.describe('on touch', () => {
+    test.use({ viewport: { width: 1000, height: 700 }, hasTouch: true, isMobile: true })
+    test('on a coarse pointer, small field text is 16px and larger text keeps its size', async ({ page }) => {
+      await page.setContent('<meta name="viewport" content="width=device-width"><input class="sm"><input type="search" class="sm"><textarea class="sm"></textarea><select class="sm"><option>One</option></select><input class="xl">')
+      await page.addStyleTag({ path: tokens })
+      await page.addStyleTag({ content: '.sm { font: var(--text-sm) / 1.35 var(--font-ui); } .xl { font-size: var(--text-xl); }' })
+      expect(await page.locator('.sm').evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fontSize))).toEqual(['16px', '16px', '16px', '16px'])
+      expect(await page.locator('.xl').evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(16)
+    })
+  })
+
   test('enabled controls and the labels of enabled choices show the pointer; disabled ones and component rules keep their own', async ({ page }) => {
     await page.setContent(`
       <button id="button">Save</button>

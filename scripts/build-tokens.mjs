@@ -146,6 +146,11 @@ body { background: var(--color-bg); color: var(--color-text); }
   :where(:is(input:is([type="checkbox"], [type="radio"]), [role="switch"], [role="checkbox"], [role="radio"]):not(:disabled, [aria-disabled="true"], [data-disabled]) + label) { cursor: pointer; }
   /* The file input's chooser button is its own box, so it takes the input's cursor. */
   :where(input[type="file"]:not(:disabled, [aria-disabled="true"], [data-disabled]))::file-selector-button { cursor: inherit; }
+  /* iOS zooms into a focused field whose text is under 16px, and the page then overflows sideways. On a field, every
+     smaller text size is 16px, so a component's own small size grows and a larger one stays. Pinch zoom stays on. */
+  @media (pointer: coarse) {
+    :is(input, textarea, select) { --text-xs: 1rem; --text-sm: 1rem; --text-md: 1rem; font-size: 1rem; }
+  }
   /* An in-page jump (a link to #id, a contents row, a hash change) glides to its target, so the reader sees which
      way the page went. Reduced motion keeps it instant, below. Script that moves the page for its own bookkeeping,
      such as putting a position back, passes behavior: 'instant'. */
