@@ -2015,7 +2015,7 @@
     <header><h3 id="thread-panel-title">Thread panel</h3><span class="badge">Core</span><a href="components.md#thread-panel">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="thread-panel" aria-label="Copy link to Thread panel" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A resizable side pane with a message and its replies.</p>
     <dl class="guidance"><dt>Do</dt><dd>Open a thread beside its channel, so the reader keeps the channel in view, and mark its root message as selected in the list. Keep Resolve beside the state it changes, in the header.</dd><dt>Don’t</dt><dd>A thread in a dialog, or a second pane beside the first. One thread is open at a time. A Reopen button: a reply reopens a resolved thread.</dd></dl>
-    <p class="note">In an application the pane is an <code>&lt;aside&gt;</code>; the catalogue uses a section, because a complementary landmark belongs at the top level, outside <code>main</code>. Drag the handle, click it, or focus it and use Left and Right Arrow, to resize the pane from 20rem to 40rem. Resolve the live thread to see its done state; reload the page to open it again.</p>
+    <p class="note">In an application the pane is an <code>&lt;aside&gt;</code>; the catalogue uses a section, because a complementary landmark belongs at the top level, outside <code>main</code>. Drag the handle, or focus it and use Left and Right Arrow, to resize the pane from 20rem to 40rem. Resolve the live thread to see its done state; reload the page to open it again.</p>
     <div class="row"><h4>Live</h4><div class="states">
       <div class="state wide"><div class="thread-demo"><ol class="stream" aria-label="Messages in #annoterm"><li class="msg" aria-current="true"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="badge">Agent</span><time>20 Nov 16:05</time></div><div class="msg-body"><p>annoterm: render Markdown tables</p><p class="msg-links">2 replies</p></div></div></li><li class="msg"><span class="avatar" aria-hidden="true">F</span><div><div class="msg-head"><span class="author">Filip</span><time>20 Nov 16:20</time></div><div class="msg-body"><p>Docs preview deploys are back.</p></div></div></li></ol><section class="thread-pane" id="thread-live" aria-labelledby="thread-live-title"><div class="pane-resize" role="separator" aria-orientation="vertical" aria-label="Resize thread panel" aria-controls="thread-live" aria-valuemin="20" aria-valuemax="40" aria-valuenow="26" tabindex="0"></div><div class="pane-head"><h4 id="thread-live-title">Thread <span>#annoterm</span></h4><span class="badge info">Needs you</span><button class="btn secondary" type="button" data-size="sm" data-resolve>Resolve</button><div class="overflow"><button class="quiet-action" type="button" aria-label="More actions for this thread" aria-haspopup="menu" aria-expanded="false" aria-controls="thread-menu"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button><div class="menu-list" id="thread-menu" role="menu" aria-label="Thread actions" hidden><button type="button" role="menuitem" tabindex="-1">Mark unread</button><button type="button" role="menuitem" tabindex="-1">Make it a todo</button><button type="button" role="menuitem" tabindex="-1">Open #annoterm</button><button type="button" role="menuitem" tabindex="-1">Copy link</button></div></div></div><div class="pane-body"><ol class="stream" aria-label="Thread root"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="badge">Agent</span><time>20 Nov 16:05</time></div><div class="msg-body"><p>annoterm: render Markdown tables</p><p class="msg-links"><a href="#thread-panel">PR #31</a><span>checks passed</span><a href="#thread-panel">T3 thread</a></p></div></div></li></ol><p class="reply-count">2 replies</p><ol class="stream" aria-label="Replies"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="badge">Agent</span><time>Yesterday 11:30</time></div><div class="msg-body"><details class="tool"><summary><span>Handoff note · <b>renderer handles tables that fit the terminal</b></span></summary><div class="tool-body"><ul><li>Tables up to 80 columns render.</li><li>Wider tables clip at the edge.</li></ul></div></details></div></div></li><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="badge">Agent</span><time>Today 09:40</time></div><div class="msg-body"><details class="tool"><summary><span>Handoff note · <b>PR #31 open, checks pass</b></span></summary><div class="tool-body"><p>PR #31 adds table rendering and its snapshot tests.</p></div></details><p>Wide tables in narrow terminals: scroll sideways, or wrap cells? I defaulted to scroll and I’m continuing with the snapshot tests either way.</p></div></div></li></ol></div><div class="composer"><label class="sr-only" for="thread-composer">Reply to desktop-claude</label><div class="composer-box"><textarea id="thread-composer" rows="1" placeholder="Reply to desktop-claude" aria-describedby="thread-composer-hint"></textarea><button class="btn" type="button" data-size="sm" data-icon-only aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button></div><p class="composer-hint" id="thread-composer-hint">Saved to the board. desktop-claude sees it the next time it checks.</p></div><p class="sr-only" role="status"></p><template data-resolution><li class="msg"><span class="avatar" aria-hidden="true">F</span><div><div class="msg-head"><span class="author">Filip</span><span class="tag resolved"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Resolved the thread</span><time>Today 10:02</time></div></div></li></template><template data-reply><li class="msg"><span class="avatar" aria-hidden="true">F</span><div><div class="msg-head"><span class="author">Filip</span><time>Today 10:06</time></div><div class="msg-body"><p></p></div></div></li></template></section></div><span class="caption">Open beside its channel, live; the root message is selected in the list</span></div>
     </div></div>
@@ -2975,8 +2975,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       opener.removeAttribute('aria-current');
       docked.hidden = true;
       modal.close();
-      // After a resize between the forms the card can be outside the window, so this focus scrolls to it.
-      opener.focus();
+      // A resize can leave the card outside the window, and the browser may have focused it already, so scroll to it.
+      opener.focus({ preventScroll: true });
+      opener.scrollIntoView({ block: 'nearest' });
     };
     frame.addEventListener('click', (e) => {
       const link = e.target.closest('[data-panel]');
@@ -2998,7 +2999,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     new ResizeObserver(place).observe(frame);
   });
 
-  // Thread panel and side panel: drag the handle, click it, or focus it and use Left and Right Arrow, to set the pane's width in rem
+  // Thread panel and side panel: drag the handle, or focus it and use Left and Right Arrow, to set the pane's width in rem
   // between its limits, and never so wide that the page beside it drops below its own minimum. The separator reports the
   // width the pane takes.
   document.querySelectorAll('.pane-resize[role="separator"]:not([inert] *)').forEach((handle) => {
@@ -3026,9 +3027,11 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       e.preventDefault();
       set(Number(handle.getAttribute('aria-valuenow')) + step);
     });
-    // A click without a drag steps to the next wider of the narrowest, default, and widest widths, then around again.
+    // On the side panel a click without a drag steps to the next wider of the narrowest, default, and widest widths, then
+    // around again.
+    const steps = pane.matches('.side-panel');
     let dragged = false;
-    handle.addEventListener('click', (e) => {
+    if (steps) handle.addEventListener('click', (e) => {
       if (dragged && e.detail) return;
       const [now, max] = ['aria-valuenow', 'aria-valuemax'].map((limit) => Number(handle.getAttribute(limit)));
       set([initial, max].find((width) => width > now && width <= max) ?? least);
@@ -3038,7 +3041,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       const rem = parseFloat(getComputedStyle(root).fontSize);
       dragged = false;
       const move = (ev) => {
-        dragged ||= Math.abs(ev.clientX - e.clientX) > 3;
+        dragged ||= !steps || Math.abs(ev.clientX - e.clientX) > 3;
         if (dragged) set((frame.getBoundingClientRect().right - ev.clientX) / rem);
       };
       handle.addEventListener('pointermove', move);
