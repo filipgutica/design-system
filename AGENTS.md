@@ -18,3 +18,7 @@ The tests fail when any of these drift:
 ## Release
 
 The squash commit's Conventional Commit type decides whether a merge publishes: `feat`, `fix`, and `docs` do. `scripts/analyze-commits.mjs` caps every release at a 1.0.x patch.
+
+## Merging
+
+An agent working for the maintainer may squash-merge its own PR into `main` without asking once every required check passes, the changed behavior is verified, and the PR has the independent review its risk needs with no blocker open.
