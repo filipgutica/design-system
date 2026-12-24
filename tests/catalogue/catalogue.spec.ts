@@ -1630,7 +1630,7 @@ test.describe('side panel', () => {
     expect(await widthOf(column)).toBe(full)
   })
 
-  test('the handle resizes it with the arrow keys and a drag, between 22rem and a page of 24rem', async ({ page }) => {
+  test('the handle resizes it with the arrow keys, a drag, and a click, between 22rem and a page of 24rem', async ({ page }) => {
     await page.goto(url)
     const { demo, docked, first } = parts(page)
     await first.click()
@@ -1650,6 +1650,14 @@ test.describe('side panel', () => {
     await page.mouse.up()
     await expect(handle).toHaveAttribute('aria-valuenow', '22')
     expect(await widthOf(docked)).toBe(22 * 16)
+    // A click steps to the next width, and from the widest around to the narrowest. The drag above did not count as one.
+    // The frame is 75rem here, wide enough to hold all three.
+    await demo.evaluate((node) => { (node as HTMLElement).style.minWidth = '1202px' })
+    await expect(handle).toHaveAttribute('aria-valuemax', '51')
+    for (const width of [34, 51, 22]) {
+      await handle.click()
+      await expect(handle).toHaveAttribute('aria-valuenow', String(width))
+    }
   })
 
   test('on a phone it is a modal that covers the page, a resize moves it between its forms, and Close returns focus', async ({ page }) => {
@@ -1673,6 +1681,7 @@ test.describe('side panel', () => {
     await modal.getByRole('button', { name: 'Close preview' }).click()
     await expect(modal).toBeHidden()
     await expect(second).toBeFocused()
+    await expect(second).toBeInViewport({ ratio: 1 })
     await second.press('Enter')
     await expect(modal).toBeVisible()
     await page.keyboard.press('Escape')

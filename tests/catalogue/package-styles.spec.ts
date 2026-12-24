@@ -341,7 +341,7 @@ test('with only the package stylesheets, the open format row wraps inside a 260p
 const icon = '<svg aria-hidden="true"><use href="#i-file"/></svg>'
 const button = (label: string, attrs = '') => `<button data-slot="button" data-size="sm" type="button" ${attrs}>${label}</button>`
 const linkCard = (title: string, attrs = '') => `<a class="link-card" href="#x" ${attrs}>${icon}<span class="link-card-title">${title}</span><span class="link-card-detail">Text, 12 KB</span></a>`
-const attach = `<div role="group" aria-label="Attach">${['Files', 'Folder', 'Screenshot'].map((name) => button(`${icon}${name}`, 'data-variant="ghost"')).join('')}<button class="quiet-action" type="button" aria-label="Attach a link">${icon}</button></div>`
+const attach = `<div role="group" aria-label="Attach">${['Files', 'Folder from this computer'].map((name) => button(`${icon}${name}`, 'data-variant="ghost"')).join('')}<button class="quiet-action" type="button" aria-label="Attach a link">${icon}</button></div>`
 const toolbar = (id: string, fieldMarkup: string, extra = '') => `<div class="composer is-active" id="${id}"><div class="composer-box">${fieldMarkup}<div class="composer-bar">${attach}${extra}${button(icon, 'data-icon-only aria-label="Send"')}</div></div></div>`
 const assistant = `<!doctype html><html lang="en"><head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -467,6 +467,9 @@ test('with only the package stylesheets, the side panel docks beside the page, a
     return (await rect(target, '.side-panel')).width / 16
   }
   expect([await width('30rem'), await width('90rem'), await width('5rem')]).toEqual([30, 80 - 24, 22])
+  await target.setViewportSize({ width: 1600, height: 900 })
+  expect(await width('90rem')).toBe(60)
+  await target.setViewportSize({ width: 1280, height: 900 })
   await target.locator('.side-panel').evaluate((node) => { node.hidden = true })
   expect((await rect(target, 'main')).width).toBe(1280)
   // In a native dialog, closed it shows nothing, and modal it fills the window at any width.
@@ -480,7 +483,11 @@ test('with only the package stylesheets, the side panel docks beside the page, a
     document.body.append(dialog)
   })
   await expect(target.locator('.side-panel')).toBeHidden()
+  const lock = () => target.evaluate(() => getComputedStyle(document.documentElement).overflowY)
+  expect(await lock()).toBe('visible')
   await target.locator('dialog').evaluate((node: HTMLDialogElement) => node.showModal())
+  // The page behind it does not scroll.
+  expect(await lock()).toBe('hidden')
   expect(await rect(target, 'dialog')).toEqual({ left: 0, top: 0, right: 320, bottom: 640, width: 320, height: 640 })
   await expect(target.locator('.pane-resize')).toBeHidden()
   expect(await rect(target, '.pane-actions > .quiet-action')).toMatchObject({ width: 44, height: 44 })
