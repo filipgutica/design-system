@@ -48,6 +48,8 @@ const renderedControls = (page: Page) => page.locator(`:is(${controlTargets}):vi
     option: element.matches('.segmented > button'),
     iconOption: element.matches('.segmented[data-icon-only] > button'),
     iconButton: element.matches('.btn[data-icon-only]'),
+    // A small filled button draws 32px at touch widths, inside a 44px tap area.
+    slimTouch: element.matches('.btn[data-size="sm"]:not(.ghost, .text)'),
     consoleSizedButton: element.matches('.btn[data-size]'),
     // The number field steppers and the combobox chevron are separate targets inside a field.
     touchSquare: element.matches('.number-field > .quiet-action, .combobox-toggle'),
@@ -75,7 +77,7 @@ for (const file of ['components.html', 'reference.html', 'product.html', 'docs.h
         // Desktop text buttons are inline actions with 4px padding and no fixed control height.
         if (!touch && control.textButton) continue
         const desktopHeight = control.compact ? 28 : control.row ? 36 : control.chip ? 24 : controlHeights[control.size]
-        const target = specimenSize ? controlHeights[specimenSize] : touch || control.alwaysTouch ? touchHeight : desktopHeight
+        const target = specimenSize ? controlHeights[specimenSize] : control.slimTouch && (touch || control.alwaysTouch) ? 32 : touch || control.alwaysTouch ? touchHeight : desktopHeight
         // The track owns the control height. Each option is inset 2px from its top and bottom.
         const expected = target - (option ? 4 : 0)
         if (control.contentHeight) {

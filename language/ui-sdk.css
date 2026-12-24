@@ -356,6 +356,10 @@
   @media (max-width: 800px) {
     [data-slot="button"]:is(:not([data-size]), [data-size]) { min-height: var(--control-touch); }
     [data-slot="button"][data-icon-only]:is(:not([data-size]), [data-size]) { --size: var(--control-touch); }
+    /* A small filled button draws 32px; a pseudo-element takes the 44px tap, and the margin keeps that room clear. */
+    [data-slot="button"][data-size="sm"]:not([data-variant="ghost"], [data-variant="text"]) { --size: 2rem; position: relative; min-width: 2.25rem; min-height: 2rem; margin-block: calc((var(--control-touch) - 2rem) / 2); }
+    [data-slot="button"][data-size="sm"][data-icon-only]:not([data-variant="ghost"], [data-variant="text"]) { min-width: 0; margin-inline: calc((var(--control-touch) - 2rem) / 2); }
+    [data-slot="button"][data-size="sm"]:not([data-variant="ghost"], [data-variant="text"])::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--control-touch); height: var(--control-touch); translate: -50% -50%; }
     [data-slot="input"]:is(:not([data-size]), [data-size]) { height: var(--control-touch); }
     [data-slot="label"]:is(:not([data-size]), [data-size]):has(> :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])) { min-height: var(--control-touch); }
     [data-slot="toggle"]:is(:not([data-size]), [data-size]):not([data-orientation]):has(> [data-slot="toggle-icon"]:empty) { min-height: var(--control-touch); }

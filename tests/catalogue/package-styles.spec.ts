@@ -336,6 +336,23 @@ test('with only the package stylesheets, the open format row wraps inside a 260p
   expect(got).toEqual({ composer: 260, inside: true, sizes: ['44x44'] })
 })
 
+test('at 375px, a small filled button draws 32px and takes a 44px tap', async ({ page: target }) => {
+  await target.setViewportSize({ width: 375, height: 800 })
+  await openQuieter(target)
+  // The shortest labels put two tap areas closest together.
+  await target.locator('.answers > [data-slot="button"]').evaluateAll((nodes) => { for (const node of nodes) node.textContent = 'I' })
+  const got = await target.locator('.answers > [data-slot="button"]').evaluateAll((nodes) => nodes.map((node) => {
+    node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    const { left, top, width, height } = node.getBoundingClientRect()
+    const hit = (x: number, y: number) => document.elementFromPoint(x, y) === node
+    const [x, y] = [left + width / 2, top + height / 2]
+    // Just inside each edge of the 44px target, which its neighbour must not take.
+    return { height, natural: width < 44, above: hit(x, y - 21), below: hit(x, y + 21), before: hit(x - 21, y), after: hit(x + 21, y) }
+  }))
+  const small = { height: 32, natural: true, above: true, below: true, before: true, after: true }
+  expect(got).toEqual([small, small])
+})
+
 // A conversation between one person and an assistant, from the package stylesheets alone: turns, link cards, the
 // composer's toolbar row, and the side panel, docked in its frame. An app renders the buttons with ui-sdk's markup.
 const icon = '<svg aria-hidden="true"><use href="#i-file"/></svg>'
@@ -446,7 +463,7 @@ test('with only the package stylesheets, the composer’s toolbar row sits under
   const { box, text, group, send } = await at('plain', 'textarea')
   expect(text.height).toBe(44)
   expect(group.height).toBe(44 * 2 + 4)
-  expect([box.right - send.right, box.bottom - send.bottom, send.width]).toEqual([6, 6, 44])
+  expect([box.right - send.right, box.bottom - send.bottom, send.width]).toEqual([12, 12, 32])
   expect(await target.locator('#plain [role="group"] > button').evaluateAll((nodes, limit) => nodes.every((node) => node.getBoundingClientRect().height === 44 && node.getBoundingClientRect().right <= limit), send.left)).toBe(true)
   await expect(target.locator('#rich .format-toggle')).toBeVisible()
   expect(await rect(target, '#rich .format-toggle')).toMatchObject({ width: 44, height: 44 })

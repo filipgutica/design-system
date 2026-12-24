@@ -305,11 +305,11 @@ test('sized parts grow to --control-touch at 375px', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto('/ui-sdk.html')
   const touch = (await tokens(page, 'height: var(--control-touch)')).height
-  for (const id of ['input-sm', 'input-lg', 'checkbox-sm-label', 'checkbox-lg-label', 'segmented-sm', 'segmented-lg', 'icon-sm', 'tab-sm-overview']) {
+  for (const id of ['input-sm', 'input-lg', 'checkbox-sm-label', 'checkbox-lg-label', 'segmented-sm', 'segmented-lg', 'tab-sm-overview']) {
     expect(await page.getByTestId(id).evaluate((element) => getComputedStyle(element).height), id).toBe(touch)
   }
-  // A round button grows on both sides, so it stays a circle.
-  expect(await page.getByTestId('icon-sm').evaluate((element) => getComputedStyle(element).width)).toBe(touch)
+  // A small filled button draws 32px on both sides, so it stays a circle, and its tap area is the touch size.
+  expect(await page.getByTestId('icon-sm').evaluate((element) => [getComputedStyle(element).width, getComputedStyle(element).height, getComputedStyle(element, '::after').width, getComputedStyle(element, '::after').height])).toEqual(['32px', '32px', touch, touch])
 })
 
 // A flex row stretches its items to the tallest one; an icon-only button keeps its square box.
