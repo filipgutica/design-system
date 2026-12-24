@@ -275,6 +275,17 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
 - Label illustrative data and demo outcomes clearly. Credit upstream creators when presenting a derivative product.
 - Use monochrome line icons sparingly; give an icon a purpose beyond filling space.
 
+### Work screens
+
+For application screens where a reader works through items that belong to several people, such as a home page, a record, or a table of records.
+
+- **What waits on the reader comes first.** Group a list of items by the action they need, such as "Answer" and "Review", with a count on each group. In a table, name who each item waits for in a column of its own, and put the reader's own rows first.
+- **The next step is in view.** A record opens at its top, on its name, its state, and what happens next. A conversation opens with its newest message in view.
+- **A shared step is said once.** When every item in a list waits for the same step, say it once above them, and give each item one line with only what differs.
+- **An open question sits by its answer.** Keep the question the reader must answer directly above the message field, in view while the conversation scrolls.
+- **Repeated actions stay quiet.** A secondary text action on every row of a table, such as Edit, is a ghost button, so the column does not outweigh the data. An icon-only one is a quiet action, and a recovery action such as Retry keeps its button.
+- **Long sets open in place.** Show the first few and a row that names the number left, such as "Show 4 more files". It adds the rest under them and moves focus to the first one added.
+
 ### Minimal by default
 
 Every interface built with this language starts minimal: application screens, mockups, artifacts, dashboards, charts, and the interface parts of documentation and product pages. Prose in lessons, documentation, and product pages keeps the [copy rules](#copy-and-density). A word, box, or control stays only when it changes what the reader knows or can do; remove anything that repeats what is already in view. Give the space that frees to the evidence, such as a chart or a key value, not to more items.

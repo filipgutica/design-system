@@ -866,6 +866,7 @@ const contrastPairs: Record<string, Pair> = {
   'every message tag and resolution note, on its row': { selector: '.msg-head .tag', min: 4.5 },
   'the Agent badge on a selected message': { selector: '.msg[aria-current="true"] .msg-head .badge', min: 4.5 },
   'every link card title and detail, at rest and current': { selector: '.link-card:not(.is-hover) :is(.link-card-title, .link-card-detail)', min: 4.5 },
+  'every selected list row\'s text and metadata': { selector: '.rows > li[aria-current="true"] > :is(.row-text, .row-meta)', min: 4.5 },
   'the text of the reader’s own turns, on its bubble': { selector: '.turn.own .msg-body p', min: 4.5 },
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
