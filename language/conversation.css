@@ -279,6 +279,7 @@ a.link-card[aria-current="true"] .link-card-detail { color: var(--color-text); }
 .rows > li { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--row); padding: var(--space-1) var(--space-2); border-radius: var(--radius-inline); font-size: var(--text-sm); transition: background-color var(--duration-fast) var(--ease-out); }
 @media (hover: hover) { .rows > li:hover { background: var(--color-row-hover); } }
 .rows > li[aria-current="true"] { background: var(--color-nav-current); }
+.rows > li[aria-current="true"] > .row-text { color: var(--color-nav-current-text); }
 .row-text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .row-text.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 /* Outranks the message body's link rule, for rows inside a message. */
@@ -290,6 +291,7 @@ a.row-text:focus-visible { outline: none; }
 .rows > li:has(> a.row-text:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
 /* A control in the row sits above the stretched link. */
 .rows > li > :is(button, a:not(.row-text)) { position: relative; }
+.rows > li > svg { flex: none; width: 16px; height: 16px; color: var(--color-muted); stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .row-meta { flex: none; color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 /* An open todo's mark: an empty 16px box. It is aria-hidden; the list's name says what the rows are. */
 .row-check { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--color-border); border-radius: var(--radius-mark); }
