@@ -1072,8 +1072,11 @@
   back.addEventListener('click', () => { if (opened()) history.back(); else closeDetail(); });
   // A link to another part of the page closes the detail before the browser goes there, and takes the focus.
   document.addEventListener('click', (e) => {
-    const link = e.target.closest('a[href^="#"]');
-    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || !main.hasAttribute('data-detail-open')) return;
+    const link = e.target.closest('a[href]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    // Leaving the list by a link gives it, and the entry the link adds, the browser's scroll restoration back.
+    if (!main.hasAttribute('data-detail-open')) { history.scrollRestoration = 'auto'; return; }
+    if (!link.matches('[href^="#"]')) return;
     closeDetail();
     // A link to the fragment already in the address keeps this entry and its state, which would reopen the detail.
     if (link.hash === location.hash) history.replaceState(null, '');
@@ -1083,6 +1086,7 @@
     if (!opened()) {
       // An entry whose monitor the filter hides becomes a list entry, so a reload stays on the list too.
       if (history.state?.monitor) history.replaceState(null, '');
+      if (!main.hasAttribute('data-detail-open')) history.scrollRestoration = 'auto';
       closeDetail();
       return;
     }

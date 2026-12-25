@@ -92,6 +92,32 @@ test.describe('one at a time at 390px', () => {
     await expectInReach(option(page, /Cache hit ratio/))
   })
 
+  test('after a detail, the browser’s Back still returns through in-page links to where the reader was @webkit', async ({ page }) => {
+    const settled = async () => {
+      let last = -1
+      await expect.poll(async () => {
+        const y = await page.evaluate(() => Math.round(scrollY))
+        const same = y === last
+        last = y
+        return same
+      }, { intervals: [150] }).toBe(true)
+      return last
+    }
+    await page.goto(url)
+    await option(page, /Request volume/).click()
+    await back(page).click()
+    await expectList(page)
+    const list = await settled()
+    await page.getByRole('link', { name: 'Foundations', exact: true }).click()
+    const foundations = await settled()
+    await page.getByRole('link', { name: 'Spacing and size', exact: true }).click()
+    expect(await settled()).toBeGreaterThan(foundations + 500)
+    await page.goBack()
+    expect(Math.abs(await settled() - foundations)).toBeLessThan(50)
+    await page.goBack()
+    expect(Math.abs(await settled() - list)).toBeLessThan(50)
+  })
+
   test('Forward stays on the list when the filter hides the monitor it would open, and so does a reload', async ({ page }) => {
     await page.goto(url)
     await option(page, /Request volume/).click()
