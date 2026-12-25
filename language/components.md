@@ -27,6 +27,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Data display | Description list, stat tile, list row |
 | Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app bar |
 | Conversation | Message row, message group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer, tool-call disclosure, link card, mention |
+| Tasks | Task row, task entry, due presets, undo bar |
 | Code and examples | Code block |
 | Identity | Command plate, terminal capture, site header, page type and helpers |
 
@@ -351,6 +352,16 @@ Layer: Core.
 - **Phones.** At `max-width: 640px` it is the dialog's bottom sheet at full width, up to the dynamic viewport height minus `--space-4`. The scroll region contains its overscroll, so a pan that reaches the edge does not scroll the page behind.
 - **Motion.** None: as for the dialog.
 
+### Edit sheet
+
+- **Anatomy.** A dialog that edits one item from a list, such as a task: its fields in the body, and Cancel and Save in the footer. On a phone it is the dialog's bottom sheet. `.edit-sheet`, from `tasks.css`, on the dialog keeps it above the on-screen keyboard: the page's script sets `--sheet-height` to `visualViewport.height` and `--sheet-inset` to the height the keyboard covers, on open and on each `resize` and `scroll` of `visualViewport`, but not while the page is pinch-zoomed. Without them it is the plain dialog.
+- **Do.** Open it from the item's own row, with the item's current values. Keep it to the few fields that the reader changes often.
+- **Don't.** A save that overwrites someone else's change without asking, or one that closes the sheet before the item is saved.
+- **Changed elsewhere.** When the item changed after the sheet opened, Save asks in the footer: it says what the item is now, and offers "Use theirs" and "Keep mine". The reader's own text stays in the fields until they choose.
+- **Failed save.** The sheet stays open with the reader's text and says what to do in the footer, above the same Save.
+- **Unsaved changes.** Escape, Cancel, Close, and the backdrop ask "Discard your changes?" in the footer when a field differs from the item, and close at once when none does.
+- **Keyboard and screen reader.** As for the dialog. Opened from the keyboard, focus goes to the first field; opened by a tap, it goes to the sheet, so the on-screen keyboard waits until the reader picks a field. On close, focus returns to the item's row.
+
 ## Drawer
 
 Layer: Core.
@@ -420,6 +431,14 @@ Layer: Core.
 - **Keyboard and screen reader.** The label comes before the value in the DOM, so it is read first. A tile without a link is a `<div>` holding a `<dl>` with one `<dt>` and its `<dd>`s. A linked tile is one `<a>` whose name reads the label, the value, and the context line, such as "Below reorder point, 8 items".
 - **Motion.** A linked tile's fill changes over `--duration-fast` with `--ease-out`.
 - **Forced colors.** The fill drops, and the transparent border draws as the system edge, so each tile keeps its outline.
+
+### Count tiles
+
+- **Anatomy.** A compact stat tile for the few lists that the reader moves between, such as Today, Scheduled, and All. `.count-tile`, from `tasks.css`, holds an optional 16px icon in `--color-muted`, a label (`.count-label`, `--text-sm` `--color-muted`), and the count (`.count-value`, `--text-xl` semibold) on one line, at least `--control-touch` tall. `.count-tiles` is a grid with an `--space-3` gap and 8rem columns, so two fit side by side on a phone, where the full stat tile takes the whole width. A tile is a link to its list, or a `<button>` when it filters the list on the same page.
+- **Selected.** The open list's tile takes the `--color-nav-current` fill, `--shadow-nav-current`, and `--color-nav-current-text`: `aria-current="page"` on a link, `aria-pressed="true"` on a button. In forced colors it takes a 2px `Highlight` border.
+- **Do.** Show a count only when it helps the reader choose where to go, and let every tile open or filter its list.
+- **Don't.** A count tile for a number that needs a unit or a context line. Use the full stat tile.
+- **Keyboard and screen reader.** The name reads the label, then the count, such as "Today, 3".
 
 ## List row
 
@@ -740,6 +759,60 @@ Layer: Core.
 - **Keyboard and screen reader.** Plain text that reads as "@desktop-claude"; it takes no Tab stop.
 - **Motion.** None: a mention is static.
 - **Forced colors.** The fill drops, so the mention reads as plain text; the `@` carries it.
+
+## Task row
+
+Layer: Core.
+
+- **Anatomy.** One task in a `<ul class="task-rows">` that the reader completes and edits in place. The row (`.task-row`) holds two targets side by side, neither over the other: a `<label class="task-check">` around a native checkbox, which completes the task, and a `<button class="task-open">`, which opens it for editing and takes the rest of the row. The checkbox draws as a 22px round mark with a 1.5px `--color-border` edge, so completing a task does not look like picking an option. The button holds the title (`.task-title`, `--text-md`), which wraps, and one muted line (`.task-due`, `--text-xs`, tabular numbers) with the exact day and time, such as "Tomorrow, 9:00 AM". The line sits at the end of the row, and under the title where the list is 30rem wide or less. An overdue line starts with "Overdue" and an `--color-error` icon, in `--color-text`. A row may end with one [overflow menu](#overflow-menu). A note (`.task-note`, `--text-sm`) sits under the row, outside the button, when the task could not be saved: an `--color-error` icon, what happened, and Retry. `tasks.css` draws all of it, and a page loads that file to use it.
+- **States.** Rest; hover, which fills the button `--color-row-hover`; checked, with an `--color-accent` mark, an `--color-accent-text` tick, and a muted title struck through; and focus-visible, on the mark or inset on the button. The look of a checked row follows the native checkbox alone.
+- **Do.** Use it for a list where the reader ticks things off, such as chores or a shopping list. Save as soon as the box is ticked, and hold the row where it is, ticked, for 1.5 seconds before it leaves, so a slip shows. Unticking it in that time restores it. Each further tick starts the 1.5 seconds again, and the held rows leave together, so no row moves under the next tap. Keep finished tasks one step away, behind a control such as "Show completed".
+- **Don't.** A tap on the title that completes the task, or a swipe as the only way to complete or edit one. A task row for a list that only opens items, which is a list row.
+- **Saving.** Show the change at once and save behind it. When a save fails, the task stays, with its note and Retry. A task that could not be completed goes back to unticked, in its place.
+- **Keyboard and screen reader.** The checkbox and the button are two Tab stops, in that order, then the menu. The checkbox is named for the task, such as "Call the plumber". The button's name adds the verb: visually hidden "Edit" before the title and the due line. When a row leaves with focus in it, focus moves to the next row's checkbox, then the row before it, then "Show completed"; otherwise focus stays where it is. A failed save is announced in a `role="status"` that is already on the page.
+- **Motion.** The fill changes over `--duration-fast` with `--ease-out`. The row leaves at once after the hold. The hold is time to notice, not an animation, so reduced motion keeps it.
+- **Forced colors.** The checked mark fills `Highlight` with a `HighlightText` tick. The icons take `CanvasText`, and the struck title keeps its line.
+- **Touch.** At tablet width (`max-width: 800px`) both targets are at least `--control-touch`, and the mark stays 22px inside its own.
+
+## Task entry
+
+Layer: Core.
+
+- **Anatomy.** A `<form class="task-entry">` that adds one task after another. Its first line (`.task-entry-row`) holds a [text input](#text-input-and-textarea) and an Add button. [Due presets](#due-presets) may follow it. The input's label may be visually hidden, because Add beside it says what the field does; a placeholder then shows an example and never replaces the name.
+- **States.** None: the field and Add keep the states of their own components. The field is never made read-only or taken off the page while a task saves.
+- **Do.** Clear the field and add the row as soon as the reader sends it, and keep the cursor in the field, so the on-screen keyboard stays up for the next one. Enter and Add do the same thing. Put the new row where it moves nothing the reader is looking at.
+- **Don't.** Text from a failed save put back over something newer. The failed task stays in the list with its note and Retry.
+- **Draft.** Keep unsent text, with its due time, as the reader types, for as long as the tab is open, and put it back after a reload or a visit to another page. Wrap storage in `try`/`catch`. Sending clears it. Saved text never replaces text that is already in the field.
+- **Keyboard and screen reader.** Enter adds, except while an input method is composing (`isComposing`, or `keyCode` 229 in Safari), when it only accepts the composition. Set `enterkeyhint="enter"`: "done" tells a phone that it may close the keyboard. Cancel the `mousedown` default on Add and the presets while the field has focus, so a tap does not take it, and focus the field again in the same handler. An empty field adds nothing and keeps the cursor. Each addition is announced, such as "Added Call the plumber", in a `role="status"` that is already on the page.
+- **Motion.** None: the field clears and the row appears at once.
+- **Forced colors.** The field and the button keep their own rules.
+
+## Due presets
+
+Layer: Core.
+
+- **Anatomy.** A `role="group"` (`.due-presets`), named such as "Due", of `<button aria-pressed>`s in a grid with an `--space-2` gap, as many across as fit at 8.5rem, so two on a phone. Each holds a label in `--text-sm` medium and, under it, the exact day and time it sets in a `<time datetime>`, `--text-xs` `--color-muted`: "Tomorrow" over "Sat, Dec 26, 9:00 AM". `--radius-field` corners, `--color-surface-raised` fill, and a 1px `--color-border-subtle` edge. "No date" comes first and has no time. A date and time field may follow for any other moment; it shows the same value as the presets.
+- **Tokens.** Pressed: `--color-nav-current` fill, `--shadow-nav-current`, and a transparent edge, with the label and the tick in `--color-nav-current-text` and the time in `--color-text`.
+- **States.** Rest, hover (`--color-border` edge), pressed (the lifted accent fill, with a tick), and focus-visible. One preset is pressed at a time, and none when the field holds another moment. Pressing the pressed one again changes nothing.
+- **Do.** Offer two or three moments that the reader picks often, and show the exact time of each before it is chosen. Save the moment that was shown. "No date" is the reset: it is always there, and it is pressed again after each task is added.
+- **Don't.** A relative word alone, such as "Later", or a preset whose time has passed, which is left out. A second press as a hidden way to clear the choice.
+- **Keyboard and screen reader.** Each preset is its own Tab stop; Space and Enter press it. Its name is the label and the time together. Work the moments out when the presets appear, in the reader's own time zone, and again when the page comes back into view, but not while one is chosen.
+- **Motion.** The fill and edge change over `--duration-fast` with `--ease-out`.
+- **Forced colors.** The pressed preset fills `Highlight` with `HighlightText`, its tick and time included.
+- **Touch.** Each preset is at least `--control-touch` tall at every width.
+
+## Undo bar
+
+Layer: Core.
+
+- **Anatomy.** A short sentence and one Undo button in a floating layer (`.undo-bar`): `--color-surface-raised`, a transparent 1px border, `--radius-panel`, and `--shadow-dialog`, up to 26rem wide. It follows the list in the page and sticks `--space-4` above the bottom edge of the window, or above the phone's safe area, so no row moves when it appears.
+- **States.** Shown or hidden. Undo keeps the states of its [button](#button).
+- **Do.** Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: "Completed Call the plumber", or "Completed 3 tasks" when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a `scroll-padding-bottom` that clears it, so it never hides a focused row.
+- **Don't.** The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.
+- **Keyboard and screen reader.** The bar takes no focus when it appears. It comes right after the list, so Tab reaches it from the last row. A separate visually hidden `role="status"` that is already on the page announces the sentence and that Undo follows the list; the button stays out of it. After Undo, focus moves to the first restored task's checkbox.
+- **Motion.** None: it appears and goes at once.
+- **Forced colors.** The shadow drops, and the transparent border draws as the system edge.
+- **Touch.** Undo grows with its button at tablet width.
 
 ## Code block
 

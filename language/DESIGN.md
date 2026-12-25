@@ -49,6 +49,7 @@ Center the **container**, not every sentence. Align header, content, images, and
 - `components.html`: every component in each of its states, in plain HTML and CSS on `tokens.css`. Copy component markup and styles from there.
 - `conversation.css`: the conversation components' styles (message row and group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer with its formatting field and toolbar row, tool-call disclosure, link card, and mention), the list row and app bar of the application screen around them, and the quiet action's shared recipe. `components.html` links it, so it is their one source. Load it after `tokens.css`, unlayered, as the catalogue does; the parts these components hold, such as the badge and the button, come from their own components.
 - `feedback.css`: the badge's and the alert's styles, with their status tones. It and `conversation.css` size and stroke the icons they hold (the alert's icon, the resolution note's check, the link card's icon, and the icons of the app bar, the side panel's actions, and the composer's rows), so a page supplies only the SVG sprite, not an icon class. `components.html` links it, so it is their one source; ui-sdk has no badge or alert part. Load it after `tokens.css`, unlayered.
+- `tasks.css`: the task components' styles (task row, task entry, due presets, and undo bar), the stat tile's count tiles, and the dialog's edit sheet. A page opts in by loading it after `tokens.css` and its own dialog styles, unlayered; it changes no other component. `components.html` links it, so it is their one source.
 - `decisions.md`: the choices behind the components, and the options they replaced.
 - `reference.html`: an application example, and a Foundations catalogue (`#foundations`) of every token: type, color with contrast, spacing, shape, borders, elevation, focus, and motion.
 - `docs.html`: a balanced documentation shell and compact setup command, with a one-page site's "On this page" rail.
@@ -60,7 +61,7 @@ Token names depend on where the page runs. This file uses the `tokens.css` names
 
 | Context | Variable names to write |
 | --- | --- |
-| Standalone HTML | The `tokens.css` names. Import or inline `tokens.css`, and copy component styles from `components.html`; link `feedback.css` for the badge and alert and `conversation.css` for the conversation components. |
+| Standalone HTML | The `tokens.css` names. Import or inline `tokens.css`, and copy component styles from `components.html`; link `feedback.css` for the badge and alert, `conversation.css` for the conversation components, and `tasks.css` for the task components. |
 | Site on a component library built on this design language | The `tokens.css` names that the library declares. The library's own documentation lists any it lacks and any helper behaviour. |
 | Other repository | That repository's own tokens and components, matched to these roles by meaning. |
 | Inline visual | The host's supplied CSS variables and font, with no separate page shell. |
@@ -142,15 +143,15 @@ Controls use quiet depth and familiar shapes: borderless surfaces with one tight
   | Acts, or sets a value in place with every option shown, on one line | 8px | `--radius-control` | Buttons with a text label other than the labelled contents trigger and its no-JavaScript summary, quiet actions other than the project-menu trigger, icon-only ones included, chips, and text segmented controls. A segmented option is concentric with its track |
   | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included |
   | Small state mark | Pill | `--radius-pill` | Status badges, switch tracks and knobs, slider and progress tracks, score pips, the in-page location pip, and the icon-only segmented track |
-  | A place, or a row you pick | 8px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, menu rows, message rows, the account trigger, and an app's identity mark |
-  | Something you type in, a control whose label wraps, or a one-line control that is not an action | 8px | `--radius-field` | Inputs, textareas, search fields, toggle cards, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |
-  | Holds other things | 12px | `--radius-panel` | Wells, plates, panels, cards, radio cards, alerts, code blocks, a message's code blocks, the reader's bubble in an assistant conversation, link cards, example frames, tool-call details, composers, hover toolbars, and floating layers |
+  | A place, or a row you pick | 8px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, a task row's edit target, menu rows, message rows, the account trigger, and an app's identity mark |
+  | Something you type in, a control whose label wraps, or a one-line control that is not an action | 8px | `--radius-field` | Inputs, textareas, search fields, toggle cards, due presets, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |
+  | Holds other things | 12px | `--radius-panel` | Wells, plates, panels, cards, radio cards, alerts, code blocks, a message's code blocks, the reader's bubble in an assistant conversation, link cards, example frames, tool-call details, composers, hover toolbars, count tiles, and floating layers |
   | A small mark inside text or a row | 4px | `--radius-mark` | Checkboxes, a task list's box, an open todo's mark, keyboard keys, mentions, and a message's inline code |
 
   - A circle holds one icon and no text. An icon-only button is a box of equal width and height at every size, with `--radius-circle`. `--radius-circle` has the pill's value, 999px, and its own role: no button takes `--radius-pill`, and no action takes `50%`. An icon with no fill at rest is a [quiet action](components.md#quiet-action), an 8px tile.
   - A pill never holds text that can wrap: a status badge is the only pill with text, and it stays on one line. A control whose label can wrap, such as a toggle card or a radio card, is a rectangle.
   - Nested rectangles are concentric: a rectangle that sits closer to a rounded container's edge than the container's radius takes that radius minus the gap. Option rows in a select picker, the rows of a floating menu, such as the project menu, and a code block's source panel, each `--space-1` inside a 12px container, take `calc(var(--radius-panel) - var(--space-1))`, 8px, the row corner. A segmented control's options sit 2px (`--inset`) inside the track's outer edge, its 1px border and 1px of padding, and take `calc(var(--radius-control) - var(--inset))`, 6px: the one corner below 8px on a control, measured from the outer edge as Astryx's segmented control does, because the track's border is part of its visible curve. An icon-only segmented control's track takes `--radius-pill` and its options `calc(var(--radius-pill) - var(--inset))`: a circle on a square option, and a pill while the thumb glides. A shape with more room than that, such as a field in a dialog, keeps the radius of its role.
-  - Round marks (radios, slider thumbs, badge dots, and the busy spinner) take `50%`, a fill inside a shape inherits its corners, and an edge that meets another shape takes `0`. A page writes no other literal radius.
+  - Round marks (radios, a task row's check, slider thumbs, badge dots, and the busy spinner) take `50%`, a fill inside a shape inherits its corners, and an edge that meets another shape takes `0`. A page writes no other literal radius.
 - Avoid nesting panels. Cards are for a few parallel self-contained options that a reader compares. Running prose belongs in open sections. Product screenshots need one frame, not a frame around a frame.
 - [Depth](#depth) gives each role its shadow. Stable hover states keep normal content quiet.
 
@@ -295,6 +296,16 @@ For application screens where a reader works through items that belong to severa
 - **An open question sits by its answer.** Keep the question the reader must answer directly above the message field, in view while the conversation scrolls.
 - **Repeated actions stay quiet.** A secondary text action on every row of a table, such as Edit, is a ghost button, so the column does not outweigh the data. An icon-only one is a quiet action, and a recovery action such as Retry keeps its button.
 - **Long sets open in place.** Show the first few and a row that names the number left, such as "Show 4 more files". It adds the rest under them and moves focus to the first one added.
+
+### Task lists
+
+For a screen where the reader adds, completes, and edits short items, most often on a phone.
+
+- **Two targets when a row does two jobs.** A [task row](components.md#task-row) completes and edits, so it splits into a check and an edit target, each `--control-touch` at tablet width. It is the exception to one target for the whole row, to one-line rows, and to one control in a [list row](components.md#list-row); a list that only opens items keeps those rules.
+- **Adding never stops.** After each [task entry](components.md#task-entry) the field is empty, focused, and ready, and the on-screen keyboard stays up. Unsent text survives a reload.
+- **A time is shown before it is set.** Each [due preset](components.md#due-presets) shows its exact day and time, and "No date" is the reset.
+- **Save first, then hold, then offer the way back.** A ticked task is saved at once, holds its place for 1.5 seconds, and leaves an [undo bar](components.md#undo-bar). It also stays in the completed list.
+- **Nothing the reader typed is lost.** A failed save stays in view with Retry, and a conflict asks in the [edit sheet](components.md#edit-sheet), above the keyboard, with the reader's text in place.
 
 ### Minimal by default
 

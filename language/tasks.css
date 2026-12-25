@@ -1,0 +1,104 @@
+/*
+ * The task components as components.md specifies them: task row, task entry, due presets, and undo bar; the count tiles
+ * of the stat tile; and the dialog's edit sheet. components.html links this file, so it is the one source of these
+ * rules; copy markup from the catalogue's sections.
+ *
+ * Opt in: a page that does not load this file keeps every style it has. Every rule names a class that only this file
+ * draws, and the file sets no shared token, so loading it changes no other component.
+ *
+ * Load it after tokens.css and after the page's dialog styles. The rules are unlayered, as the catalogue's own rules
+ * are, so they outrank a page's @layer base element rules and any layered component stylesheet, such as ui-sdk.css.
+ *
+ * The parts these components hold come from their own components, which this file does not draw: the button (Add,
+ * Retry, and Undo), the text input, the overflow menu, and the dialog.
+ */
+
+/* ---------- Task row ---------- */
+/* Two targets side by side: the check completes the task, and the rest of the row opens it. Neither covers the other. */
+.task-rows { --task-target: var(--row); container: task-rows / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.task-row { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: 0; }
+.task-check { display: grid; flex: none; align-self: stretch; place-items: center; width: var(--task-target); min-height: var(--task-target); cursor: pointer; }
+/* The mark is round, so ticking a task does not look like picking an option. The label around it takes the tap. */
+.task-check input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--color-border); border-radius: 50%; background: var(--color-surface-raised); cursor: inherit; }
+.task-check input:checked { border-color: var(--color-accent); background: var(--color-accent); }
+.task-check input:checked::before { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.task-check input:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.task-open { display: grid; flex: 1; align-self: stretch; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); min-width: 0; min-height: var(--task-target); padding: var(--space-1) var(--space-2); border: 1px solid transparent; border-radius: var(--radius-inline); background: transparent; color: var(--color-text); font: var(--text-md) / 1.35 var(--font-ui); text-align: start; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) { .task-open:hover:where(:not(:disabled)) { background: var(--color-row-hover); } }
+/* Inset: the rows touch, so the next row's fill would cover a ring drawn outside this one. */
+.task-open:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+.task-title { min-width: 0; overflow-wrap: anywhere; }
+.task-due { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.task-due.overdue { color: var(--color-text); }
+:is(.task-due, .task-note) > svg { flex: none; width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:is(.task-due.overdue, .task-note) > svg { color: var(--color-error); }
+/* Done follows the native checkbox, so the look and the state cannot differ. */
+.task-row:has(> .task-check input:checked) .task-title { color: var(--color-muted); text-decoration: line-through; }
+/* What went wrong with this task, under it, with its way out. */
+.task-note { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; margin: 0; padding: 0 var(--space-2) var(--space-1) calc(var(--task-target) + var(--space-2)); color: var(--color-text); font-size: var(--text-sm); }
+@container task-rows (max-width: 30rem) {
+  /* A narrow list puts the due time under the title, so neither is cut short. */
+  .task-open { grid-template-columns: minmax(0, 1fr); align-content: center; }
+}
+
+/* ---------- Task entry ---------- */
+.task-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; margin: 0; }
+.task-entry-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.task-entry-row > input { flex: 1; min-width: 0; }
+
+/* ---------- Due presets ---------- */
+.due-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: var(--space-2); min-width: 0; }
+/* The end padding keeps the tick's room at rest, so choosing a preset moves no text. */
+.due-presets > button { position: relative; display: grid; align-content: center; min-width: 0; min-height: var(--control-touch); padding: var(--space-1) var(--space-6) var(--space-1) var(--space-3); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-field); background: var(--color-surface-raised); color: var(--color-text); font: var(--weight-medium) var(--text-sm) / 1.35 var(--font-ui); text-align: start; overflow-wrap: anywhere; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+.due-presets time { color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .due-presets > button:hover:where(:not(:disabled)) { border-color: var(--color-border); } }
+.due-presets > button[aria-pressed="true"] { border-color: transparent; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); }
+.due-presets > button[aria-pressed="true"] time { color: var(--color-text); }
+/* The tick says which preset is chosen without relying on the fill. */
+.due-presets > button[aria-pressed="true"]::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: var(--space-3); width: 5px; height: 10px; margin-top: -7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.due-presets > button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+
+/* ---------- Undo bar ---------- */
+/* It follows the list in the page and sticks above the window's bottom edge, so it moves no row when it appears. */
+.undo-bar { position: sticky; bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; gap: var(--space-3); width: min(100%, 26rem); min-width: 0; margin-inline: auto; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); }
+.undo-bar > p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+
+/* ---------- Count tiles ---------- */
+/* The stat tile's compact form: a label and its count on one line, two across on a phone. */
+.count-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.count-tile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); width: 100%; min-width: 0; min-height: var(--control-touch); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); font: var(--text-sm) / 1.35 var(--font-ui); text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+.count-tile > svg { flex: none; width: 16px; height: 16px; color: var(--color-muted); stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.count-tile > .count-label { flex: 1; min-width: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.count-tile > .count-value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .count-tile:hover:where(:not(:disabled)) { background: var(--color-row-hover); text-decoration: none; } }
+.count-tile:is([aria-current="page"], [aria-pressed="true"]) { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); }
+.count-tile:is([aria-current="page"], [aria-pressed="true"]) > :is(.count-label, svg) { color: inherit; }
+.count-tile:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+
+/* ---------- Forced colors ---------- */
+@media (forced-colors: active) {
+  .task-check input:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .task-check input:checked::before { border-color: HighlightText; }
+  /* A checked mark opts out of adjustment, so its ring would keep the accent. */
+  .task-check input:focus-visible { outline-color: CanvasText; }
+  /* An SVG keeps the colour it sets, so the icons take the system text colour. */
+  :is(.task-due.overdue, .task-note, .count-tile) > svg { color: CanvasText; }
+  .due-presets > button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+  .due-presets > button[aria-pressed="true"] time { color: HighlightText; }
+  .due-presets > button[aria-pressed="true"]:focus-visible { outline-color: CanvasText; }
+  /* The current fill drops, so the tile takes a system border; the padding absorbs it. */
+  .count-tile:is([aria-current="page"], [aria-pressed="true"]) { border: 2px solid Highlight; padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
+}
+
+/* ---------- Touch ---------- */
+@media (max-width: 800px) {
+  .task-rows { --task-target: var(--control-touch); }
+}
+
+/* ---------- Edit sheet ---------- */
+/* On a phone the dialog is a bottom sheet, and the on-screen keyboard covers its actions: a dialog is placed against the
+   whole window, which the keyboard does not shrink. The page's script sets --sheet-height and --sheet-inset on the sheet
+   from window.visualViewport, so the sheet ends above the keyboard. Without them it is the dialog's own sheet. */
+@media (max-width: 640px) {
+  .edit-sheet:is(dialog, [role="dialog"]) { max-height: calc(var(--sheet-height, 100dvh) - var(--space-4)); margin-bottom: var(--sheet-inset, 0px); }
+}
