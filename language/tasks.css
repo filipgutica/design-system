@@ -41,6 +41,27 @@
   .task-open { grid-template-columns: minmax(0, 1fr); align-content: center; }
 }
 
+/* ---------- Task row: swipe actions ---------- */
+/* Opt in, row by row: only a .task-swipe row has any of this. Swiping right completes or reopens the task; swiping left
+   uncovers Archive, which takes its own tap. The page's script sets data-swipe and --task-swipe-x while a row is moved.
+   Vertical panning and pinch zoom stay with the browser. */
+.task-swipe { position: relative; touch-action: pan-y pinch-zoom; }
+/* Clipped only while it is moved, so the row never cuts off its own menu. */
+.task-swipe[data-swipe] { overflow: clip; }
+.task-swipe[data-swipe] > * { translate: var(--task-swipe-x, 0px); transition: translate var(--duration-fast) var(--ease-out); }
+/* Under the finger, the row moves with it. */
+.task-swipe.is-swiping > * { transition: none; }
+.task-swipe > :is(.task-swipe-hint, .task-archive) { position: absolute; top: 0; bottom: 0; display: none; align-items: center; gap: var(--space-2); border: 1px solid transparent; background: var(--color-surface-muted); color: var(--color-text); font: var(--weight-medium) var(--text-sm) / 1.35 var(--font-ui); }
+.task-swipe[data-swipe="complete"] > .task-swipe-hint, .task-swipe[data-swipe="archive"] > .task-archive { display: flex; }
+.task-swipe > .task-swipe-hint { right: 100%; justify-content: flex-end; width: 100%; padding-inline: var(--space-4); }
+.task-swipe > .task-swipe-hint > svg { flex: none; width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Far enough: letting go now does it. */
+.task-swipe[data-armed] > .task-swipe-hint { background: var(--color-accent); color: var(--color-accent-text); }
+.task-swipe > .task-archive { left: 100%; justify-content: center; width: 6rem; padding: 0 var(--space-2); cursor: pointer; }
+.task-swipe > .task-archive:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+/* A long press opens the row's menu, so it does not also select the title. A mouse still selects as it did. */
+@media (pointer: coarse) { .task-swipe > .task-open { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
+
 /* ---------- Task entry ---------- */
 .task-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; margin: 0; }
 .task-entry-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
@@ -83,6 +104,7 @@
   .task-check input:focus-visible { outline-color: CanvasText; }
   /* An SVG keeps the colour it sets, so the icons take the system text colour. */
   :is(.task-due.overdue, .task-note, .count-tile) > svg { color: CanvasText; }
+  .task-swipe[data-armed] > .task-swipe-hint { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .due-presets > button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .due-presets > button[aria-pressed="true"] time { color: HighlightText; }
   .due-presets > button[aria-pressed="true"]:focus-visible { outline-color: CanvasText; }
