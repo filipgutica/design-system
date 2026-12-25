@@ -1047,18 +1047,25 @@
   const enterDetail = () => {
     if (!showDetail()) return false;
     detail.querySelector('h2').focus({ preventScroll: true });
-    detail.parentElement.scrollIntoView({ block: 'start' });
+    // The view switches, so the page jumps: a smooth scroll still running would carry the row away after a quick Back.
+    detail.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' });
     return true;
   };
   const openDetail = () => {
-    if (enterDetail()) history[opened() ? 'replaceState' : 'pushState']({ monitor: selected }, '');
+    if (!enterDetail()) return;
+    // Focus brings the title or the row into view. The browser would restore its own scroll position after that,
+    // so both entries turn restoration off; the new entry takes the setting from this one.
+    history.scrollRestoration = 'manual';
+    history[opened() ? 'replaceState' : 'pushState']({ monitor: selected }, '');
   };
   const closeDetail = () => {
     if (!main.hasAttribute('data-detail-open')) return;
     main.removeAttribute('data-detail-open');
     detail.setAttribute('aria-live', 'polite');
     sizeToolbar();
-    list.querySelector('[aria-selected="true"]')?.focus();
+    const row = list.querySelector('[aria-selected="true"]');
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   };
   back.addEventListener('click', () => { if (opened()) history.back(); else closeDetail(); });
   // A link to another part of the page closes the detail before the browser goes there, and takes the focus.
@@ -1071,7 +1078,12 @@
     link.focus({ preventScroll: true });
   });
   addEventListener('popstate', () => {
-    if (!opened()) { closeDetail(); return; }
+    if (!opened()) {
+      // An entry whose monitor the filter hides becomes a list entry, so a reload stays on the list too.
+      if (history.state?.monitor) history.replaceState(null, '');
+      closeDetail();
+      return;
+    }
     selected = opened();
     renderList();
     enterDetail();

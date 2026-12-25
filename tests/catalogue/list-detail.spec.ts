@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // List and detail (DESIGN.md, Space and layout) on the application example: beside each other where both fit,
 // one at a time where they do not.
@@ -7,6 +7,12 @@ const url = new URL('../../language/reference.html', import.meta.url).href
 const option = (page: Page, name: RegExp) => page.getByRole('option', { name })
 const heading = (page: Page) => page.locator('#detail h2')
 const back = (page: Page) => page.getByRole('button', { name: 'Back to Monitors' })
+
+// On screen, below the sticky toolbar, with no scrolling by the reader.
+const expectInReach = async (target: Locator) => {
+  await expect(target).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => target.evaluate((el) => document.querySelector('.toolbar')!.getBoundingClientRect().bottom - el.getBoundingClientRect().top)).toBeLessThanOrEqual(0)
+}
 
 const expectList = async (page: Page) => {
   await expect(page.getByRole('listbox', { name: 'Monitors' })).toBeVisible()
@@ -18,10 +24,7 @@ const expectDetail = async (page: Page, name: string) => {
   await expect(page.getByRole('listbox', { name: 'Monitors' })).toBeHidden()
   await expect(heading(page)).toBeFocused()
   await expect(back(page)).toBeInViewport({ ratio: 1 })
-  // The title is on screen, below the sticky toolbar, with no scrolling by the reader.
-  await expect(heading(page)).toBeInViewport({ ratio: 1 })
-  const covered = await page.evaluate(() => document.querySelector('.toolbar')!.getBoundingClientRect().bottom - document.querySelector('#detail h2')!.getBoundingClientRect().top)
-  expect(covered).toBeLessThanOrEqual(0)
+  await expectInReach(heading(page))
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -39,7 +42,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await back(page).click()
       await expectList(page)
       await expect(option(page, /Cache hit ratio/)).toBeFocused()
-      await expect(option(page, /Cache hit ratio/)).toBeInViewport({ ratio: 1 })
+      await expectInReach(option(page, /Cache hit ratio/))
     })
   })
 }
@@ -77,7 +80,19 @@ test.describe('one at a time at 390px', () => {
     await expectDetail(page, 'Request volume')
   })
 
-  test('Forward stays on the list when the filter hides the monitor it would open', async ({ page }) => {
+  test('in a short window, the browser’s Back leaves the row in reach once the scroll settles @webkit', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 })
+    await page.goto(url)
+    await option(page, /Cache hit ratio/).click()
+    await page.goBack()
+    await expectList(page)
+    await expect(option(page, /Cache hit ratio/)).toBeFocused()
+    // A smooth scroll still running, or the browser's scroll restoration, would move the row after its focus.
+    await page.waitForTimeout(300)
+    await expectInReach(option(page, /Cache hit ratio/))
+  })
+
+  test('Forward stays on the list when the filter hides the monitor it would open, and so does a reload', async ({ page }) => {
     await page.goto(url)
     await option(page, /Request volume/).click()
     await page.goBack()
@@ -85,6 +100,8 @@ test.describe('one at a time at 390px', () => {
     await page.goForward()
     await expectList(page)
     await expect(page.getByRole('option')).toHaveText([/Cache hit ratio/])
+    await page.reload()
+    await expectList(page)
   })
 
   for (const from of ['', '#foundations']) {
