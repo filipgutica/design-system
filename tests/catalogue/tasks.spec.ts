@@ -34,15 +34,16 @@ test.describe('loading tasks.css', () => {
       // No transition can be halfway when the styles are read.
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(url)
-      const changed = (extra: string) => page.evaluate((more) => {
+      const changed = (extra = '', scope = 'body *') => page.evaluate(([more, within]) => {
         const link = document.querySelector<HTMLLinkElement>('link[href="tasks.css"]')!
         // The parts that this file draws leave the page, so their height cannot move the rest of it.
         document.querySelectorAll('#task-row, #task-entry, #due-presets, #undo-bar, .row:has(.count-tiles, .edit-sheet), dialog.edit-sheet').forEach((part) => part.remove())
-        const nodes = [...document.querySelectorAll('body *')].filter((node) => !node.closest('svg'))
+        const nodes = [...document.querySelectorAll(within)].filter((node) => !node.closest('svg'))
         const styles = () => nodes.map((node) => [null, '::before', '::after'].flatMap((pseudo) => {
           const style = getComputedStyle(node, pseudo)
           if (pseudo && style.content === 'none') return [`${pseudo}: none`]
-          return Array.from({ length: style.length }, (_, i) => `${style[i]}: ${style.getPropertyValue(style[i])}`)
+          // Each element lists its own names, because custom properties differ. Listing them is slow, so it is done once.
+          return Array.from(style, (name) => `${name}: ${style.getPropertyValue(name)}`)
         }).join(';'))
         const sheet = document.createElement('style')
         sheet.textContent = more
@@ -53,12 +54,16 @@ test.describe('loading tasks.css', () => {
         const without = styles()
         link.sheet!.disabled = false
         return { compared: nodes.length, different: nodes.flatMap((node, i) => (loaded[i] === without[i] ? [] : [`${node.tagName.toLowerCase()}.${node.className}`])) }
-      }, extra)
-      const { compared, different } = await changed('')
+      }, [extra, scope])
+      const { compared, different } = await changed()
       expect(compared).toBeGreaterThan(1500)
       expect(different).toEqual([])
-      // A rule that reaches a shared part is caught.
-      expect((await changed('.chip { gap: 1px }')).different).toContain('a.chip')
+      // The same comparison catches a rule that reaches a shared part, and a new property on one element or pseudo-element.
+      // These read a few elements, because reading the whole page again takes seconds.
+      const few = '#chip *, #panel-overview-tab'
+      expect((await changed('.chip { gap: 1px }', few)).different).toContain('a.chip')
+      expect((await changed('#chip-title { --only-here: 1 }', few)).different).toEqual(['h3.'])
+      expect((await changed('#panel-overview-tab::before { --only-here: 1 }', few)).different).toEqual(['button.tab'])
     })
   }
 })
