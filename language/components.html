@@ -987,8 +987,6 @@
   /* ---------- Catalogue page ---------- */
   /* One scroll offset for every in-page jump; sections set no scroll-margin-top. The location tracker reads the same value. */
   html { scroll-padding-top: var(--space-4); }
-  /* While the undo bar shows, a focused row scrolls clear of it. */
-  html:has([data-live-tasks] .undo-bar:not([hidden])) { scroll-padding-bottom: calc(var(--control-touch) + var(--space-8)); }
   .frame { width: min(calc(var(--page-max) + var(--sidebar-width)), calc(100% - var(--space-12))); margin-inline: auto; }
   /* Header: the identity, the design system's pages as a navigation strip, and the appearance control.
      On the site the identity is the project switcher. This package copy has no project registry, so it
@@ -2270,7 +2268,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
   <section class="component" id="undo-bar" data-layer="Core" aria-labelledby="undo-bar-title">
     <header><h3 id="undo-bar-title">Undo bar</h3><span class="badge">Core</span><a href="components.md#undo-bar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="undo-bar" aria-label="Copy link to Undo bar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Take back an action that is already saved.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: “Completed Call the plumber”, or “Completed 3 tasks” when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a <code>scroll-padding-bottom</code> that clears it, so it never hides a focused row.</dd><dt>Don’t</dt><dd>The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: “Completed Call the plumber”, or “Completed 3 tasks” when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a <code>scroll-padding-bottom</code> of the bar’s own height and offset while it shows, and scroll the row just ticked clear of it, so it never hides that row or a focused one.</dd><dt>Don’t</dt><dd>The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.</dd></dl>
     <div class="row"><h4>In place</h4><div class="states">
       <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, one task"><p>Completed Call the plumber</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After one task</span></div>
       <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, several tasks"><p>Completed 3 tasks</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After several that left together</span></div>
@@ -3198,6 +3196,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       row.querySelector('[data-title]').textContent = task.title;
       const check = row.querySelector('.task-check input');
       check.setAttribute('aria-label', task.title);
+      row.querySelector('.task-note button')?.setAttribute('aria-label', `Retry ${task.title}`);
       check.checked = task.done;
       const due = row.querySelector('.task-due');
       due.hidden = !task.due;
@@ -3262,6 +3261,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       since = performance.now();
       undoTimer = setTimeout(hideBar, Math.max(0, left));
     };
+    // The page keeps the bar's own height clear, however many lines its words take, so focus scrolls a row above it.
+    const room = () => { root.style.scrollPaddingBottom = bar.hidden ? '' : `${Math.ceil(bar.getBoundingClientRect().height + parseFloat(getComputedStyle(bar).bottom))}px`; };
+    new ResizeObserver(room).observe(bar);
     const showBar = () => {
       if (!batch.length) { hideBar(); return; }
       bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`;
@@ -3269,6 +3271,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       pause();
       left = UNDO;
       run();
+      room();
+      // The bar can appear over the row just ticked, which the hold keeps in view.
+      batch.at(-1).row.scrollIntoView({ block: 'nearest' });
     };
     const leave = () => {
       const rows = held.map((task) => task.row);
@@ -3467,9 +3472,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       if (on) button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy');
     };
     const finish = (values) => {
-      Object.assign(task, values, { attempt: null, saved: true });
+      Object.assign(task, values);
       draw(task);
-      note(task);
       sheet.close();
     };
     // The sheet closes only after the save, so a failed one keeps the reader's text.
@@ -3484,6 +3488,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
         back.focus();
         return;
       }
+      Object.assign(task, { attempt: null, saved: true });
+      note(task);
       finish(values);
       say(`Saved ${task.title}`);
     };
@@ -3501,7 +3507,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       ask(`Someone else changed this to “${theirs.title}”, due ${dueText(theirs.due)}.`, 'Use theirs', 'Keep mine', 'btn', () => { answered(); finish(theirs); say(`Kept ${task.title}`); }, () => { answered(); store(mine); });
     });
     name.addEventListener('input', () => { if (name.value.trim()) flag(name, error, false); });
-    when.addEventListener('input', () => { sheetDue.set(picked()); if (!when.validity.badInput) flag(when, dateError, false); });
+    // A half-filled date is neither a moment nor No date, so it presses no preset.
+    when.addEventListener('input', () => { sheetDue.set(when.validity.badInput ? new Date(NaN) : picked()); if (!when.validity.badInput) flag(when, dateError, false); });
     no.addEventListener('click', () => answers.no());
     yes.addEventListener('click', () => answers.yes());
     sheet.querySelectorAll('[data-cancel]').forEach((button) => button.addEventListener('click', leaveSheet));

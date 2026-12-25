@@ -319,22 +319,32 @@ test.describe('completing and undo', { tag: '@webkit' }, () => {
     await expect(check('Buy oat milk')).toBeFocused()
   })
 
-  test('the bar never covers the row that has focus', async ({ page }) => {
-    await page.setViewportSize({ width: 1000, height: 400 })
-    const { field, rows, check, bar } = await open(page)
-    for (let i = 1; i <= 12; i += 1) { await field.fill(`Task ${i}`); await field.press('Enter') }
-    await check('Call the plumber').click()
-    for (let i = 0; i < 26; i += 1) {
-      await page.keyboard.press('Tab')
-      // The page glides to the focused row, so the position settles first.
-      await expect.poll(async () => page.evaluate(() => {
-        const [focused, covering] = [document.activeElement!, document.querySelector('[data-live-tasks] .undo-bar')!].map((node) => node.getBoundingClientRect())
-        return document.activeElement!.closest('.task-row') ? focused.bottom <= covering.top : true
-      })).toBe(true)
-    }
-    await expect(bar).toBeVisible()
-    await expect(rows).toHaveCount(15)
-  })
+  // At 320px a long title wraps the bar to several lines, so its height is not one number.
+  for (const width of [1000, 320]) {
+    test(`at ${width}px the bar covers neither the row just ticked nor the check that has focus`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 500 })
+      // Focus scrolls at once, so each position is settled when it is read.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const { field, rows, bar } = await open(page)
+      const long = 'Ask the landlord about the broken window in the back room before the end of the week'
+      for (let i = 1; i <= 12; i += 1) { await field.fill(`${i} ${long}`); await field.press('Enter') }
+      const row = rows.nth(8)
+      const bottom = () => row.evaluate((node) => node.getBoundingClientRect().bottom)
+      await row.getByRole('checkbox').evaluate((node) => { node.focus({ preventScroll: true }); window.scrollBy(0, node.closest('li')!.getBoundingClientRect().bottom - innerHeight) })
+      expect(Math.round(await bottom())).toBe(500)
+      await page.keyboard.press('Space')
+      await expect(bar).toBeVisible()
+      const top = async () => (await bar.boundingBox())!.y
+      // The page scrolls by whole pixels.
+      expect(await bottom()).toBeLessThanOrEqual(await top() + 1)
+      for (const key of [...Array(6).fill('Tab'), ...Array(14).fill('Shift+Tab')]) {
+        await page.keyboard.press(key)
+        const covered = await page.evaluate(() => document.activeElement!.matches('.task-check input')
+          && document.activeElement!.getBoundingClientRect().bottom > document.querySelector('[data-live-tasks] .undo-bar')!.getBoundingClientRect().top)
+        expect(covered).toBe(false)
+      }
+    })
+  }
 
   test('Undo takes back the last group only, and a failed save puts the task back unticked with Retry', async ({ page }) => {
     const { demo, rows, check, bar } = await open(page)
@@ -423,6 +433,20 @@ test.describe('edit sheet', { tag: '@webkit' }, () => {
     await expect(rows.last().locator('[data-title]')).toHaveText('Buy oat milk today')
   })
 
+  test('taking their change keeps the note of a save that still has to happen', async ({ page }) => {
+    const { demo, field, rows, sheet } = await open(page)
+    await demo.getByLabel('Lose the connection').check()
+    await field.fill('Water the plants')
+    await field.press('Enter')
+    await page.clock.runFor(400)
+    await demo.getByLabel('Someone else edits the open task').check()
+    await rows.last().locator('.task-open').click()
+    await sheet.getByRole('button', { name: 'Save' }).click()
+    await sheet.getByRole('button', { name: 'Use theirs' }).click()
+    await expect(rows.last().locator('.task-note')).toContainText('Not saved.')
+    await expect(rows.last().getByRole('button', { name: 'Retry Water the plants today' })).toBeVisible()
+  })
+
   for (const [choice, result] of [['Keep mine', 'Buy soy milk'], ['Use theirs', 'Buy oat milk today']] as const) {
     test(`a change made elsewhere is shown, and ${choice} decides`, async ({ page }) => {
       const { demo, edit, sheet } = await open(page)
@@ -454,6 +478,7 @@ test.describe('edit sheet', { tag: '@webkit' }, () => {
     await title.fill('Buy soy milk')
     await title.press('Enter')
     await expect(sheet.getByText('Enter a full date and time, or choose No date.')).toBeVisible()
+    await expect(sheet.locator('.due-presets [aria-pressed="true"]')).toHaveCount(0)
     await sheet.getByRole('button', { name: 'No date' }).click()
     await title.press('Enter')
     await page.clock.runFor(400)
