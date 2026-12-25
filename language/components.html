@@ -3405,7 +3405,12 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const problem = foot.querySelector('p');
     const question = sheet.querySelector('[data-ask]');
     const [no, yes] = ['[data-no]', '[data-yes]'].map((selector) => question.querySelector(selector));
-    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => { when.value = local(date); flag(when, dateError, false); });
+    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => {
+      // A half-filled date already reads as empty, and Safari keeps its parts when empty is set over empty.
+      when.value = '2000-01-01T00:00';
+      when.value = local(date);
+      flag(when, dateError, false);
+    });
     const picked = () => (when.value ? new Date(when.value) : null);
     let task = null;
     let from = null;
