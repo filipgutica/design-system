@@ -8,8 +8,8 @@
   /*
    * Component catalogue. Plain HTML and CSS on tokens.css; no framework or build step.
    * components.md specifies each component; copy markup and styles from here. The conversation
-   * components' rules live in conversation.css, and the badge's and alert's in feedback.css; this page
-   * links both after this stylesheet.
+   * components' rules live in conversation.css, the badge's and alert's in feedback.css, and the task
+   * components' in tasks.css; this page links them after this stylesheet.
    *
    * Pinned states: the first specimen in each row is live. The others pin one state so it
    * renders without a pointer or keyboard: .is-hover, .is-active (pressed), and .is-focus
@@ -724,6 +724,26 @@
   .chip-stage { display: grid; justify-items: center; gap: var(--space-3); width: min(100%, 36rem); }
   .state > .handle-specimen { position: relative; width: 6rem; height: 4rem; border-left: 1px solid var(--color-border-subtle); }
 
+  /* Task components: tasks.css draws them; these rules pin a state and size the specimens. */
+  .task-open.is-hover { background: var(--color-row-hover); }
+  .task-check input.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+  /* Inset, as the live rule is: the rows touch. */
+  .task-open.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+  .due-presets > button.is-hover { border-color: var(--color-border); }
+  .count-tile.is-hover { background: var(--color-row-hover); }
+  :is(.due-presets > button, .count-tile).is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+  .state > :is(.task-rows, .task-entry, .due-presets, .undo-bar, .task-demo, .count-tiles) { width: min(100%, 36rem); }
+  .state > .undo-bar { position: static; width: min(100%, 26rem); margin-inline: 0; }
+  .state > .task-rows.narrow-tasks { width: 20rem; max-width: 100%; }
+  .task-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .task-demo > .btn.text { justify-self: start; }
+  .task-sheet-body { display: grid; align-content: start; gap: var(--space-4); }
+  .task-sheet-body .due-presets { width: 100%; }
+  .edit-sheet .dialog-foot { align-items: center; }
+  .edit-sheet .dialog-foot > p { flex: 1 1 12rem; min-width: 0; color: var(--color-text); font-size: var(--text-sm); overflow-wrap: anywhere; }
+  .edit-sheet .dialog-foot > p:empty { flex: none; }
+  #task-sheet-question:focus { outline: none; }
+
   /* Code block: a frame that holds the header, with the source in an inset panel */
   .code { width: 100%; max-width: var(--measure); min-width: 0; overflow: hidden; padding: var(--space-1); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-code-text); box-shadow: var(--shadow-surface); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* The header sits on the frame, so the frame drops its top padding under one. */
@@ -1157,6 +1177,7 @@
 </style>
 <link rel="stylesheet" href="feedback.css">
 <link rel="stylesheet" href="conversation.css">
+<link rel="stylesheet" href="tasks.css">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- The sample photo in the radio card previews. -->
@@ -1254,6 +1275,10 @@
       <span class="group-label" id="rail-conversation">Conversation</span>
       <ul><li><a href="#message-row" data-terms="message row conversation one message: avatar, author, time, and body, with no bubble. chat post comment reply">Message row</a></li><li><a href="#message-group" data-terms="message group conversation consecutive messages by one author under one avatar. chat continuation day divider">Message group</a></li><li><a href="#assistant-conversation" data-terms="assistant conversation conversation one person and an assistant: the reader’s own turns at the end, and the replies flat. chat bubble turn ai assistant own message">Assistant conversation</a></li><li><a href="#message-body" data-terms="message body conversation a message’s markdown, drawn as text: lists, code, quotes, links, and tables. markdown code block table task list">Message body</a></li><li><a href="#answer-actions" data-terms="answer actions conversation yes, no, and reply under a question that waits for the reader. needs you quick reply answered">Answer actions</a></li><li><a href="#hover-toolbar" data-terms="hover toolbar conversation quick actions on a message, shown on hover or focus. message actions reply">Hover toolbar</a></li><li><a href="#thread-panel" data-terms="thread panel conversation a resizable side pane with a message and its replies. thread replies side pane split resize">Thread panel</a></li><li><a href="#side-panel" data-terms="side panel conversation one file or record, open beside the page. preview pane split resize dock file viewer">Side panel</a></li><li><a href="#composer" data-terms="composer conversation one growing field with an inline send button, and formatting buttons while you write. toolbar row attach files message input chat box send reply markdown formatting bold codemirror">Composer</a></li><li><a href="#tool-call-disclosure" data-terms="tool-call disclosure conversation a collapsed one-line summary of tool output or a handoff note. details collapse expand log handoff">Tool-call disclosure</a></li><li><a href="#link-card" data-terms="link card conversation a file or a record in a message, as one link. attachment file record preview">Link card</a></li><li><a href="#mention" data-terms="mention conversation an inline @name in a message. at name user">Mention</a></li></ul>
     </div>
+    <div class="navlist" role="group" aria-labelledby="rail-tasks">
+      <span class="group-label" id="rail-tasks">Tasks</span>
+      <ul><li><a href="#task-row" data-terms="task row tasks one task to complete or edit, each with its own target. todo checklist checkbox complete done due mobile phone">Task row</a></li><li><a href="#task-entry" data-terms="task entry tasks add several tasks in a row without losing the keyboard or the draft. quick add new todo input draft">Task entry</a></li><li><a href="#due-presets" data-terms="due presets tasks pick a due time in one tap, with the exact moment in view. reminder date time schedule tomorrow snooze">Due presets</a></li><li><a href="#undo-bar" data-terms="undo bar tasks take back an action that is already saved. snackbar toast restore">Undo bar</a></li></ul>
+    </div>
     <div class="navlist" role="group" aria-labelledby="rail-code">
       <span class="group-label" id="rail-code">Code and examples</span>
       <ul><li><a href="#code-block" data-terms="code block code and examples source code with an optional header and copy, and a live example above it. snippet pre syntax example demo preview playground">Code block</a></li></ul>
@@ -1291,6 +1316,7 @@
       <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#stat-tile">Stat tile</a><span>A headline count with its label and context.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li></ul></div>
       <div><h3><a href="#group-navigation">Navigation</a></h3><ul><li><a href="#navigation-list">Navigation list</a><span>Rows of links with current page and current location.</span></li><li><a href="#section-rail">Section rail</a><span>A sticky list of sections that moves into a drawer on phones.</span></li><li><a href="#find-field">Find field</a><span>Filter a navigation list as you type.</span></li><li><a href="#breadcrumbs">Breadcrumbs</a><span>The path from the site to this page.</span></li><li><a href="#pager">Pager</a><span>Previous and next pages in a sequence.</span></li><li><a href="#tabs">Tabs</a><span>Switch panels about one object, without leaving the page.</span></li><li><a href="#skip-link">Skip link</a><span>Jump past the header to the content.</span></li><li><a href="#keyboard-key">Keyboard key</a><span>Show a key or shortcut in text.</span></li><li><a href="#app-bar">App bar</a><span>The view’s name and the menu at tablet width, in place of the sidebar.</span></li></ul></div>
       <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#assistant-conversation">Assistant conversation</a><span>One person and an assistant: the reader’s own turns at the end, and the replies flat.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#side-panel">Side panel</a><span>One file or record, open beside the page.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#link-card">Link card</a><span>A file or a record in a message, as one link.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
+      <div><h3><a href="#group-tasks">Tasks</a></h3><ul><li><a href="#task-row">Task row</a><span>One task to complete or edit, each with its own target.</span></li><li><a href="#task-entry">Task entry</a><span>Add several tasks in a row without losing the keyboard or the draft.</span></li><li><a href="#due-presets">Due presets</a><span>Pick a due time in one tap, with the exact moment in view.</span></li><li><a href="#undo-bar">Undo bar</a><span>Take back an action that is already saved.</span></li></ul></div>
       <div><h3><a href="#group-code">Code and examples</a></h3><ul><li><a href="#code-block">Code block</a><span>Source code with an optional header and Copy, and a live example above it.</span></li></ul></div>
       <div><h3><a href="#group-identity">Identity: terminal folio</a></h3><ul><li><a href="#command-plate">Command plate</a><span>A shell command in the code well.</span></li><li><a href="#terminal-capture">Terminal capture</a><span>A recorded terminal screen with a status line.</span></li><li><a href="#site-header">Site header</a><span>The ~/name header with project switcher and appearance.</span></li><li><a href="#page-type-and-helpers">Page type and helpers</a><span>Mono headings, steps, definitions, facts, and the footer.</span></li></ul></div>
     </div>
@@ -1725,6 +1751,9 @@
     <div class="row"><h4>In place</h4><div class="states">
       <div class="state wide" inert><div class="dialog" role="dialog" aria-labelledby="dlg-static-title" aria-describedby="dlg-static-desc"><div class="dialog-head"><div><h4 id="dlg-static-title">Delete monitor</h4><p id="dlg-static-desc">This removes its history.</p></div><button class="quiet-action close" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body">API p95 latency stops alerting at once.</div><div class="dialog-foot"><button class="btn secondary" type="button">Cancel</button><button class="btn danger" type="button">Delete</button></div></div><span class="caption">Static specimen; the real one sits over an <code>--color-overlay</code> backdrop</span></div>
     </div></div>
+    <div class="row"><h4>Edit sheet</h4><div class="states">
+      <div class="state wide" inert><div class="dialog edit-sheet" role="dialog" aria-labelledby="es-conflict-title"><div class="dialog-head"><div><h4 id="es-conflict-title">Edit task</h4></div><button class="quiet-action close" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="field"><label class="field-label" for="es-conflict-name">Title</label><input class="input" id="es-conflict-name" type="text" value="Call the plumber about the tap"></div></div><div class="dialog-foot sheet-ask" role="group" aria-label="Changed elsewhere"><p>Someone else changed this to “Call the plumber today”, due Tomorrow, 9:00 AM.</p><button class="btn secondary" type="button">Use theirs</button><button class="btn" type="button">Keep mine</button></div></div><span class="caption">Changed elsewhere: the footer asks, and the draft stays; the Task row section opens the sheet live</span></div>
+    </div></div>
   </section>
 
   <section class="component" id="drawer" data-layer="Core" aria-labelledby="drawer-title">
@@ -1791,6 +1820,11 @@
       <div class="state wide"><div class="stat-tiles"><div class="stat"><dl><dt class="stat-label">In stock</dt><dd class="stat-value">1,284 <span class="stat-unit">items</span></dd><dd class="stat-context">Across 3 locations</dd></dl></div><a class="stat" href="#stat-tile"><span class="stat-label">Below reorder point</span><span class="sr-only">, </span><span class="stat-value">8 <span class="stat-unit">items</span></span><span class="sr-only">, </span><span class="stat-context">3 have no open order</span></a><div class="stat"><dl><dt class="stat-label">Open orders</dt><dd class="stat-value">5</dd><dd class="stat-context"><span class="badge warning">2 late</span>3 arrive this week</dd></dl></div></div><span class="caption">Rest, live: Below reorder point is a link; Open orders says it in a badge</span></div>
       <div class="state" inert><a class="stat is-hover" href="#stat-tile"><span class="stat-label">Below reorder point</span><span class="sr-only">, </span><span class="stat-value">8 <span class="stat-unit">items</span></span><span class="sr-only">, </span><span class="stat-context">3 have no open order</span></a><span class="caption">Linked tile, hover</span></div>
       <div class="state" inert><a class="stat is-focus" href="#stat-tile"><span class="stat-label">Below reorder point</span><span class="sr-only">, </span><span class="stat-value">8 <span class="stat-unit">items</span></span><span class="sr-only">, </span><span class="stat-context">3 have no open order</span></a><span class="caption">Linked tile, focus visible</span></div>
+    </div></div>
+    <div class="row"><h4>Count tiles</h4><div class="states">
+      <div class="state wide"><ul class="count-tiles" aria-label="Lists"><li><a class="count-tile" href="#stat-tile"><span class="count-label">Today</span><span class="sr-only">, </span><span class="count-value">3</span></a></li><li><a class="count-tile" href="#stat-tile"><span class="count-label">Scheduled</span><span class="sr-only">, </span><span class="count-value">12</span></a></li><li><a class="count-tile" href="#stat-tile"><span class="count-label">All</span><span class="sr-only">, </span><span class="count-value">128</span></a></li><li><a class="count-tile" href="#stat-tile"><span class="count-label">Completed</span><span class="sr-only">, </span><span class="count-value">41</span></a></li></ul><span class="caption">Rest, live, from <code>tasks.css</code>: links to four lists, two across on a phone</span></div>
+      <div class="state wide" inert><ul class="count-tiles" aria-label="Lists, pinned"><li><a class="count-tile" href="#stat-tile" aria-current="page"><span class="count-label">Today</span><span class="sr-only">, </span><span class="count-value">3</span></a></li><li><a class="count-tile is-hover" href="#stat-tile"><span class="count-label">Scheduled</span><span class="sr-only">, </span><span class="count-value">12</span></a></li><li><a class="count-tile is-focus" href="#stat-tile"><span class="count-label">All</span><span class="sr-only">, </span><span class="count-value">128</span></a></li></ul><span class="caption">The open list, hover, and focus visible</span></div>
+      <div class="state wide" inert><div class="count-tiles" role="group" aria-label="Filter"><button class="count-tile" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-list"/></svg><span class="count-label">Today</span><span class="sr-only">, </span><span class="count-value">3</span></button><button class="count-tile" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-list"/></svg><span class="count-label">Scheduled</span><span class="sr-only">, </span><span class="count-value">12</span></button></div><span class="caption">Buttons that filter in place, with icons</span></div>
     </div></div>
   </section>
 
@@ -2170,6 +2204,77 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     </div></div>
   </section>
 
+  <section class="layer-head" id="group-tasks" aria-labelledby="group-tasks-title">
+    <h2 id="group-tasks-title">Tasks</h2>
+    <p>Add, tick off, and edit tasks on a phone. <code>tasks.css</code> draws this group, and only for a page that loads it.</p>
+  </section>
+
+  <section class="component" id="task-row" data-layer="Core" data-states="hover selected focus" aria-labelledby="task-row-title">
+    <header><h3 id="task-row-title">Task row</h3><span class="badge">Core</span><a href="components.md#task-row">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="task-row" aria-label="Copy link to Task row" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">One task to complete or edit, each with its own target.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Use it for a list where the reader ticks things off, such as chores or a shopping list. Save as soon as the box is ticked, and hold the row where it is, ticked, for 1.5 seconds before it leaves, so a slip shows. Unticking it in that time restores it. Each further tick starts the 1.5 seconds again, and the held rows leave together, so no row moves under the next tap. Keep finished tasks one step away, behind a control such as “Show completed”.</dd><dt>Don’t</dt><dd>A tap on the title that completes the task, or a swipe as the only way to complete or edit one. A task row for a list that only opens items, which is a list row.</dd></dl>
+    <div class="row"><h4>Live</h4><div class="states">
+      <div class="state wide"><div class="task-demo" data-live-tasks>
+        <form class="task-entry"><label class="sr-only" for="task-new">New task</label><div class="task-entry-row"><input class="input" id="task-new" type="text" autocomplete="off" enterkeyhint="enter" placeholder="Book the dentist"><button class="btn secondary" type="submit">Add</button></div><div class="due-presets" role="group" aria-label="Due"><button type="button" data-due="none" aria-pressed="true"><span>No date</span></button><button type="button" data-due="today" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" data-due="tomorrow" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" data-due="week" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></form>
+        <ul class="task-rows" aria-label="Tasks" data-open-tasks></ul>
+        <p class="muted" data-no-tasks hidden>Nothing left to do.</p>
+        <div class="undo-bar" role="group" aria-label="Undo" hidden><p></p><button class="btn ghost" type="button" data-size="sm">Undo</button></div>
+        <button class="btn text" type="button" aria-expanded="false" aria-controls="tasks-done" data-show-done hidden>Show completed</button>
+        <ul class="task-rows" id="tasks-done" aria-label="Completed tasks" hidden></ul>
+        <fieldset class="filters"><legend class="field-label">Try a problem</legend><label class="check" data-size="sm"><input type="checkbox" data-fail>Lose the connection</label><label class="check" data-size="sm"><input type="checkbox" data-elsewhere>Someone else edits the open task</label></fieldset>
+        <p class="sr-only" role="status"></p>
+        <template data-icon><svg aria-hidden="true"><use href="#i-alert"/></svg></template>
+        <template data-row><li class="task-row"><label class="task-check"><input type="checkbox"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span><span data-title></span></span><span class="task-due" hidden></span></button></li></template>
+      </div><span class="caption">Live: add tasks one after another, tick them off, undo, and edit. The problems show a failed save and a conflict.</span></div>
+    </div></div>
+    <div class="row"><h4>States</h4><div class="states">
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, rest"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Rest</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, hover"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open is-hover" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Hover on the edit target</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, check focused"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber" class="is-focus"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Focus visible on the check</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, row focused"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open is-focus" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Focus visible on the edit target</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, done"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber" checked></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Checked, held for 1.5 seconds before it leaves</span></div>
+    </div></div>
+    <div class="row"><h4>Content</h4><div class="states">
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, overdue"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Return the library books"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Return the library books</span><span class="task-due overdue"><svg aria-hidden="true"><use href="#i-alert"/></svg>Overdue, Wed, Dec 23, 5:00 PM</span></button></li></ul><span class="caption">Overdue: the word and the icon say it</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, not saved"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Buy oat milk"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Buy oat milk</span></button><p class="task-note"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Not saved. Check your connection.</span><button class="btn secondary" type="button" data-size="sm" aria-label="Retry Buy oat milk">Retry</button></p></li></ul><span class="caption">Not saved: the note and Retry sit outside the edit target</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, with a menu"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Plan the birthday dinner"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Plan the birthday dinner</span><span class="task-due">Fri, Jan 1, 9:00 AM</span></button><div class="overflow"><button class="quiet-action" type="button" aria-label="More actions for Plan the birthday dinner" aria-haspopup="menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></div></li></ul><span class="caption">With an overflow menu</span></div>
+      <div class="state" inert><ul class="task-rows narrow-tasks" aria-label="Tasks, narrow"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Pick up the dry cleaning before the shop closes for the holidays"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Pick up the dry cleaning before the shop closes for the holidays</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">30rem or less: the title wraps, and the due time sits under it</span></div>
+    </div></div>
+  </section>
+
+  <section class="component" id="task-entry" data-layer="Core" aria-labelledby="task-entry-title">
+    <header><h3 id="task-entry-title">Task entry</h3><span class="badge">Core</span><a href="components.md#task-entry">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="task-entry" aria-label="Copy link to Task entry" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">Add several tasks in a row without losing the keyboard or the draft.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Clear the field and add the row as soon as the reader sends it, and keep the cursor in the field, so the on-screen keyboard stays up for the next one. Enter and Add do the same thing. Put the new row where it moves nothing the reader is looking at.</dd><dt>Don’t</dt><dd>Text from a failed save put back over something newer. The failed task stays in the list with its note and Retry.</dd></dl>
+    <div class="row"><h4>In place</h4><div class="states">
+      <div class="state wide" inert><form class="task-entry"><label class="sr-only" for="task-rest">New task, rest</label><div class="task-entry-row"><input class="input" id="task-rest" type="text" placeholder="Book the dentist"><button class="btn secondary" type="button">Add</button></div></form><span class="caption">Rest, without presets</span></div>
+      <div class="state wide" inert><form class="task-entry"><label class="sr-only" for="task-typed">New task, typed</label><div class="task-entry-row"><input class="input is-focus" id="task-typed" type="text" value="Buy oat milk"><button class="btn secondary" type="button">Add</button></div><div class="due-presets" role="group" aria-label="Due, typed"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="true"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></form><span class="caption">Typing, with a due time chosen; the Task row section has it live</span></div>
+    </div></div>
+  </section>
+
+  <section class="component" id="due-presets" data-layer="Core" data-states="hover pressed focus" aria-labelledby="due-presets-title">
+    <header><h3 id="due-presets-title">Due presets</h3><span class="badge">Core</span><a href="components.md#due-presets">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="due-presets" aria-label="Copy link to Due presets" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">Pick a due time in one tap, with the exact moment in view.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Offer two or three moments that the reader picks often, and show the exact time of each before it is chosen. Save the moment that was shown. “No date” is the reset: it is always there, and it is pressed again after each task is added.</dd><dt>Don’t</dt><dd>A relative word alone, such as “Later”, or a preset whose time has passed, which is left out. A second press as a hidden way to clear the choice.</dd></dl>
+    <div class="row"><h4>States</h4><div class="states">
+      <div class="state wide" inert><div class="due-presets" role="group" aria-label="Due, rest"><button type="button" aria-pressed="true"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div><span class="caption">Rest: No date is pressed, and is the reset</span></div>
+      <div class="state wide" inert><div class="due-presets" role="group" aria-label="Due, hover"><button type="button" aria-pressed="true"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button class="is-hover" type="button" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div><span class="caption">Hover on Tomorrow</span></div>
+      <div class="state wide" inert><div class="due-presets" role="group" aria-label="Due, pressed"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="true"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div><span class="caption">Tomorrow pressed</span></div>
+      <div class="state wide" inert><div class="due-presets" role="group" aria-label="Due, focus"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button class="is-focus" type="button" aria-pressed="true"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div><span class="caption">Focus visible on the pressed preset</span></div>
+      <div class="state wide" inert><div class="due-presets" role="group" aria-label="Due, another moment"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div><span class="caption">None pressed: the field holds another moment</span></div>
+    </div></div>
+  </section>
+
+  <section class="component" id="undo-bar" data-layer="Core" aria-labelledby="undo-bar-title">
+    <header><h3 id="undo-bar-title">Undo bar</h3><span class="badge">Core</span><a href="components.md#undo-bar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="undo-bar" aria-label="Copy link to Undo bar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">Take back an action that is already saved.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: “Completed Call the plumber”, or “Completed 3 tasks” when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a <code>scroll-padding-bottom</code> of the bar’s own height and offset while it shows, and scroll the row just ticked clear of it, so it never hides that row or a focused one.</dd><dt>Don’t</dt><dd>The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.</dd></dl>
+    <div class="row"><h4>In place</h4><div class="states">
+      <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, one task"><p>Completed Call the plumber</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After one task</span></div>
+      <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, several tasks"><p>Completed 3 tasks</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After several that left together</span></div>
+    </div></div>
+  </section>
+
   <section class="layer-head" id="group-code" aria-labelledby="group-code-title">
     <h2 id="group-code-title">Code and examples</h2>
     <p>Show source and live examples.</p>
@@ -2303,6 +2408,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       <tr data-for="composer"><th scope="row"><a href="#composer">Composer</a></th><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td></tr>
       <tr data-for="tool-call-disclosure"><th scope="row"><a href="#tool-call-disclosure">Tool-call disclosure</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="link-card"><th scope="row"><a href="#link-card">Link card</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="task-row"><th scope="row"><a href="#task-row">Task row</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="due-presets"><th scope="row"><a href="#due-presets">Due presets</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -2320,6 +2427,12 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
 <dialog class="dialog viewer" id="capture-viewer" aria-labelledby="capture-viewer-title">
   <div class="dialog-head"><h4 id="capture-viewer-title">Capture</h4><form method="dialog"><button class="quiet-action close" type="submit" aria-label="Close full size capture"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
   <div class="dialog-body" id="capture-viewer-body" tabindex="0" role="region" aria-labelledby="capture-viewer-title"></div>
+</dialog>
+<dialog class="dialog edit-sheet" id="task-sheet" aria-labelledby="task-sheet-title" tabindex="-1">
+  <div class="dialog-head"><div><h4 id="task-sheet-title">Edit task</h4></div><button class="quiet-action close" type="button" aria-label="Close dialog" data-cancel><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <form class="dialog-body task-sheet-body" id="task-sheet-form" novalidate><div class="field"><label class="field-label" for="task-sheet-name">Title</label><input class="input" id="task-sheet-name" type="text" autocomplete="off" enterkeyhint="enter" aria-errormessage="task-sheet-error"><p class="field-error" id="task-sheet-error" hidden>Enter a title.</p></div><div class="field"><span class="field-label" id="task-sheet-due">Due</span><div class="due-presets" role="group" aria-labelledby="task-sheet-due"><button type="button" data-due="none" aria-pressed="true"><span>No date</span></button><button type="button" data-due="today" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" data-due="tomorrow" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" data-due="week" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></div><div class="field"><label class="field-label" for="task-sheet-at">Date and time</label><input class="input" id="task-sheet-at" type="datetime-local" aria-errormessage="task-sheet-at-error"><p class="field-error" id="task-sheet-at-error" hidden>Enter a full date and time, or choose No date.</p></div></form>
+  <div class="dialog-foot" data-foot><p role="alert"></p><button class="btn secondary" type="button" data-cancel>Cancel</button><button class="btn" type="submit" form="task-sheet-form">Save</button></div>
+  <div class="dialog-foot sheet-ask" role="group" aria-labelledby="task-sheet-question" data-ask hidden><p id="task-sheet-question" tabindex="-1"></p><button class="btn secondary" type="button" data-no>Keep editing</button><button class="btn" type="button" data-yes>Discard</button></div>
 </dialog>
 <dialog class="drawer" id="live-drawer" aria-labelledby="live-drawer-title">
   <div class="drawer-head"><h4 id="live-drawer-title">Contents</h4><form method="dialog"><button class="quiet-action close" type="submit" aria-label="Close drawer"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
@@ -2748,7 +2861,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
     dialog.addEventListener('click', (e) => { if (pressedOutside && e.target === dialog && outside(e)) close(); });
   };
-  document.querySelectorAll('dialog.dialog').forEach((dialog) => closeOnBackdrop(dialog, () => dialog.close()));
+  document.querySelectorAll('dialog.dialog:not(.edit-sheet)').forEach((dialog) => closeOnBackdrop(dialog, () => dialog.close()));
   // Every close path slides a drawer or slideout out first. Under reduced motion there is no animation, so it closes
   // at once. A slide that is cancelled, such as by turning on reduced motion mid-slide, still closes it.
   // Following an in-page link closes a drawer, then focus moves to the destination instead of the trigger; a
@@ -3017,6 +3130,405 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     docked.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); });
     modal.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     new ResizeObserver(place).observe(frame);
+  });
+
+  // Task list: the task row, task entry, due presets, undo bar, and edit sheet working together. The two "Try a problem"
+  // boxes stand in for a server; everything else is what an application does.
+  document.querySelectorAll('[data-live-tasks]').forEach((demo) => {
+    const HOLD = 1500;
+    const UNDO = 10_000;
+    const find = (selector) => demo.querySelector(selector);
+    const form = find('.task-entry');
+    const field = form.querySelector('input');
+    const open = find('[data-open-tasks]');
+    const done = find('#tasks-done');
+    const showDone = find('[data-show-done]');
+    const bar = find('.undo-bar');
+    const status = find(':scope > [role="status"]');
+    const sheet = document.getElementById('task-sheet');
+    // Clearing first makes a repeated message a change, so it is announced again.
+    const say = (text) => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = text; }); };
+    const save = () => new Promise((resolve, reject) => { setTimeout(find('[data-fail]').checked ? reject : resolve, 300); });
+
+    // Exact times, in the reader's own time zone.
+    const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+    const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const at = (days, hour) => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour); };
+    const isDay = (date, days) => date.toDateString() === at(days, 0).toDateString();
+    // A no-break space keeps the hour with its AM or PM.
+    const time = (date) => clock.format(date).replace(/\s/g, '\u00a0');
+    const exact = (date) => (isDay(date, 0) ? time(date) : `${day.format(date)}, ${time(date)}`);
+    const dueText = (date) => `${date < new Date() ? 'Overdue, ' : ''}${isDay(date, 0) ? 'Today' : isDay(date, 1) ? 'Tomorrow' : day.format(date)}, ${time(date)}`;
+    // The value of a datetime-local field: the local time, with no zone.
+    const local = (date) => (date ? new Date(date - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : '');
+
+    // Due presets. A chosen moment stays exactly as it was shown; the others are worked out again on refresh.
+    const presets = (group, onChange = () => {}) => {
+      const moments = { none: () => null, today: () => at(0, 18), tomorrow: () => at(1, 9), week: () => at(7, 9) };
+      const buttons = [...group.querySelectorAll('button')];
+      const dates = new Map();
+      let value = null;
+      const press = () => buttons.forEach((button) => button.setAttribute('aria-pressed', String((dates.get(button)?.getTime() ?? null) === (value?.getTime() ?? null))));
+      const refresh = () => {
+        buttons.forEach((button) => {
+          const date = moments[button.dataset.due]();
+          dates.set(button, date);
+          if (!date) return;
+          button.hidden = date <= new Date();
+          Object.assign(button.querySelector('time'), { dateTime: local(date), textContent: exact(date) });
+        });
+        press();
+      };
+      buttons.forEach((button) => button.addEventListener('click', () => {
+        value = dates.get(button);
+        press();
+        onChange(value);
+      }));
+      refresh();
+      return { get value() { return value; }, set(date) { value = date; press(); }, refresh };
+    };
+
+    // One task's row. The same element moves between the two lists, so its state cannot differ between them.
+    const tasks = [];
+    const label = (count) => `${count} ${count === 1 ? 'task' : 'tasks'}`;
+    const draw = (task) => {
+      const { row } = task;
+      row.querySelector('[data-title]').textContent = task.title;
+      const check = row.querySelector('.task-check input');
+      check.setAttribute('aria-label', task.title);
+      row.querySelector('.task-note button')?.setAttribute('aria-label', `Retry ${task.title}`);
+      check.checked = task.done;
+      const due = row.querySelector('.task-due');
+      due.hidden = !task.due;
+      due.classList.toggle('overdue', Boolean(task.due) && task.due < new Date());
+      due.replaceChildren(...(due.classList.contains('overdue') ? [icon()] : []), task.due ? dueText(task.due) : '');
+    };
+    const icon = () => find('[data-icon]').content.cloneNode(true);
+    const lists = () => {
+      const count = done.children.length;
+      showDone.hidden = count === 0;
+      if (count === 0) { done.hidden = true; showDone.setAttribute('aria-expanded', 'false'); }
+      showDone.textContent = `${done.hidden ? 'Show' : 'Hide'} completed (${count})`;
+      find('[data-no-tasks]').hidden = open.children.length > 0;
+    };
+    // Puts a row back among the open ones, in its own place.
+    const place = (task) => {
+      const next = tasks.slice(tasks.indexOf(task) + 1).find((other) => other.row.parentElement === open);
+      if (task.row.parentElement !== open || task.row.nextElementSibling !== (next?.row ?? null)) open.insertBefore(task.row, next?.row ?? null);
+      lists();
+    };
+    // A failed save: the note sits under the row, outside the edit target, and Retry runs the same save again.
+    const note = (task, text, retry) => {
+      task.row.querySelector('.task-note')?.remove();
+      if (!text) return;
+      const line = document.createElement('p');
+      line.className = 'task-note';
+      const words = document.createElement('span');
+      words.textContent = `${text} Check your connection.`;
+      const button = Object.assign(document.createElement('button'), { className: 'btn secondary', type: 'button', textContent: 'Retry' });
+      button.dataset.size = 'sm';
+      button.setAttribute('aria-label', `Retry ${task.title}`);
+      button.addEventListener('click', () => { task.row.querySelector('.task-open').focus(); note(task); retry(); });
+      line.append(icon(), words, button);
+      task.row.append(line);
+      say(`${task.title}: ${text} Check your connection.`);
+    };
+    // Each save sends the whole task, so a later one covers an earlier one that failed, and only the newest decides.
+    const send = async (task, failed) => {
+      const attempt = task.attempt = Symbol('save');
+      note(task);
+      const saved = await save().then(() => true, () => false);
+      if (saved) task.saved = true;
+      if (!saved && task.attempt === attempt) failed();
+    };
+    // Until its first save the task is on this page alone, whatever was done to it since.
+    const unsent = (task, text) => (task.saved ? text : 'Not saved.');
+    const create = (task) => send(task, () => note(task, 'Not saved.', () => create(task)));
+
+    // Completing. The save starts at once; the row holds its place, so a slip shows and no row moves under the next tap.
+    let held = [];
+    let batch = [];
+    let hold = 0;
+    let left = UNDO;
+    let since = 0;
+    let undoTimer = 0;
+    // A touch screen keeps :hover on the last element tapped, so only a pointer that can hover stops the clock.
+    const hovers = matchMedia('(hover: hover)');
+    const pause = () => { if (!undoTimer) return; clearTimeout(undoTimer); undoTimer = 0; left -= performance.now() - since; };
+    const hideBar = () => { clearTimeout(undoTimer); undoTimer = 0; batch = []; bar.hidden = true; };
+    const run = () => {
+      if (bar.hidden || undoTimer || document.hidden || bar.matches(':focus-within') || (hovers.matches && bar.matches(':hover'))) return;
+      since = performance.now();
+      undoTimer = setTimeout(hideBar, Math.max(0, left));
+    };
+    // The page keeps the bar's own height clear, however many lines its words take, so focus scrolls a row above it.
+    const room = () => { root.style.scrollPaddingBottom = bar.hidden ? '' : `${Math.ceil(bar.getBoundingClientRect().height + parseFloat(getComputedStyle(bar).bottom))}px`; };
+    new ResizeObserver(room).observe(bar);
+    const showBar = () => {
+      if (!batch.length) { hideBar(); return; }
+      bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`;
+      bar.hidden = false;
+      pause();
+      left = UNDO;
+      run();
+      room();
+      // The bar can appear over the row just ticked, which the hold keeps in view.
+      batch.at(-1).row.scrollIntoView({ block: 'nearest' });
+    };
+    const leave = () => {
+      const rows = held.map((task) => task.row);
+      held = [];
+      const focused = rows.find((row) => row.contains(document.activeElement));
+      let to = null;
+      if (focused) {
+        const stays = (row) => row && !rows.includes(row);
+        const all = [...open.children];
+        const from = all.indexOf(focused);
+        to = all.slice(from + 1).find(stays) ?? all.slice(0, from).reverse().find(stays) ?? null;
+      }
+      done.prepend(...rows);
+      lists();
+      if (focused) (to?.querySelector('.task-check input') ?? showDone).focus();
+    };
+    const wait = () => { clearTimeout(hold); hold = held.length ? setTimeout(leave, HOLD) : 0; };
+    const forget = (task) => {
+      held = held.filter((other) => other !== task);
+      batch = batch.filter((other) => other !== task);
+      wait();
+      if (!bar.hidden) { if (batch.length) bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`; else hideBar(); }
+    };
+    const complete = (task) => {
+      // A tick after the last group has left starts a new one, which Undo then takes back alone.
+      if (!held.length) batch = [];
+      task.done = true;
+      draw(task);
+      held.push(task);
+      batch.push(task);
+      wait();
+      showBar();
+      say(`Completed ${task.title}. Undo follows the list.`);
+      send(task, () => {
+        forget(task);
+        task.done = false;
+        draw(task);
+        place(task);
+        note(task, unsent(task, 'Not completed.'), () => complete(task));
+      });
+    };
+    const restore = (task) => {
+      forget(task);
+      task.done = false;
+      draw(task);
+      place(task);
+      send(task, () => note(task, unsent(task, 'Restored here, but not saved.'), () => restore(task)));
+    };
+    bar.querySelector('button').addEventListener('click', () => {
+      const back = [...batch];
+      back.forEach(restore);
+      hideBar();
+      say(`Restored ${back.length === 1 ? back[0].title : label(back.length)}.`);
+      back.sort((a, b) => tasks.indexOf(a) - tasks.indexOf(b))[0]?.row.querySelector('.task-check input').focus();
+    });
+    bar.addEventListener('focusin', pause);
+    bar.addEventListener('pointerenter', () => { if (hovers.matches) pause(); });
+    // The next frame knows whether focus went to another part of the bar.
+    ['pointerleave', 'focusout'].forEach((type) => bar.addEventListener(type, () => requestAnimationFrame(run)));
+    showDone.addEventListener('click', () => {
+      done.hidden = !done.hidden;
+      showDone.setAttribute('aria-expanded', String(!done.hidden));
+      lists();
+    });
+
+    const add = (title, due) => {
+      const row = find('[data-row]').content.firstElementChild.cloneNode(true);
+      const task = { title, due, row, done: false, saved: false };
+      row.querySelector('.task-check input').addEventListener('change', (e) => {
+        if (e.target.checked) { complete(task); return; }
+        restore(task);
+        say(`Restored ${task.title}.`);
+        e.target.focus();
+      });
+      row.querySelector('.task-open').addEventListener('click', (e) => edit(task, e.detail === 0));
+      tasks.push(task);
+      draw(task);
+      open.append(row);
+      lists();
+      return task;
+    };
+
+    // Task entry. The draft, with its due time, is kept as the reader types and put back after a reload.
+    const DRAFT = 'task-entry-draft';
+    const keep = () => {
+      try {
+        if (field.value || due.value) sessionStorage.setItem(DRAFT, JSON.stringify({ title: field.value, due: due.value })); else sessionStorage.removeItem(DRAFT);
+      } catch { /* Storage is blocked: the draft lasts as long as the page. */ }
+    };
+    const due = presets(form.querySelector('.due-presets'), () => { keep(); });
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT));
+      if (draft && !field.value) {
+        field.value = draft.title;
+        if (draft.due && new Date(draft.due) > new Date()) due.set(new Date(draft.due));
+      }
+    } catch { /* No draft to read. */ }
+    field.addEventListener('input', keep);
+    // An input method uses Enter to accept its text. Safari ends the composition first and marks the key with 229.
+    field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault(); });
+    // A tap on Add or a preset would take focus from the field, and the on-screen keyboard would close.
+    form.addEventListener('mousedown', (e) => { if (e.target.closest('button') && document.activeElement === field) e.preventDefault(); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      field.focus();
+      const title = field.value.trim();
+      if (!title) return;
+      const task = add(title, due.value);
+      field.value = '';
+      due.set(null);
+      due.refresh();
+      keep();
+      say(`Added ${title}`);
+      create(task);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pause(); return; }
+      run();
+      // A chosen moment stays as it was shown.
+      if (!due.value) due.refresh();
+    });
+
+    // Edit sheet.
+    const name = sheet.querySelector('#task-sheet-name');
+    const when = sheet.querySelector('#task-sheet-at');
+    const error = sheet.querySelector('#task-sheet-error');
+    const body = sheet.querySelector('#task-sheet-form');
+    const foot = sheet.querySelector('[data-foot]');
+    const problem = foot.querySelector('p');
+    const question = sheet.querySelector('[data-ask]');
+    const [no, yes] = ['[data-no]', '[data-yes]'].map((selector) => question.querySelector(selector));
+    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => {
+      // A half-filled date already reads as empty, and Safari keeps its parts when empty is set over empty.
+      when.value = '2000-01-01T00:00';
+      when.value = local(date);
+      flag(when, dateError, false);
+    });
+    const picked = () => (when.value ? new Date(when.value) : null);
+    let task = null;
+    let from = null;
+    let answers = null;
+    const dateError = sheet.querySelector('#task-sheet-at-error');
+    const flag = (field, message, on) => { message.hidden = !on; if (on) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); return on; };
+    // The keyboard covers the bottom of the window without resizing it, so the sheet follows the visible part.
+    const fit = () => {
+      const view = window.visualViewport;
+      if (!view || Math.abs(view.scale - 1) > 0.01) return;
+      sheet.style.setProperty('--sheet-height', `${view.height}px`);
+      sheet.style.setProperty('--sheet-inset', `${Math.max(0, root.clientHeight - view.height - view.offsetTop)}px`);
+    };
+    const edit = (next, keyboard) => {
+      task = next;
+      from = { title: task.title, due: local(task.due) };
+      name.value = from.title;
+      when.value = from.due;
+      sheetDue.refresh();
+      sheetDue.set(picked());
+      flag(name, error, false);
+      flag(when, dateError, false);
+      problem.textContent = '';
+      reply();
+      sheet.showModal();
+      fit();
+      // A tap leaves the on-screen keyboard closed until the reader picks a field.
+      (keyboard ? name : sheet).focus();
+    };
+    // A question takes the footer's place, and the fields wait behind it with the reader's text.
+    const ask = (text, noText, yesText, kind, onNo, onYes) => {
+      question.querySelector('p').textContent = text;
+      no.textContent = noText;
+      yes.textContent = yesText;
+      yes.className = kind;
+      answers = { no: onNo, yes: onYes, back: document.activeElement };
+      foot.hidden = true;
+      question.hidden = false;
+      body.inert = true;
+      question.querySelector('p').focus();
+    };
+    const reply = () => {
+      const back = answers?.back;
+      answers = null;
+      question.hidden = true;
+      foot.hidden = false;
+      body.inert = false;
+      back?.focus();
+    };
+    const changed = () => name.value !== from.title || when.value !== from.due;
+    const leaveSheet = () => {
+      if (button.disabled) return;
+      // Escape on a question goes back to the fields.
+      if (answers) { reply(); return; }
+      if (!changed()) { sheet.close(); return; }
+      ask('Discard your changes?', 'Keep editing', 'Discard', 'btn danger', reply, () => { answers = null; sheet.close(); });
+    };
+    const button = foot.querySelector('[type="submit"]');
+    // While it saves, the fields keep their focus but take no text, which the save would leave behind.
+    const busy = (on) => {
+      [name, when].forEach((field) => { field.readOnly = on; });
+      sheet.querySelectorAll('.due-presets button').forEach((preset) => { preset.disabled = on; });
+      button.disabled = on;
+      if (on) button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy');
+    };
+    const finish = (values) => {
+      Object.assign(task, values);
+      draw(task);
+      sheet.close();
+    };
+    // The sheet closes only after the save, so a failed one keeps the reader's text.
+    const store = async (values) => {
+      const back = document.activeElement;
+      problem.textContent = '';
+      busy(true);
+      const saved = await save().then(() => true, () => false);
+      busy(false);
+      if (!saved) {
+        problem.textContent = 'Not saved. Check your connection, then save again.';
+        back.focus();
+        return;
+      }
+      Object.assign(task, { attempt: null, saved: true });
+      note(task);
+      finish(values);
+      say(`Saved ${task.title}`);
+    };
+    body.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (button.disabled) return;
+      // A half-filled date reads as no date at all, so it is an error rather than a cleared due time.
+      const noDate = flag(when, dateError, when.validity.badInput);
+      if (flag(name, error, !name.value.trim())) { name.focus(); return; }
+      if (noDate) { when.focus(); return; }
+      const mine = { title: name.value.trim(), due: picked() };
+      if (!find('[data-elsewhere]').checked) { store(mine); return; }
+      const answered = () => { find('[data-elsewhere]').checked = false; reply(); };
+      const theirs = { title: `${from.title} today`, due: at(1, 9) };
+      ask(`Someone else changed this to “${theirs.title}”, due ${dueText(theirs.due)}.`, 'Use theirs', 'Keep mine', 'btn', () => { answered(); finish(theirs); say(`Kept ${task.title}`); }, () => { answered(); store(mine); });
+    });
+    name.addEventListener('input', () => { if (name.value.trim()) flag(name, error, false); });
+    // A half-filled date is neither a moment nor No date, so it presses no preset.
+    when.addEventListener('input', () => { sheetDue.set(when.validity.badInput ? new Date(NaN) : picked()); if (!when.validity.badInput) flag(when, dateError, false); });
+    no.addEventListener('click', () => answers.no());
+    yes.addEventListener('click', () => answers.yes());
+    sheet.querySelectorAll('[data-cancel]').forEach((button) => button.addEventListener('click', leaveSheet));
+    // The key as well as cancel: Chrome closes a dialog on a second Escape without asking.
+    sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); leaveSheet(); } });
+    sheet.addEventListener('cancel', (e) => { e.preventDefault(); leaveSheet(); });
+    closeOnBackdrop(sheet, leaveSheet);
+    sheet.addEventListener('close', () => {
+      reply();
+      // The row can have left for the hidden completed list while the sheet was open.
+      (done.hidden && done.contains(task.row) ? showDone : task.row.querySelector('.task-open')).focus();
+    });
+    ['resize', 'scroll'].forEach((type) => window.visualViewport?.addEventListener(type, () => { if (sheet.open) fit(); }));
+
+    [['Call the plumber', at(1, 9)], ['Return the library books', at(-1, 17)], ['Buy oat milk', null]].forEach(([title, date]) => { add(title, date).saved = true; });
   });
 
   // Thread panel and side panel: drag the handle, or focus it and use Left and Right Arrow, to set the pane's width in rem

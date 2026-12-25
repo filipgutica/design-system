@@ -8,7 +8,7 @@ import PROJECTS from './fixtures/projects.json' with { type: 'json' }
 const dir = new URL('../language/', import.meta.url)
 const read = (file) => readFileSync(new URL(file, dir), 'utf8')
 // Stylesheets the pages link, read as a page's <style>, so every page guard covers their rules too.
-const linkedSheets = ['feedback.css', 'conversation.css'].map((file) => [file, `<style>${read(file)}</style>`])
+const linkedSheets = ['feedback.css', 'conversation.css', 'tasks.css'].map((file) => [file, `<style>${read(file)}</style>`])
 
 test('the foundations catalogue shows every token that tokens.css defines', () => {
   const lightRoot = read('tokens.css').match(/^:root \{([\s\S]*?)^\}/m)[1]
@@ -374,7 +374,7 @@ test('the breakpoint guard reads range queries, and allows only the application 
 })
 
 test('pages and the report stylesheet use only the named breakpoints', () => {
-  const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'visualizations/report.css']
+  const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'tasks.css', 'visualizations/report.css']
   assert.deepEqual(files.flatMap((file) => offBreakpoints(file, read(file))), [])
 })
 

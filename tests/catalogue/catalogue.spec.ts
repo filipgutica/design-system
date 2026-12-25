@@ -873,6 +873,10 @@ const contrastPairs: Record<string, Pair> = {
   'the Agent badge on a selected message': { selector: '.msg[aria-current="true"] .msg-head .badge', min: 4.5 },
   'every link card title and detail, at rest and current': { selector: '.link-card:not(.is-hover) :is(.link-card-title, .link-card-detail)', min: 4.5 },
   'every selected list row\'s text and metadata': { selector: '.rows > li[aria-current="true"] > :is(.row-text, .row-meta)', min: 4.5 },
+  'every task title, due line, and note': { selector: '.task-row :is(.task-title, .task-due, .task-note > span)', min: 4.5 },
+  'every open task check’s edge, on its fill and on the page': { selector: '.task-check input:not(:checked)', edge: true, min: 3 },
+  'every due preset label and time': { selector: '.due-presets > button > :is(span, time)', min: 4.5 },
+  'every count tile label and count': { selector: '.count-tile > :is(.count-label, .count-value)', min: 4.5 },
   'the text of the reader’s own turns, on its bubble': { selector: '.turn.own .msg-body p', min: 4.5 },
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
@@ -942,13 +946,13 @@ const shapeRoles: Record<string, string[]> = {
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
-  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark'],
+  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
-  '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo'],
+  '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
+  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
