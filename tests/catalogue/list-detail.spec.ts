@@ -1,0 +1,104 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+// List and detail (DESIGN.md, Space and layout) on the application example: beside each other where both fit,
+// one at a time where they do not.
+const url = new URL('../../language/reference.html', import.meta.url).href
+const option = (page: Page, name: RegExp) => page.getByRole('option', { name })
+const heading = (page: Page) => page.locator('#detail h2')
+const back = (page: Page) => page.getByRole('button', { name: 'Back to Monitors' })
+
+const expectList = async (page: Page) => {
+  await expect(page.getByRole('listbox', { name: 'Monitors' })).toBeVisible()
+  await expect(page.locator('#detail')).toBeHidden()
+  await expect(back(page)).toBeHidden()
+}
+const expectDetail = async (page: Page, name: string) => {
+  await expect(heading(page)).toHaveText(name)
+  await expect(page.getByRole('listbox', { name: 'Monitors' })).toBeHidden()
+  await expect(heading(page)).toBeFocused()
+  await expect(back(page)).toBeInViewport({ ratio: 1 })
+  // The title is on screen, below the sticky toolbar, with no scrolling by the reader.
+  await expect(heading(page)).toBeInViewport({ ratio: 1 })
+  const covered = await page.evaluate(() => document.querySelector('.toolbar')!.getBoundingClientRect().bottom - document.querySelector('#detail h2')!.getBoundingClientRect().top)
+  expect(covered).toBeLessThanOrEqual(0)
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`one at a time at 390px, ${colorScheme}`, () => {
+    test.use({ viewport: { width: 390, height: 844 }, colorScheme })
+
+    test('choosing the last row shows its detail in reach, and Back returns to that row', async ({ page }) => {
+      await page.goto(url)
+      await expectList(page)
+      await option(page, /Cache hit ratio/).click()
+      await expectDetail(page, 'Cache hit ratio')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      const { violations } = await new AxeBuilder({ page }).include('main > .toolbar').include('#detail').analyze()
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(', ')}`)).toEqual([])
+      await back(page).click()
+      await expectList(page)
+      await expect(option(page, /Cache hit ratio/)).toBeFocused()
+      await expect(option(page, /Cache hit ratio/)).toBeInViewport({ ratio: 1 })
+    })
+  })
+}
+
+test.describe('one at a time at 390px', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('from the keyboard, arrows move through the list, Enter opens, and Back is one Shift+Tab away', async ({ page }) => {
+    await page.goto(url)
+    await option(page, /API p95 latency/).focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(option(page, /5xx error rate/)).toBeFocused()
+    await expectList(page)
+    await page.keyboard.press('Enter')
+    await expectDetail(page, '5xx error rate')
+    await page.keyboard.press('Shift+Tab')
+    await expect(back(page)).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expectList(page)
+    await expect(option(page, /5xx error rate/)).toBeFocused()
+  })
+
+  test('the browser’s Back closes the detail, Forward reopens it, and a reload keeps it @webkit', async ({ page }) => {
+    await page.goto(url)
+    await option(page, /Request volume/).click()
+    await expectDetail(page, 'Request volume')
+    await page.reload()
+    await expect(heading(page)).toHaveText('Request volume')
+    await expect(back(page)).toBeVisible()
+    await page.goBack()
+    await expectList(page)
+    await page.goForward()
+    await expect(heading(page)).toHaveText('Request volume')
+    await expect(back(page)).toBeVisible()
+  })
+
+  test('a link to another part of the page lands there from an open detail @webkit', async ({ page }) => {
+    await page.goto(url)
+    await option(page, /Request volume/).click()
+    await page.getByRole('link', { name: 'Foundations', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Foundations', exact: true })).toBeInViewport({ ratio: 1 })
+    await expectList(page)
+  })
+})
+
+// The columns collapse where main is 876px wide: a 1100px window less the 224px sidebar.
+for (const [width, beside] of [[1280, true], [1101, true], [1100, false], [801, false]] as const) {
+  test(`at ${width}px the list and the detail show ${beside ? 'beside each other' : 'one at a time'}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(url)
+    if (!beside) await expectList(page)
+    const row = option(page, /Request volume/)
+    await row.click()
+    if (!beside) return expectDetail(page, 'Request volume')
+    await expect(heading(page)).toHaveText('Request volume')
+    await expect(heading(page)).toBeVisible()
+    await expect(row).toBeFocused()
+    await expect(back(page)).toBeHidden()
+    // Nothing was opened, so the browser's Back still leaves the page.
+    expect(await page.evaluate(() => history.state)).toBeNull()
+  })
+}

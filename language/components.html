@@ -274,6 +274,10 @@
   /* Depth and a check badge show the choice, without an accent ring. */
   .radio-card:has(input:checked) { --depth: var(--shadow-sink); background: var(--color-well); }
   .radio-card:has(input:disabled) { opacity: 0.58; cursor: not-allowed; }
+  /* A preview repeats in a picture what the description says. The card reserves room for the indicator beside
+     its text; the preview sits below both, so it takes that room back. A longer description keeps the previews level. */
+  .radio-card:has(> .choice-preview) { grid-template-rows: auto 1fr; }
+  .radio-card .choice-preview { display: block; width: calc(100% + var(--space-8) - var(--space-3)); aspect-ratio: 5 / 2; margin-top: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-muted); }
   .radio-card input { appearance: none; position: absolute; top: var(--space-3); right: var(--space-3); width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface-raised); color: var(--color-accent-text); cursor: inherit; }
   .radio-card input:checked { border-color: var(--color-accent); background: var(--color-accent); }
   .radio-card input:checked::after { content: ""; position: absolute; inset: 2px 4px 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
@@ -923,6 +927,8 @@
     @media (hover: hover) { .search input:where(:not(:disabled))::-webkit-search-cancel-button:hover { forced-color-adjust: none; background: CanvasText; } }
     .check input[type="checkbox"]:checked::before { border-color: HighlightText; }
     .check input[type="radio"]:checked { background: HighlightText; }
+    /* An SVG keeps the colour it sets, so the preview takes the system text colour. */
+    .radio-card .choice-preview { color: CanvasText; }
     .radio-card input:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
     .segmented button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
     .segmented button[aria-pressed="true"]::before { forced-color-adjust: none; background: Highlight; }
@@ -1153,6 +1159,8 @@
 <link rel="stylesheet" href="conversation.css">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The sample photo in the radio card previews. -->
+  <symbol id="photo" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="1" y="1" width="46" height="46" vector-effect="non-scaling-stroke"/><circle cx="36" cy="16" r="4" vector-effect="non-scaling-stroke"/><path d="M1 34l13-16 9 11 6-7 18 12M8 41h12M26 41h14" vector-effect="non-scaling-stroke"/></g></symbol>
   <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></symbol>
   <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
@@ -1444,9 +1452,10 @@
   <section class="component" id="radio-card-group" data-layer="Core" data-states="hover selected focus disabled" aria-labelledby="rc-title">
     <header><h3 id="rc-title">Radio card group</h3><span class="badge">Core</span><a href="components.md#radio-card-group">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="radio-card-group" aria-label="Copy link to Radio card group" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Pick one option that needs a description.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use radio cards when the reader chooses by a description, such as plans or deploy modes. Give each card a title and one line on what differs.</dd><dt>Don’t</dt><dd>Radio cards for options that a title alone explains. Use radios.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use radio cards when the reader chooses by a description, such as plans or deploy modes. Give each card a title and one line on what differs. Add a preview when the options differ in how something looks: the same subject in every card, with the effect in its description too.</dd><dt>Don’t</dt><dd>Radio cards for options that a title alone explains. Use radios. A preview that shows a difference its description does not say.</dd></dl>
     <div class="row"><h4>Live</h4><div class="states">
       <div class="state wide"><fieldset class="radio-cards"><legend class="sr-only">Delivery</legend><label class="radio-card"><input type="radio" name="delivery" checked><strong>Immediate</strong><span class="muted">Send each alert.</span></label><label class="radio-card"><input type="radio" name="delivery"><strong>Digest</strong><span class="muted">Group the alerts.</span></label></fieldset><span class="caption">Rest; Immediate is selected</span></div>
+      <div class="state wide"><fieldset class="radio-cards"><legend class="sr-only">Photo fit</legend><label class="radio-card"><input type="radio" name="photo-fit" checked><strong>Fit</strong><span class="muted">Whole photo, empty sides.</span><svg class="choice-preview" viewBox="0 0 48 48" aria-hidden="true"><use href="#photo"/></svg></label><label class="radio-card"><input type="radio" name="photo-fit"><strong>Crop</strong><span class="muted">Full frame, edges cut off.</span><svg class="choice-preview" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#photo"/></svg></label></fieldset><span class="caption">With previews: the same photo in both; Fit is selected</span></div>
     </div></div>
     <div class="row"><h4>Pinned</h4><div class="states">
       <div class="state wide" inert><fieldset class="radio-cards"><legend class="sr-only">Delivery, pinned</legend><label class="radio-card is-hover"><input type="radio" name="delivery-pin"><strong>Hover</strong><span class="muted">Unselected, under the pointer.</span></label><label class="radio-card"><input type="radio" name="delivery-pin" class="is-focus" checked><strong>Selected, focused</strong><span class="muted">Sunk, with a check badge.</span></label></fieldset><span class="caption">Hover; selected with focus visible</span></div>
