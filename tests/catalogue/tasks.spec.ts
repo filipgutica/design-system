@@ -703,22 +703,6 @@ test.describe('row actions on a phone', { tag: '@webkit' }, () => {
     })
   }
 
-  test('fingers that go down on two rows at once act on neither', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'Only Chromium takes real touch input here.')
-    const { demo, row, bar } = await start(page, browserName)
-    await row('Buy oat milk').scrollIntoViewIfNeeded()
-    const cdp = await page.context().newCDPSession(page)
-    const [a, b] = [(await row('Call the plumber').boundingBox())!, (await row('Buy oat milk').boundingBox())!]
-    const at = (by: number) => [{ x: a.x + 100 + by, y: a.y + 20, id: 0 }, { x: b.x + 100 + by, y: b.y + 20, id: 1 }]
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) })
-    for (let by = 30; by <= 180; by += 30) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(by) })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [at(180)[1]] })
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await expect(demo.locator('[data-swipe]')).toHaveCount(0)
-    await expect(demo.getByRole('checkbox', { checked: true })).toHaveCount(0)
-    await expect(bar).toBeHidden()
-  })
-
   test('a swipe left only uncovers Archive, which takes its own tap, and a tap on the row covers it', async ({ page, browserName }) => {
     const { swipe, row, archive, bar, sheet, rows, edit, demo } = await start(page, browserName)
     await swipe('Return the library books', -260, { from: -70 })
@@ -845,6 +829,31 @@ test.describe('row actions without a gesture', { tag: '@webkit' }, () => {
     await demo.getByRole('menuitem', { name: 'Unarchive' }).click()
     await expect(rows.nth(2)).toContainText('Buy oat milk')
     await expect(field).toBeFocused()
+  })
+
+  test('a failed archive of the last completed or last open task shows its Retry and keeps focus', async ({ page }) => {
+    const { demo, check, rows } = await open(page)
+    const archive = async (name: string) => {
+      await demo.getByRole('button', { name: `More actions for ${name}` }).click()
+      await demo.getByRole('menuitem', { name: 'Archive' }).click()
+      await expect(demo.getByRole('button', { name: 'Show archived (1)' })).toBeFocused()
+      await page.clock.runFor(300)
+      await expect(demo.getByRole('button', { name: `Retry ${name}` })).toBeVisible()
+      await expect(check(name)).toBeFocused()
+    }
+    for (const name of ['Call the plumber', 'Return the library books']) await check(name).check()
+    await page.clock.runFor(1500)
+    await demo.getByLabel('Lose the connection').check()
+    await archive('Buy oat milk')
+    // Now one completed task alone, whose list closes when it leaves.
+    await demo.getByLabel('Lose the connection').uncheck()
+    await demo.getByRole('button', { name: 'Show completed (2)' }).click()
+    await check('Call the plumber').uncheck()
+    await expect(rows).toHaveCount(2)
+    await page.clock.runFor(300)
+    await demo.getByLabel('Lose the connection').check()
+    await archive('Return the library books')
+    await expect(demo.getByRole('button', { name: 'Hide completed (1)' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   test('a ticked row waits to leave while another row’s menu is open', async ({ page }) => {

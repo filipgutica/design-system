@@ -3251,7 +3251,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       if (task.row.parentElement !== open || task.row.nextElementSibling !== (next?.row ?? null)) open.insertBefore(task.row, next?.row ?? null);
       lists();
     };
-    // A failed save: the note sits under the row, outside the edit target, and Retry runs the same save again.
+    const closed = (task) => shelves.find(({ list }) => list.hidden && list.contains(task.row));
+    // A failed save: the note sits under the row, outside the edit target, and Retry runs the same save again. A closed
+    // list opens, so the note shows.
     const note = (task, text, retry) => {
       task.row.querySelector('.task-note')?.remove();
       if (!text) return;
@@ -3265,6 +3267,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       button.addEventListener('click', () => { task.row.querySelector('.task-open').focus(); note(task); retry(); });
       line.append(icon(), words, button);
       task.row.append(line);
+      const shelf = closed(task);
+      if (shelf) { shelf.list.hidden = false; shelf.button.setAttribute('aria-expanded', 'true'); lists(); }
       say(`${task.title}: ${text} Check your connection.`);
     };
     // Each save sends the whole task, so a later one covers an earlier one that failed, and only the newest decides.
@@ -3286,7 +3290,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     let verb = '';
     const words = () => `${verb} ${batch.length === 1 ? batch[0].task.title : label(batch.length)}`;
     const remember = (task, action) => {
-      // Only ticks in one hold make a group. A tick after the last group has left starts a new one.
+      // Only ticks in one hold make a group. A tick after they have left, or after another action, starts a new one.
       if (action !== 'Completed' || verb !== action || !held.length) batch = [];
       verb = action;
       batch.push({ task, was: { done: task.done, archived: task.archived } });
@@ -3391,15 +3395,18 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       showBar();
       say(`${verb} ${task.title}. Undo follows the list.`);
       send(task, () => {
+        const focused = document.activeElement === showArchived;
         forget(task);
         Object.assign(task, was);
         draw(task);
         place(task);
         note(task, unsent(task, was.archived ? 'Not unarchived.' : 'Not archived.'), () => archive(task));
+        // The button goes when its list empties, so the row takes its focus.
+        if (focused && showArchived.hidden) task.row.querySelector('.task-check input').focus();
       });
     };
     // What takes focus for a task: its own part, or the button that shows its list while that is closed.
-    const reach = (task, selector) => shelves.find(({ list }) => list.hidden && list.contains(task.row))?.button ?? task.row.querySelector(selector);
+    const reach = (task, selector) => closed(task)?.button ?? task.row.querySelector(selector);
     bar.querySelector('button').addEventListener('click', () => {
       const back = [...batch];
       back.forEach(({ task, was }) => revert(task, was));
