@@ -125,14 +125,14 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** A grid of cards (`repeat(auto-fit, minmax(160px, 1fr))`, `--space-3` gap). Each card is a `<label>` with a title, an optional muted description, and a 16px round indicator in the top right corner. The native radio stays inside the card.
-- **Tokens.** Unselected: `--color-surface-raised`, `--shadow-raise`, transparent border, `--radius-panel`, `--space-3` padding. Hover: `--color-surface-muted` 45% into `--color-surface-raised`. Selected: `--color-well` fill and `--shadow-sink`, with the indicator filled `--color-accent` and an `--color-accent-text` check. The selected card has no accent ring.
+- **Anatomy.** A grid of cards (`repeat(auto-fit, minmax(160px, 1fr))`, `--space-3` gap). Each card is a `<label>` with a title, an optional muted description, and a 16px round indicator in the top right corner. The native radio stays inside the card. An optional preview sits under the text: an `aria-hidden` picture as wide as the card's padding allows, in an inset frame of one fixed ratio.
+- **Tokens.** Unselected: `--color-surface-raised`, `--shadow-raise`, transparent border, `--radius-panel`, `--space-3` padding. Hover: `--color-surface-muted` 45% into `--color-surface-raised`. Selected: `--color-well` fill and `--shadow-sink`, with the indicator filled `--color-accent` and an `--color-accent-text` check. The selected card has no accent ring. Preview: `--color-surface` fill, 1px `--color-border-subtle` edge, `--radius-panel`, and `--color-muted` lines, `--space-2` below the text.
 - **States.** Rest, hover, selected, focus-visible (the focus ring over the card's raise or sink), and disabled.
-- **Do.** Use radio cards when the reader chooses by a description, such as plans or deploy modes. Give each card a title and one line on what differs.
-- **Don't.** Radio cards for options that a title alone explains. Use radios.
+- **Do.** Use radio cards when the reader chooses by a description, such as plans or deploy modes. Give each card a title and one line on what differs. Add a preview when the options differ in how something looks: the same subject in every card, with the effect in its description too.
+- **Don't.** Radio cards for options that a title alone explains. Use radios. A preview that shows a difference its description does not say.
 - **Keyboard and screen reader.** One Tab stop for the group; arrow keys change the selection. Name the group.
 - **Motion.** The fill changes over `--duration-fast` with `--ease-out`.
-- **Forced colors.** The selected indicator uses `Highlight` with `HighlightText`.
+- **Forced colors.** The selected indicator uses `Highlight` with `HighlightText`. A preview's lines take `CanvasText`.
 
 ## Switch
 

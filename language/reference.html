@@ -57,6 +57,7 @@
   .toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--color-bg); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--color-border-subtle); }
   .toolbar h1 { font-size: var(--text-md); }
   .toolbar .spacer { flex: 1; }
+  .toolbar .back { display: none; }
   .content { padding: var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-6); align-items: start; }
   .doc { margin-inline: auto; max-width: var(--page-max); padding: var(--space-12) var(--space-6) var(--space-16); display: grid; gap: var(--space-12); }
   .section { display: grid; gap: var(--space-4); }
@@ -191,6 +192,8 @@
   .list { display: grid; }
   .list-group { font-size: var(--text-xs); color: var(--color-muted); padding: var(--space-3) var(--space-3) var(--space-2); display: flex; gap: var(--space-2); }
   .row { position: relative; display: grid; grid-template-columns: 16px 56px minmax(0, 1fr) 80px 120px 72px; align-items: center; gap: var(--space-3); min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); background: transparent; border: 0; font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; width: 100%; transition: background var(--duration-fast) var(--ease-out); }
+  /* A row scrolled into view keeps room for its focus ring. */
+  .row { scroll-margin-block: var(--space-2); }
   /* List selection: components.html#navigation-list. Dividers are straight lines inset by the row
      padding; a filled row (hovered or selected) hides the divider above it and the one below it. */
   .row + .row::before { content: ""; position: absolute; inset: 0 var(--space-3) auto; border-top: 1px solid var(--color-border-subtle); }
@@ -436,6 +439,11 @@
   @container (max-width: 876px) {
     .content { grid-template-columns: 1fr; }
     .detail { position: static; }
+    /* One column holds the list or the detail, not one above the other. The script sets data-detail-open on main
+       when the reader opens a row; the toolbar then holds only the way back. */
+    main:not([data-detail-open]) .detail,
+    main[data-detail-open] :is(.content > .stack, .toolbar > :not(.back)) { display: none; }
+    main[data-detail-open] .toolbar .back { display: inline-flex; }
   }
   @media (max-width: 800px) {
     .row { min-height: var(--control-touch); min-width: var(--control-touch); }
@@ -493,6 +501,7 @@
   <symbol id="i-list" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01"/></symbol>
   <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z M9 2.5v3h3"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M10 4l-4 4 4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
   <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></symbol>
   <symbol id="i-arrow-up" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
@@ -522,6 +531,7 @@
 
   <main>
     <div class="toolbar" id="monitors">
+      <button class="btn ghost back" id="back" type="button" data-size="sm" aria-label="Back to Monitors"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Monitors</button>
       <h1>Monitors</h1>
       <div class="segmented filters" role="group" aria-label="Status" data-size="sm">
         <button type="button" aria-pressed="true" data-filter="all">All<span class="count">6</span></button>
@@ -911,6 +921,8 @@
   const list = document.getElementById('list');
   const empty = document.getElementById('empty');
   const detail = document.getElementById('detail');
+  const main = document.querySelector('main');
+  const toolbar = document.querySelector('.toolbar');
 
   const visible = () => MONITORS.filter((m) =>
     (filter === 'all' || m.status === filter) &&
@@ -941,7 +953,7 @@
 
   const renderDetail = () => {
     const m = MONITORS.find((x) => x.id === selected);
-    if (!m || !visible().length) { detail.hidden = true; return; }
+    if (!m || !visible().length) { detail.hidden = true; main.removeAttribute('data-detail-open'); return; }
     detail.hidden = false;
     const st = STATUS[m.status];
     const code = JSON.stringify({
@@ -954,7 +966,7 @@
     detail.innerHTML = `
       <div style="display:grid;gap:var(--space-2)">
         <span class="caption mono">${m.id}</span>
-        <h2>${esc(m.name)}</h2>
+        <h2 tabindex="-1">${esc(m.name)}</h2>
         ${m.status === 'nodata'
           ? `<p class="status-line"><span class="st-${m.status}" aria-hidden="true">${icon(st.icon)}</span><span>No data for 42 minutes. Check ingestion before you trust this monitor.</span></p>`
           : `<div><span class="badge ${st.badge}">${st.label}</span></div>`}
@@ -1006,7 +1018,7 @@
   };
   list.addEventListener('click', (e) => {
     const row = e.target.closest('.row');
-    if (row) select(row.dataset.id);
+    if (row) { select(row.dataset.id); openDetail(); }
   });
   // Arrow keys, Home, and End move from the focused row.
   list.addEventListener('keydown', (e) => {
@@ -1016,6 +1028,71 @@
     if (from < 0 || to === undefined) return;
     e.preventDefault();
     select(rows[Math.max(0, Math.min(rows.length - 1, to))].dataset.id);
+  });
+
+  // Where the list and the detail share one column, a click, a tap, or Enter on a row opens its detail in the
+  // list's place, and arrow keys only move the selection. CSS decides when they share it: Back shows only then.
+  // An open detail is a history entry, so the browser's Back closes it as the button does.
+  const back = document.getElementById('back');
+  // The monitor this history entry has open, unless the list no longer shows it: a filter hides it, or a reload
+  // dropped the temporary sample.
+  const opened = () => visible().find((m) => m.id === history.state?.monitor)?.id;
+  const showDetail = () => {
+    main.setAttribute('data-detail-open', '');
+    const shares = back.getClientRects().length > 0;
+    main.toggleAttribute('data-detail-open', shares);
+    // Moving focus into the detail reads it, so it is a live region only while the list shows.
+    detail.setAttribute('aria-live', shares ? 'off' : 'polite');
+    sizeToolbar();
+    return shares;
+  };
+  const enterDetail = () => {
+    if (!showDetail()) return false;
+    detail.querySelector('h2').focus({ preventScroll: true });
+    // The view switches, so the page jumps: a smooth scroll still running would carry the row away after a quick Back.
+    detail.parentElement.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return true;
+  };
+  const openDetail = () => {
+    if (!enterDetail()) return;
+    // Focus brings the title or the row into view. The browser would restore its own scroll position after that,
+    // so both entries turn restoration off; the new entry takes the setting from this one.
+    history.scrollRestoration = 'manual';
+    history[opened() ? 'replaceState' : 'pushState']({ monitor: selected }, '');
+  };
+  const closeDetail = () => {
+    if (!main.hasAttribute('data-detail-open')) return;
+    main.removeAttribute('data-detail-open');
+    detail.setAttribute('aria-live', 'polite');
+    sizeToolbar();
+    const row = list.querySelector('[aria-selected="true"]');
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
+  back.addEventListener('click', () => { if (opened()) history.back(); else closeDetail(); });
+  // A link to another part of the page closes the detail before the browser goes there, and takes the focus.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    // Leaving the list by a link gives it, and the entry the link adds, the browser's scroll restoration back.
+    if (!main.hasAttribute('data-detail-open')) { history.scrollRestoration = 'auto'; return; }
+    if (!link.matches('[href^="#"]')) return;
+    closeDetail();
+    // A link to the fragment already in the address keeps this entry and its state, which would reopen the detail.
+    if (link.hash === location.hash) history.replaceState(null, '');
+    link.focus({ preventScroll: true });
+  });
+  addEventListener('popstate', () => {
+    if (!opened()) {
+      // An entry whose monitor the filter hides becomes a list entry, so a reload stays on the list too.
+      if (history.state?.monitor) history.replaceState(null, '');
+      if (!main.hasAttribute('data-detail-open')) history.scrollRestoration = 'auto';
+      closeDetail();
+      return;
+    }
+    selected = opened();
+    renderList();
+    enterDetail();
   });
 
   // components.html's segmented helper, unchanged. Each group passes its own buttons, so the
@@ -1102,8 +1179,8 @@
   });
 
   // In-page anchors land below the sticky toolbar, which wraps on narrow screens.
-  const toolbar = document.querySelector('.toolbar');
-  new ResizeObserver(() => root.style.setProperty('--toolbar-height', `${toolbar.offsetHeight}px`)).observe(toolbar);
+  const sizeToolbar = () => root.style.setProperty('--toolbar-height', `${toolbar.offsetHeight}px`);
+  new ResizeObserver(sizeToolbar).observe(toolbar);
 
   // Foundations: resolved token values and contrast.
   const foundations = document.getElementById('foundations');
@@ -1183,6 +1260,9 @@
   // The saved choice is pressed before the first frame, so it shows without a glide.
   pressTheme(themeGroup.querySelector(`[data-theme-choice="${saved}"]`) || themeGroup.querySelector('button'));
   renderFoundations();
+  // A reload keeps an open detail open.
+  selected = opened() ?? selected;
   renderList();
+  if (opened()) showDetail();
 })();
 </script>

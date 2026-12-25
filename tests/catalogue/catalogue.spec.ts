@@ -67,7 +67,11 @@ for (const file of ['components.html', 'reference.html', 'product.html', 'docs.h
       const measureAt = async (viewportWidth: number) => {
         await page.setViewportSize({ width: viewportWidth, height: 900 })
         await page.goto(new URL(file, url).href)
-        return renderedControls(page)
+        const controls = await renderedControls(page)
+        // At touch widths the application example shows its list or its detail, so measure both.
+        if (file !== 'reference.html' || viewportWidth > 800) return controls
+        await page.locator('#list [role="option"]').first().click()
+        return [...controls, ...await renderedControls(page)]
       }
       const desktopSpecimens = touch && file === 'components.html' ? specimenBoxes(await measureAt(1280)) : null
       const controls = await measureAt(width)
@@ -873,6 +877,7 @@ const contrastPairs: Record<string, Pair> = {
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
   'shell command text on the code well': { selector: '.code.command .line', min: 4.5 },
+  'every radio card preview, on its frame': { selector: '.radio-card .choice-preview', min: 3 },
   'the accent shell prompt on the code well': { selector: '.code.command .line', textPseudo: '::before', min: 3 },
   'every code block header label and Copy on the frame': { selector: '.code-head :is(b, .lang, .copy)', min: 4.5 },
   'every code block Copy at rest, in muted text': { selector: '.code .copy:not(.is-hover, [data-copied])', min: 4.5 },
@@ -943,7 +948,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo'],
+  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1979,3 +1984,49 @@ for (const width of [320, 375]) {
     await expect(page.locator('[data-open="live-dialog"]')).toBeFocused()
   })
 }
+
+// A visual choice says its effect in words, and the picture repeats it by shape, not by colour.
+for (const width of [1280, 390]) {
+  test(`at ${width}px a radio card preview adds a picture to a choice that its words already explain`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(url)
+    const group = page.getByRole('group', { name: 'Photo fit', exact: true })
+    const fit = group.getByRole('radio', { name: 'Fit Whole photo, empty sides.', exact: true })
+    const crop = group.getByRole('radio', { name: 'Crop Full frame, edges cut off.', exact: true })
+    await expect(fit).toBeChecked()
+    await fit.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(crop).toBeChecked()
+    await expect(crop).toBeFocused()
+    await expect(crop.locator('..')).toHaveCSS('outline-style', 'solid')
+    const previews = await group.locator('.choice-preview').evaluateAll((nodes) => nodes.map((svg) => {
+      const frame = svg.getBoundingClientRect()
+      const card = svg.closest('.radio-card')!.getBoundingClientRect()
+      const photo = svg.querySelector('use')!.getBoundingClientRect()
+      return {
+        hidden: svg.getAttribute('aria-hidden'),
+        source: svg.querySelector('use')!.getAttribute('href'),
+        whole: photo.height <= frame.height + 1,
+        fills: photo.width >= frame.width * 0.9,
+        centred: Math.abs((frame.left - card.left) - (card.right - frame.right)) < 1,
+      }
+    }))
+    expect(previews).toEqual([
+      { hidden: 'true', source: '#photo', whole: true, fills: false, centred: true },
+      { hidden: 'true', source: '#photo', whole: false, fills: true, centred: true },
+    ])
+  })
+}
+
+test('in forced colors a radio card preview takes the system text colour', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto(url)
+  const colours = await page.locator('.radio-card .choice-preview').evaluateAll((nodes) => nodes.map((svg) => {
+    const probe = document.body.appendChild(document.createElement('i'))
+    probe.style.color = 'CanvasText'
+    const text = getComputedStyle(probe).color
+    probe.remove()
+    return getComputedStyle(svg).color === text
+  }))
+  expect(colours).toEqual([true, true])
+})
