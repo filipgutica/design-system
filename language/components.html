@@ -987,6 +987,8 @@
   /* ---------- Catalogue page ---------- */
   /* One scroll offset for every in-page jump; sections set no scroll-margin-top. The location tracker reads the same value. */
   html { scroll-padding-top: var(--space-4); }
+  /* While the undo bar shows, a focused row scrolls clear of it. */
+  html:has([data-live-tasks] .undo-bar:not([hidden])) { scroll-padding-bottom: calc(var(--control-touch) + var(--space-8)); }
   .frame { width: min(calc(var(--page-max) + var(--sidebar-width)), calc(100% - var(--space-12))); margin-inline: auto; }
   /* Header: the identity, the design system's pages as a navigation strip, and the appearance control.
      On the site the identity is the project switcher. This package copy has no project registry, so it
@@ -1752,7 +1754,7 @@
       <div class="state wide" inert><div class="dialog" role="dialog" aria-labelledby="dlg-static-title" aria-describedby="dlg-static-desc"><div class="dialog-head"><div><h4 id="dlg-static-title">Delete monitor</h4><p id="dlg-static-desc">This removes its history.</p></div><button class="quiet-action close" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body">API p95 latency stops alerting at once.</div><div class="dialog-foot"><button class="btn secondary" type="button">Cancel</button><button class="btn danger" type="button">Delete</button></div></div><span class="caption">Static specimen; the real one sits over an <code>--color-overlay</code> backdrop</span></div>
     </div></div>
     <div class="row"><h4>Edit sheet</h4><div class="states">
-      <div class="state wide" inert><div class="dialog edit-sheet" role="dialog" aria-labelledby="es-conflict-title"><div class="dialog-head"><div><h4 id="es-conflict-title">Edit task</h4></div><button class="quiet-action close" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="field"><label class="field-label" for="es-conflict-name">Title</label><input class="input" id="es-conflict-name" type="text" value="Call the plumber about the tap"></div></div><div class="dialog-foot sheet-ask" role="group" aria-label="Changed elsewhere"><p>Someone else changed this to “Call the plumber today”, due Tomorrow, 9:00 AM.</p><button class="btn secondary" type="button">Use theirs</button><button class="btn" type="button">Keep mine</button></div></div><span class="caption">Changed elsewhere: the footer asks, and the draft stays; <a href="#task-row">Task row</a> opens the sheet live</span></div>
+      <div class="state wide" inert><div class="dialog edit-sheet" role="dialog" aria-labelledby="es-conflict-title"><div class="dialog-head"><div><h4 id="es-conflict-title">Edit task</h4></div><button class="quiet-action close" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="field"><label class="field-label" for="es-conflict-name">Title</label><input class="input" id="es-conflict-name" type="text" value="Call the plumber about the tap"></div></div><div class="dialog-foot sheet-ask" role="group" aria-label="Changed elsewhere"><p>Someone else changed this to “Call the plumber today”, due Tomorrow, 9:00 AM.</p><button class="btn secondary" type="button">Use theirs</button><button class="btn" type="button">Keep mine</button></div></div><span class="caption">Changed elsewhere: the footer asks, and the draft stays; the Task row section opens the sheet live</span></div>
     </div></div>
   </section>
 
@@ -2248,7 +2250,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     <dl class="guidance"><dt>Do</dt><dd>Clear the field and add the row as soon as the reader sends it, and keep the cursor in the field, so the on-screen keyboard stays up for the next one. Enter and Add do the same thing. Put the new row where it moves nothing the reader is looking at.</dd><dt>Don’t</dt><dd>Text from a failed save put back over something newer. The failed task stays in the list with its note and Retry.</dd></dl>
     <div class="row"><h4>In place</h4><div class="states">
       <div class="state wide" inert><form class="task-entry"><label class="sr-only" for="task-rest">New task, rest</label><div class="task-entry-row"><input class="input" id="task-rest" type="text" placeholder="Book the dentist"><button class="btn secondary" type="button">Add</button></div></form><span class="caption">Rest, without presets</span></div>
-      <div class="state wide" inert><form class="task-entry"><label class="sr-only" for="task-typed">New task, typed</label><div class="task-entry-row"><input class="input is-focus" id="task-typed" type="text" value="Buy oat milk"><button class="btn secondary" type="button">Add</button></div><div class="due-presets" role="group" aria-label="Due, typed"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="true"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></form><span class="caption">Typing, with a due time chosen; <a href="#task-row">Task row</a> has it live</span></div>
+      <div class="state wide" inert><form class="task-entry"><label class="sr-only" for="task-typed">New task, typed</label><div class="task-entry-row"><input class="input is-focus" id="task-typed" type="text" value="Buy oat milk"><button class="btn secondary" type="button">Add</button></div><div class="due-presets" role="group" aria-label="Due, typed"><button type="button" aria-pressed="false"><span>No date</span></button><button type="button" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" aria-pressed="true"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></form><span class="caption">Typing, with a due time chosen; the Task row section has it live</span></div>
     </div></div>
   </section>
 
@@ -2430,7 +2432,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
 </dialog>
 <dialog class="dialog edit-sheet" id="task-sheet" aria-labelledby="task-sheet-title" tabindex="-1">
   <div class="dialog-head"><div><h4 id="task-sheet-title">Edit task</h4></div><button class="quiet-action close" type="button" aria-label="Close dialog" data-cancel><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <form class="dialog-body task-sheet-body" id="task-sheet-form" novalidate><div class="field"><label class="field-label" for="task-sheet-name">Title</label><input class="input" id="task-sheet-name" type="text" autocomplete="off" enterkeyhint="enter" aria-errormessage="task-sheet-error"><p class="field-error" id="task-sheet-error" hidden>Enter a title.</p></div><div class="field"><span class="field-label" id="task-sheet-due">Due</span><div class="due-presets" role="group" aria-labelledby="task-sheet-due"><button type="button" data-due="none" aria-pressed="true"><span>No date</span></button><button type="button" data-due="today" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" data-due="tomorrow" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" data-due="week" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></div><div class="field"><label class="field-label" for="task-sheet-at">Date and time</label><input class="input" id="task-sheet-at" type="datetime-local"></div></form>
+  <form class="dialog-body task-sheet-body" id="task-sheet-form" novalidate><div class="field"><label class="field-label" for="task-sheet-name">Title</label><input class="input" id="task-sheet-name" type="text" autocomplete="off" enterkeyhint="enter" aria-errormessage="task-sheet-error"><p class="field-error" id="task-sheet-error" hidden>Enter a title.</p></div><div class="field"><span class="field-label" id="task-sheet-due">Due</span><div class="due-presets" role="group" aria-labelledby="task-sheet-due"><button type="button" data-due="none" aria-pressed="true"><span>No date</span></button><button type="button" data-due="today" aria-pressed="false"><span>Later today</span><time datetime="2026-12-25T18:00">6:00 PM</time></button><button type="button" data-due="tomorrow" aria-pressed="false"><span>Tomorrow</span><time datetime="2026-12-26T09:00">Sat, Dec 26, 9:00 AM</time></button><button type="button" data-due="week" aria-pressed="false"><span>In a week</span><time datetime="2027-01-01T09:00">Fri, Jan 1, 9:00 AM</time></button></div></div><div class="field"><label class="field-label" for="task-sheet-at">Date and time</label><input class="input" id="task-sheet-at" type="datetime-local" aria-errormessage="task-sheet-at-error"><p class="field-error" id="task-sheet-at-error" hidden>Enter a full date and time, or choose No date.</p></div></form>
   <div class="dialog-foot" data-foot><p role="alert"></p><button class="btn secondary" type="button" data-cancel>Cancel</button><button class="btn" type="submit" form="task-sheet-form">Save</button></div>
   <div class="dialog-foot sheet-ask" role="group" aria-labelledby="task-sheet-question" data-ask hidden><p id="task-sheet-question" tabindex="-1"></p><button class="btn secondary" type="button" data-no>Keep editing</button><button class="btn" type="button" data-yes>Discard</button></div>
 </dialog>
@@ -3150,7 +3152,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const say = (text) => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = text; }); };
     const save = () => new Promise((resolve, reject) => { setTimeout(find('[data-fail]').checked ? reject : resolve, 300); });
 
-    // Exact times, in the reader's own language and time zone.
+    // Exact times, in the reader's own time zone.
     const clock = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
     const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     const at = (days, hour) => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour); };
@@ -3232,7 +3234,17 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       task.row.append(line);
       say(`${task.title}: ${text} Check your connection.`);
     };
-    const saveNew = (task) => save().then(() => {}, () => note(task, 'Not saved.', () => saveNew(task)));
+    // Each save sends the whole task, so a later one covers an earlier one that failed, and only the newest decides.
+    const send = async (task, failed) => {
+      const attempt = task.attempt = Symbol('save');
+      note(task);
+      const saved = await save().then(() => true, () => false);
+      if (saved) task.saved = true;
+      if (!saved && task.attempt === attempt) failed();
+    };
+    // Until its first save the task is on this page alone, whatever was done to it since.
+    const unsent = (task, text) => (task.saved ? text : 'Not saved.');
+    const create = (task) => send(task, () => note(task, 'Not saved.', () => create(task)));
 
     // Completing. The save starts at once; the row holds its place, so a slip shows and no row moves under the next tap.
     let held = [];
@@ -3241,10 +3253,12 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     let left = UNDO;
     let since = 0;
     let undoTimer = 0;
+    // A touch screen keeps :hover on the last element tapped, so only a pointer that can hover stops the clock.
+    const hovers = matchMedia('(hover: hover)');
     const pause = () => { if (!undoTimer) return; clearTimeout(undoTimer); undoTimer = 0; left -= performance.now() - since; };
     const hideBar = () => { clearTimeout(undoTimer); undoTimer = 0; batch = []; bar.hidden = true; };
     const run = () => {
-      if (bar.hidden || undoTimer || document.hidden || bar.matches(':hover, :focus-within')) return;
+      if (bar.hidden || undoTimer || document.hidden || bar.matches(':focus-within') || (hovers.matches && bar.matches(':hover'))) return;
       since = performance.now();
       undoTimer = setTimeout(hideBar, Math.max(0, left));
     };
@@ -3279,36 +3293,29 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       if (!bar.hidden) { if (batch.length) bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`; else hideBar(); }
     };
     const complete = (task) => {
-      note(task);
       // A tick after the last group has left starts a new one, which Undo then takes back alone.
       if (!held.length) batch = [];
-      Object.assign(task, { done: true });
-      const attempt = task.attempt = Symbol('save');
+      task.done = true;
       draw(task);
       held.push(task);
       batch.push(task);
       wait();
       showBar();
       say(`Completed ${task.title}. Undo follows the list.`);
-      save().catch(() => {
-        // Unticked, or ticked again, since this save began: a later save decides.
-        if (task.attempt !== attempt) return;
+      send(task, () => {
         forget(task);
-        Object.assign(task, { done: false });
+        task.done = false;
         draw(task);
         place(task);
-        note(task, 'Not completed.', () => complete(task));
+        note(task, unsent(task, 'Not completed.'), () => complete(task));
       });
     };
     const restore = (task) => {
       forget(task);
-      Object.assign(task, { done: false, attempt: null });
+      task.done = false;
       draw(task);
       place(task);
-      save().catch(() => {
-        if (task.done || task.attempt) return;
-        note(task, 'Not restored on the server.', () => restore(task));
-      });
+      send(task, () => note(task, unsent(task, 'Restored here, but not saved.'), () => restore(task)));
     };
     bar.querySelector('button').addEventListener('click', () => {
       const back = [...batch];
@@ -3317,7 +3324,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       say(`Restored ${back.length === 1 ? back[0].title : label(back.length)}.`);
       back.sort((a, b) => tasks.indexOf(a) - tasks.indexOf(b))[0]?.row.querySelector('.task-check input').focus();
     });
-    ['pointerenter', 'focusin'].forEach((type) => bar.addEventListener(type, pause));
+    bar.addEventListener('focusin', pause);
+    bar.addEventListener('pointerenter', () => { if (hovers.matches) pause(); });
     // The next frame knows whether focus went to another part of the bar.
     ['pointerleave', 'focusout'].forEach((type) => bar.addEventListener(type, () => requestAnimationFrame(run)));
     showDone.addEventListener('click', () => {
@@ -3328,7 +3336,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
 
     const add = (title, due) => {
       const row = find('[data-row]').content.firstElementChild.cloneNode(true);
-      const task = { title, due, row, done: false };
+      const task = { title, due, row, done: false, saved: false };
       row.querySelector('.task-check input').addEventListener('change', (e) => {
         if (e.target.checked) { complete(task); return; }
         restore(task);
@@ -3374,7 +3382,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       due.refresh();
       keep();
       say(`Added ${title}`);
-      saveNew(task);
+      create(task);
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { pause(); return; }
@@ -3392,12 +3400,13 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const problem = foot.querySelector('p');
     const question = sheet.querySelector('[data-ask]');
     const [no, yes] = ['[data-no]', '[data-yes]'].map((selector) => question.querySelector(selector));
-    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => { when.value = local(date); });
+    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => { when.value = local(date); flag(when, dateError, false); });
     const picked = () => (when.value ? new Date(when.value) : null);
     let task = null;
     let from = null;
     let answers = null;
-    const invalid = (on) => { error.hidden = !on; if (on) name.setAttribute('aria-invalid', 'true'); else name.removeAttribute('aria-invalid'); };
+    const dateError = sheet.querySelector('#task-sheet-at-error');
+    const flag = (field, message, on) => { message.hidden = !on; if (on) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); return on; };
     // The keyboard covers the bottom of the window without resizing it, so the sheet follows the visible part.
     const fit = () => {
       const view = window.visualViewport;
@@ -3412,7 +3421,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       when.value = from.due;
       sheetDue.refresh();
       sheetDue.set(picked());
-      invalid(false);
+      flag(name, error, false);
+      flag(when, dateError, false);
       problem.textContent = '';
       reply();
       sheet.showModal();
@@ -3449,7 +3459,19 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       ask('Discard your changes?', 'Keep editing', 'Discard', 'btn danger', reply, () => { answers = null; sheet.close(); });
     };
     const button = foot.querySelector('[type="submit"]');
-    const busy = (on) => { button.disabled = on; if (on) button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy'); };
+    // While it saves, the fields keep their focus but take no text, which the save would leave behind.
+    const busy = (on) => {
+      [name, when].forEach((field) => { field.readOnly = on; });
+      sheet.querySelectorAll('.due-presets button').forEach((preset) => { preset.disabled = on; });
+      button.disabled = on;
+      if (on) button.setAttribute('aria-busy', 'true'); else button.removeAttribute('aria-busy');
+    };
+    const finish = (values) => {
+      Object.assign(task, values, { attempt: null, saved: true });
+      draw(task);
+      note(task);
+      sheet.close();
+    };
     // The sheet closes only after the save, so a failed one keeps the reader's text.
     const store = async (values) => {
       const back = document.activeElement;
@@ -3462,24 +3484,24 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
         back.focus();
         return;
       }
-      Object.assign(task, values);
-      draw(task);
-      sheet.close();
+      finish(values);
       say(`Saved ${task.title}`);
     };
     body.addEventListener('submit', (e) => {
       e.preventDefault();
       if (button.disabled) return;
-      invalid(!name.value.trim());
-      if (!name.value.trim()) { name.focus(); return; }
+      // A half-filled date reads as no date at all, so it is an error rather than a cleared due time.
+      const noDate = flag(when, dateError, when.validity.badInput);
+      if (flag(name, error, !name.value.trim())) { name.focus(); return; }
+      if (noDate) { when.focus(); return; }
       const mine = { title: name.value.trim(), due: picked() };
       if (!find('[data-elsewhere]').checked) { store(mine); return; }
-      find('[data-elsewhere]').checked = false;
+      const answered = () => { find('[data-elsewhere]').checked = false; reply(); };
       const theirs = { title: `${from.title} today`, due: at(1, 9) };
-      ask(`Someone else changed this to “${theirs.title}”, due ${dueText(theirs.due)}.`, 'Use theirs', 'Keep mine', 'btn', () => { reply(); store(theirs); }, () => { reply(); store(mine); });
+      ask(`Someone else changed this to “${theirs.title}”, due ${dueText(theirs.due)}.`, 'Use theirs', 'Keep mine', 'btn', () => { answered(); finish(theirs); say(`Kept ${task.title}`); }, () => { answered(); store(mine); });
     });
-    name.addEventListener('input', () => { if (name.value.trim()) invalid(false); });
-    when.addEventListener('input', () => { sheetDue.set(picked()); });
+    name.addEventListener('input', () => { if (name.value.trim()) flag(name, error, false); });
+    when.addEventListener('input', () => { sheetDue.set(picked()); if (!when.validity.badInput) flag(when, dateError, false); });
     no.addEventListener('click', () => answers.no());
     yes.addEventListener('click', () => answers.yes());
     sheet.querySelectorAll('[data-cancel]').forEach((button) => button.addEventListener('click', leaveSheet));
@@ -3487,12 +3509,14 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); leaveSheet(); } });
     sheet.addEventListener('cancel', (e) => { e.preventDefault(); leaveSheet(); });
     closeOnBackdrop(sheet, leaveSheet);
-    sheet.addEventListener('close', () => { reply(); task.row.querySelector('.task-open').focus(); });
+    sheet.addEventListener('close', () => {
+      reply();
+      // The row can have left for the hidden completed list while the sheet was open.
+      (done.hidden && done.contains(task.row) ? showDone : task.row.querySelector('.task-open')).focus();
+    });
     ['resize', 'scroll'].forEach((type) => window.visualViewport?.addEventListener(type, () => { if (sheet.open) fit(); }));
 
-    add('Call the plumber', at(1, 9));
-    add('Return the library books', at(-1, 17));
-    add('Buy oat milk', null);
+    [['Call the plumber', at(1, 9)], ['Return the library books', at(-1, 17)], ['Buy oat milk', null]].forEach(([title, date]) => { add(title, date).saved = true; });
   });
 
   // Thread panel and side panel: drag the handle, or focus it and use Left and Right Arrow, to set the pane's width in rem

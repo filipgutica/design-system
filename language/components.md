@@ -357,10 +357,11 @@ Layer: Core.
 - **Anatomy.** A dialog that edits one item from a list, such as a task: its fields in the body, and Cancel and Save in the footer. On a phone it is the dialog's bottom sheet. `.edit-sheet`, from `tasks.css`, on the dialog keeps it above the on-screen keyboard: the page's script sets `--sheet-height` to `visualViewport.height` and `--sheet-inset` to the height the keyboard covers, on open and on each `resize` and `scroll` of `visualViewport`, but not while the page is pinch-zoomed. Without them it is the plain dialog.
 - **Do.** Open it from the item's own row, with the item's current values. Keep it to the few fields that the reader changes often.
 - **Don't.** A save that overwrites someone else's change without asking, or one that closes the sheet before the item is saved.
-- **Changed elsewhere.** When the item changed after the sheet opened, Save asks in the footer: it says what the item is now, and offers "Use theirs" and "Keep mine". The reader's own text stays in the fields until they choose.
+- **Changed elsewhere.** When the item changed after the sheet opened, Save asks in the footer: it says what the item is now, and offers "Use theirs", which needs no save, and "Keep mine". Going back leaves the question open, so the next Save asks it again. The reader's own text stays in the fields until they choose.
+- **Saving.** Until the save ends, Save is busy, the fields are `readonly`, and the presets are `disabled`, so nothing typed is left behind.
 - **Failed save.** The sheet stays open with the reader's text and says what to do in the footer, above the same Save.
 - **Unsaved changes.** Escape, Cancel, Close, and the backdrop ask "Discard your changes?" in the footer when a field differs from the item, and close at once when none does.
-- **Keyboard and screen reader.** As for the dialog. Opened from the keyboard, focus goes to the first field; opened by a tap, it goes to the sheet, so the on-screen keyboard waits until the reader picks a field. On close, focus returns to the item's row.
+- **Keyboard and screen reader.** As for the dialog. Opened from the keyboard, focus goes to the first field; opened by a tap, it goes to the sheet, so the on-screen keyboard waits until the reader picks a field. On close, focus returns to the item's row, or to "Show completed" when the row has left the list.
 
 ## Drawer
 
@@ -768,7 +769,7 @@ Layer: Core.
 - **States.** Rest; hover, which fills the button `--color-row-hover`; checked, with an `--color-accent` mark, an `--color-accent-text` tick, and a muted title struck through; and focus-visible, on the mark or inset on the button. The look of a checked row follows the native checkbox alone.
 - **Do.** Use it for a list where the reader ticks things off, such as chores or a shopping list. Save as soon as the box is ticked, and hold the row where it is, ticked, for 1.5 seconds before it leaves, so a slip shows. Unticking it in that time restores it. Each further tick starts the 1.5 seconds again, and the held rows leave together, so no row moves under the next tap. Keep finished tasks one step away, behind a control such as "Show completed".
 - **Don't.** A tap on the title that completes the task, or a swipe as the only way to complete or edit one. A task row for a list that only opens items, which is a list row.
-- **Saving.** Show the change at once and save behind it. When a save fails, the task stays, with its note and Retry. A task that could not be completed goes back to unticked, in its place.
+- **Saving.** Show the change at once and save behind it. Send the whole task each time, so a later save covers an earlier one that failed. When a save fails, the task stays, with its note and Retry. A task that could not be completed goes back to unticked, in its place.
 - **Keyboard and screen reader.** The checkbox and the button are two Tab stops, in that order, then the menu. The checkbox is named for the task, such as "Call the plumber". The button's name adds the verb: visually hidden "Edit" before the title and the due line. When a row leaves with focus in it, focus moves to the next row's checkbox, then the row before it, then "Show completed"; otherwise focus stays where it is. A failed save is announced in a `role="status"` that is already on the page.
 - **Motion.** The fill changes over `--duration-fast` with `--ease-out`. The row leaves at once after the hold. The hold is time to notice, not an animation, so reduced motion keeps it.
 - **Forced colors.** The checked mark fills `Highlight` with a `HighlightText` tick. The icons take `CanvasText`, and the struck title keeps its line.
@@ -805,10 +806,11 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** A short sentence and one Undo button in a floating layer (`.undo-bar`): `--color-surface-raised`, a transparent 1px border, `--radius-panel`, and `--shadow-dialog`, up to 26rem wide. It follows the list in the page and sticks `--space-4` above the bottom edge of the window, or above the phone's safe area, so no row moves when it appears.
+- **Anatomy.** A short sentence and one Undo button in a floating layer (`.undo-bar`): `--color-surface-raised`, a transparent 1px border, `--radius-panel`, and `--shadow-dialog`, up to 26rem wide. It follows the list in the page and sticks `--space-4` above the bottom edge of the window, or above the phone's safe area, so no open task moves when it appears.
 - **States.** Shown or hidden. Undo keeps the states of its [button](#button).
 - **Do.** Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: "Completed Call the plumber", or "Completed 3 tasks" when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a `scroll-padding-bottom` that clears it, so it never hides a focused row.
 - **Don't.** The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.
+- **Clock.** Only a pointer that can hover stops it (`(hover: hover)`), because a touch screen keeps `:hover` on the last element tapped.
 - **Keyboard and screen reader.** The bar takes no focus when it appears. It comes right after the list, so Tab reaches it from the last row. A separate visually hidden `role="status"` that is already on the page announces the sentence and that Undo follows the list; the button stays out of it. After Undo, focus moves to the first restored task's checkbox.
 - **Motion.** None: it appears and goes at once.
 - **Forced colors.** The shadow drops, and the transparent border draws as the system edge.

@@ -108,6 +108,14 @@ test.describe('on a phone', { tag: '@webkit' }, () => {
     await expect(status).toHaveText('Added Post the letter')
   })
 
+  test('a tap on the undo bar’s words does not stop its clock', async ({ page }) => {
+    const { check, bar } = await open(page)
+    await check('Buy oat milk').tap()
+    await bar.locator('p').tap()
+    await page.clock.runFor(10_500)
+    await expect(bar).toBeHidden()
+  })
+
   test('the edit sheet ends above the on-screen keyboard, and pinch zoom does not move it', async ({ page }) => {
     await page.addInitScript(() => {
       const view = Object.assign(new EventTarget(), { height: 844, offsetTop: 0, scale: 1 })
@@ -193,6 +201,28 @@ test.describe('task entry', { tag: '@webkit' }, () => {
     await page.clock.runFor(400)
     await expect(row.locator('.task-note')).toHaveCount(0)
     await expect(row.locator('.task-open')).toBeFocused()
+  })
+})
+
+test.describe('a task that was never saved', { tag: '@webkit' }, () => {
+  test('keeps its note when completing it fails too, and loses it when an edit saves it', async ({ page }) => {
+    const { demo, field, rows, check, sheet } = await open(page)
+    const lost = demo.getByLabel('Lose the connection')
+    await lost.check()
+    await field.fill('Water the plants')
+    await field.press('Enter')
+    await page.clock.runFor(400)
+    await check('Water the plants').click()
+    await page.clock.runFor(400)
+    await expect(check('Water the plants')).not.toBeChecked()
+    await expect(rows.last().locator('.task-note')).toContainText('Not saved.')
+    await lost.uncheck()
+    await rows.last().locator('.task-open').click()
+    await sheet.getByLabel('Title').fill('Water the ferns')
+    await sheet.getByRole('button', { name: 'Save' }).click()
+    await page.clock.runFor(400)
+    await expect(rows.last().locator('[data-title]')).toHaveText('Water the ferns')
+    await expect(demo.locator('.task-note')).toHaveCount(0)
   })
 })
 
@@ -289,6 +319,23 @@ test.describe('completing and undo', { tag: '@webkit' }, () => {
     await expect(check('Buy oat milk')).toBeFocused()
   })
 
+  test('the bar never covers the row that has focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 400 })
+    const { field, rows, check, bar } = await open(page)
+    for (let i = 1; i <= 12; i += 1) { await field.fill(`Task ${i}`); await field.press('Enter') }
+    await check('Call the plumber').click()
+    for (let i = 0; i < 26; i += 1) {
+      await page.keyboard.press('Tab')
+      // The page glides to the focused row, so the position settles first.
+      await expect.poll(async () => page.evaluate(() => {
+        const [focused, covering] = [document.activeElement!, document.querySelector('[data-live-tasks] .undo-bar')!].map((node) => node.getBoundingClientRect())
+        return document.activeElement!.closest('.task-row') ? focused.bottom <= covering.top : true
+      })).toBe(true)
+    }
+    await expect(bar).toBeVisible()
+    await expect(rows).toHaveCount(15)
+  })
+
   test('Undo takes back the last group only, and a failed save puts the task back unticked with Retry', async ({ page }) => {
     const { demo, rows, check, bar } = await open(page)
     await check('Call the plumber').click()
@@ -334,6 +381,48 @@ test.describe('edit sheet', { tag: '@webkit' }, () => {
     await expect(edit('Edit Buy oat milk')).toBeFocused()
   })
 
+  test('closing it after its row has left the list moves focus to Show completed', async ({ page }) => {
+    const { demo, check, edit, sheet } = await open(page)
+    await check('Buy oat milk').click()
+    await edit('Edit Buy oat milk').click()
+    await page.clock.runFor(2000)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
+    await expect(demo.getByRole('button', { name: 'Show completed (1)' })).toBeFocused()
+  })
+
+  test('while it saves, the fields take no text that the save would leave behind', async ({ page }) => {
+    const { edit, sheet, rows } = await open(page)
+    await edit('Edit Buy oat milk').click()
+    const title = sheet.getByLabel('Title')
+    await title.fill('Buy soy milk')
+    await title.press('Enter')
+    await page.keyboard.type(' and bread')
+    await expect(title).toHaveValue('Buy soy milk')
+    await expect(title).toBeFocused()
+    await expect(sheet.locator('.due-presets button').first()).toBeDisabled()
+    await page.clock.runFor(400)
+    await expect(rows.last().locator('[data-title]')).toHaveText('Buy soy milk')
+    await edit('Edit Buy soy milk').click()
+    await expect(title).toBeEditable()
+  })
+
+  test('Escape on a conflict leaves it open, so the next save asks again, and theirs needs no save', async ({ page }) => {
+    const { demo, edit, sheet, rows } = await open(page)
+    await demo.getByLabel('Someone else edits the open task').check()
+    await demo.getByLabel('Lose the connection').check()
+    await edit('Edit Buy oat milk').click()
+    await sheet.getByLabel('Title').fill('Buy soy milk')
+    const save = sheet.getByRole('button', { name: 'Save' })
+    await save.click()
+    await page.keyboard.press('Escape')
+    await expect(save).toBeVisible()
+    await save.click()
+    await sheet.getByRole('button', { name: 'Use theirs' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(rows.last().locator('[data-title]')).toHaveText('Buy oat milk today')
+  })
+
   for (const [choice, result] of [['Keep mine', 'Buy soy milk'], ['Use theirs', 'Buy oat milk today']] as const) {
     test(`a change made elsewhere is shown, and ${choice} decides`, async ({ page }) => {
       const { demo, edit, sheet } = await open(page)
@@ -359,7 +448,13 @@ test.describe('edit sheet', { tag: '@webkit' }, () => {
     await title.press('Enter')
     await expect(sheet.getByText('Enter a title.')).toBeVisible()
     await expect(title).toBeFocused()
+    // A date with one part missing is an error, not a cleared due time.
+    await sheet.getByRole('button', { name: 'Tomorrow' }).click()
+    await sheet.getByLabel('Date and time').press('Backspace')
     await title.fill('Buy soy milk')
+    await title.press('Enter')
+    await expect(sheet.getByText('Enter a full date and time, or choose No date.')).toBeVisible()
+    await sheet.getByRole('button', { name: 'No date' }).click()
     await title.press('Enter')
     await page.clock.runFor(400)
     await expect(sheet.getByRole('alert')).toHaveText('Not saved. Check your connection, then save again.')

@@ -59,7 +59,7 @@
 .due-presets > button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
 /* ---------- Undo bar ---------- */
-/* It follows the list in the page and sticks above the window's bottom edge, so it moves no row when it appears. */
+/* It follows the list in the page and sticks above the window's bottom edge, so it moves no open task when it appears. */
 .undo-bar { position: sticky; bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; gap: var(--space-3); width: min(100%, 26rem); min-width: 0; margin-inline: auto; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); }
 .undo-bar > p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 
