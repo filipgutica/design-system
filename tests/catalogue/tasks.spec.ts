@@ -331,7 +331,8 @@ test.describe('completing and undo', { tag: '@webkit' }, () => {
       const row = rows.nth(8)
       const bottom = () => row.evaluate((node) => node.getBoundingClientRect().bottom)
       await row.getByRole('checkbox').evaluate((node) => { node.focus({ preventScroll: true }); window.scrollBy(0, node.closest('li')!.getBoundingClientRect().bottom - innerHeight) })
-      expect(Math.round(await bottom())).toBe(500)
+      // Within a pixel: WebKit scrolls by whole pixels, and a row's height need not be one.
+      expect(Math.abs((await bottom()) - 500)).toBeLessThanOrEqual(1)
       await page.keyboard.press('Space')
       await expect(bar).toBeVisible()
       const top = async () => (await bar.boundingBox())!.y
@@ -339,9 +340,9 @@ test.describe('completing and undo', { tag: '@webkit' }, () => {
       expect(await bottom()).toBeLessThanOrEqual(await top() + 1)
       for (const key of [...Array(6).fill('Tab'), ...Array(14).fill('Shift+Tab')]) {
         await page.keyboard.press(key)
-        const covered = await page.evaluate(() => document.activeElement!.matches('.task-check input')
-          && document.activeElement!.getBoundingClientRect().bottom > document.querySelector('[data-live-tasks] .undo-bar')!.getBoundingClientRect().top)
-        expect(covered).toBe(false)
+        // WebKit scrolls to the focused check just after the key, so this waits for the page to settle.
+        await expect.poll(() => page.evaluate(() => document.activeElement!.matches('.task-check input')
+          && document.activeElement!.getBoundingClientRect().bottom > document.querySelector('[data-live-tasks] .undo-bar')!.getBoundingClientRect().top + 1)).toBe(false)
       }
     })
   }
