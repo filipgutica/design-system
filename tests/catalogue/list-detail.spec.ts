@@ -107,8 +107,11 @@ test.describe('one at a time at 390px', () => {
     await option(page, /Request volume/).click()
     await back(page).click()
     await expectList(page)
+    // The link sits above the list, so the reader leaves from where the link is in view.
+    const link = page.getByRole('link', { name: 'Foundations', exact: true })
+    await link.scrollIntoViewIfNeeded()
     const list = await settled()
-    await page.getByRole('link', { name: 'Foundations', exact: true }).click()
+    await link.click()
     const foundations = await settled()
     await page.getByRole('link', { name: 'Spacing and size', exact: true }).click()
     expect(await settled()).toBeGreaterThan(foundations + 500)
