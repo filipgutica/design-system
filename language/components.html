@@ -1414,7 +1414,7 @@
   <section class="component" id="overflow-menu" data-layer="Core" data-states="hover pressed focus disabled" aria-labelledby="overflow-title">
     <header><h3 id="overflow-title">Overflow menu</h3><span class="badge">Core</span><a href="components.md#overflow-menu">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="overflow-menu" aria-label="Copy link to Overflow menu" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Two or more secondary actions behind a More button.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use it for two or more secondary actions of a row, card, or toolbar, ordered by how often they are used. Put a destructive action last, after a separator, and confirm it in a dialog, or in the one that is already open.</dd><dt>Don’t</dt><dd>The item’s primary action, a recovery action such as Retry on a failed item, a menu with one action, or links to other pages. Those stay buttons or links.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use it for two or more secondary actions of a row, card, or toolbar, ordered by how often they are used. Put a destructive action last, after a separator, and confirm it in a dialog, or in the one that is already open.</dd><dt>Don’t</dt><dd>The item’s primary action, except in a task row’s menu, which repeats what its gestures do, a recovery action such as Retry on a failed item, a menu with one action, or links to other pages. Those stay buttons or links.</dd></dl>
     <p class="note">The trigger is a quiet action, and the menu is a floating layer with concentric rows. The live trigger follows the menu button pattern: arrows, Home, End, a first letter, Escape, and Tab.</p>
     <div class="row"><h4>Trigger</h4><div class="states">
       <div class="state" inert><div class="overflow"><button class="quiet-action" type="button" aria-label="More actions" aria-haspopup="menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></div><span class="caption">Rest</span></div>
@@ -2221,11 +2221,13 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
         <div class="undo-bar" role="group" aria-label="Undo" hidden><p></p><button class="btn ghost" type="button" data-size="sm">Undo</button></div>
         <button class="btn text" type="button" aria-expanded="false" aria-controls="tasks-done" data-show-done hidden>Show completed</button>
         <ul class="task-rows" id="tasks-done" aria-label="Completed tasks" hidden></ul>
+        <button class="btn text" type="button" aria-expanded="false" aria-controls="tasks-archived" data-show-archived hidden>Show archived</button>
+        <ul class="task-rows" id="tasks-archived" aria-label="Archived tasks" hidden></ul>
         <fieldset class="filters"><legend class="field-label">Try a problem</legend><label class="check" data-size="sm"><input type="checkbox" data-fail>Lose the connection</label><label class="check" data-size="sm"><input type="checkbox" data-elsewhere>Someone else edits the open task</label></fieldset>
         <p class="sr-only" role="status"></p>
         <template data-icon><svg aria-hidden="true"><use href="#i-alert"/></svg></template>
-        <template data-row><li class="task-row"><label class="task-check"><input type="checkbox"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span><span data-title></span></span><span class="task-due" hidden></span></button></li></template>
-      </div><span class="caption">Live: add tasks one after another, tick them off, undo, and edit. The problems show a failed save and a conflict.</span></div>
+        <template data-row><li class="task-row task-swipe"><label class="task-check"><input type="checkbox"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span><span data-title></span></span><span class="task-due" hidden></span></button><span class="overflow"><button class="quiet-action" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button><span class="menu-list" role="menu" hidden><button type="button" role="menuitem" tabindex="-1" data-act="edit">Edit</button><button type="button" role="menuitem" tabindex="-1" data-act="toggle">Complete</button><span role="separator"></span><button type="button" role="menuitem" tabindex="-1" data-act="archive">Archive</button></span></span><span class="task-swipe-hint" aria-hidden="true"><svg><use href="#i-tick"/></svg><span>Complete</span></span><button class="task-archive" type="button">Archive</button></li></template>
+      </div><span class="caption">Live: add tasks one after another, tick them off, undo, and edit. On a touch screen, swipe a row right to complete it or left for Archive, or press and hold for its menu; with a mouse, right-click. The problems show a failed save and a conflict.</span></div>
     </div></div>
     <div class="row"><h4>States</h4><div class="states">
       <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, rest"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Rest</span></div>
@@ -2233,6 +2235,11 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, check focused"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber" class="is-focus"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Focus visible on the check</span></div>
       <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, row focused"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open is-focus" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Focus visible on the edit target</span></div>
       <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, done"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Call the plumber" checked></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button></li></ul><span class="caption">Checked, held for 1.5 seconds before it leaves</span></div>
+    </div></div>
+    <div class="row"><h4>Row actions</h4><div class="states">
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, row actions at rest"><li class="task-row task-swipe"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button><span class="overflow"><button class="quiet-action" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Call the plumber"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></span><span class="task-swipe-hint" aria-hidden="true"><svg><use href="#i-tick"/></svg><span>Complete</span></span><button class="task-archive" type="button" aria-label="Archive Call the plumber">Archive</button></li></ul><span class="caption">Rest: More holds every action</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, swiped right"><li class="task-row task-swipe" data-swipe="complete" data-armed style="--task-swipe-x: 130px"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button><span class="overflow"><button class="quiet-action" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Call the plumber"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></span><span class="task-swipe-hint" aria-hidden="true"><svg><use href="#i-tick"/></svg><span>Complete</span></span><button class="task-archive" type="button" aria-label="Archive Call the plumber">Archive</button></li></ul><span class="caption">Swiped right far enough: letting go completes it</span></div>
+      <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, swiped left"><li class="task-row task-swipe" data-swipe="archive" style="--task-swipe-x: -6rem"><label class="task-check"><input type="checkbox" aria-label="Call the plumber"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Call the plumber</span><span class="task-due">Tomorrow, 9:00 AM</span></button><span class="overflow"><button class="quiet-action" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for Call the plumber"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button></span><span class="task-swipe-hint" aria-hidden="true"><svg><use href="#i-tick"/></svg><span>Complete</span></span><button class="task-archive" type="button" aria-label="Archive Call the plumber">Archive</button></li></ul><span class="caption">Swiped left: Archive takes its own tap</span></div>
     </div></div>
     <div class="row"><h4>Content</h4><div class="states">
       <div class="state wide" inert><ul class="task-rows" aria-label="Tasks, overdue"><li class="task-row"><label class="task-check"><input type="checkbox" aria-label="Return the library books"></label><button class="task-open" type="button"><span class="task-title"><span class="sr-only">Edit </span>Return the library books</span><span class="task-due overdue"><svg aria-hidden="true"><use href="#i-alert"/></svg>Overdue, Wed, Dec 23, 5:00 PM</span></button></li></ul><span class="caption">Overdue: the word and the icon say it</span></div>
@@ -2268,7 +2275,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
   <section class="component" id="undo-bar" data-layer="Core" aria-labelledby="undo-bar-title">
     <header><h3 id="undo-bar-title">Undo bar</h3><span class="badge">Core</span><a href="components.md#undo-bar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="undo-bar" aria-label="Copy link to Undo bar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Take back an action that is already saved.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use it after an action that is already saved and can be taken back, such as completing a task. Name what happened: “Completed Call the plumber”, or “Completed 3 tasks” when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a <code>scroll-padding-bottom</code> of the bar’s own height and offset while it shows, and scroll the row just ticked clear of it, so it never hides that row or a focused one.</dd><dt>Don’t</dt><dd>The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use it after an action that is already saved and can be taken back, such as completing or archiving a task. Name what happened: “Completed Call the plumber”, or “Completed 3 tasks” when several left together, and Undo restores them all. Keep it for 10 seconds after the last one, and stop the clock while a pointer or focus is in it or the page is out of view. Give the page a <code>scroll-padding-bottom</code> of the bar’s own height and offset while it shows, and scroll the row just ticked clear of it, so it never hides that row or a focused one.</dd><dt>Don’t</dt><dd>The bar as the only way back: a completed task can also be unticked in the completed list. A question or an error in it, or two bars at once.</dd></dl>
     <div class="row"><h4>In place</h4><div class="states">
       <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, one task"><p>Completed Call the plumber</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After one task</span></div>
       <div class="state wide" inert><div class="undo-bar" role="group" aria-label="Undo, several tasks"><p>Completed 3 tasks</p><button class="btn ghost" type="button" data-size="sm">Undo</button></div><span class="caption">After several that left together</span></div>
@@ -2940,18 +2947,28 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
   // focus. Escape closes the menu and returns focus to the trigger; Tab, focus moving out, or a press outside
   // closes it. Running an item closes the menu and focuses the trigger first, so a confirming dialog opened
   // after that returns focus to the trigger.
-  document.querySelectorAll('.overflow').forEach((wrap) => {
+  // A row that offers its menu on right-click as well opens it with the function this returns: at a point, if it has one,
+  // and with the element that focus goes back to.
+  const overflowMenu = (wrap) => {
     const trigger = wrap.querySelector('[aria-haspopup="menu"]');
     const menu = wrap.querySelector('[role="menu"]');
-    if (!menu || trigger.disabled) return;
+    if (!menu || trigger.disabled) return null;
+    let back = trigger;
     const items = () => [...menu.querySelectorAll('[role="menuitem"]:not(:disabled)')];
     // The menu opens below the trigger, or above it when the viewport has no room below and there is room above,
     // as the headless libraries do. If neither fits, the page scrolls just enough to show the whole menu.
-    const open = (index) => {
+    const open = (index, { point, from = trigger } = {}) => {
+      back = from;
       menu.hidden = false;
       menu.classList.remove('is-above');
+      menu.removeAttribute('style');
       const room = menu.getBoundingClientRect();
-      if (room.bottom > innerHeight && trigger.getBoundingClientRect().top - room.height - 4 >= 0) menu.classList.add('is-above');
+      if (point) {
+        // Its corner is at the pointer, kept left of the trigger's end and inside the window.
+        const box = wrap.getBoundingClientRect();
+        const top = point.y + room.height > innerHeight ? Math.max(0, point.y - room.height) : point.y;
+        Object.assign(menu.style, { margin: '0', top: `${top - box.top}px`, right: `${Math.max(0, box.right - point.x - room.width)}px` });
+      } else if (room.bottom > innerHeight && trigger.getBoundingClientRect().top - room.height - 4 >= 0) menu.classList.add('is-above');
       menu.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       trigger.setAttribute('aria-expanded', 'true');
       items().at(index)?.focus();
@@ -2960,7 +2977,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       if (menu.hidden) return;
       menu.hidden = true;
       trigger.setAttribute('aria-expanded', 'false');
-      if (refocus) trigger.focus();
+      if (refocus) back.focus();
     };
     trigger.addEventListener('click', () => (menu.hidden ? open(0) : close(true)));
     trigger.addEventListener('keydown', (e) => {
@@ -2988,7 +3005,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     });
     wrap.addEventListener('focusout', (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(false); });
     document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) close(false); });
-  });
+    return open;
+  };
+  document.querySelectorAll('.overflow').forEach(overflowMenu);
 
   // Hover toolbar: one Tab stop (a roving tabindex). Left and Right Arrow move between its buttons, and Home and
   // End go to the ends. Keys inside its open menu belong to the menu.
@@ -3143,6 +3162,10 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const open = find('[data-open-tasks]');
     const done = find('#tasks-done');
     const showDone = find('[data-show-done]');
+    const showArchived = find('[data-show-archived]');
+    // The lists behind a button.
+    const shelves = [{ list: done, button: showDone, name: 'completed' }, { list: find('#tasks-archived'), button: showArchived, name: 'archived' }];
+    const archived = shelves[1].list;
     const bar = find('.undo-bar');
     const status = find(':scope > [role="status"]');
     const sheet = document.getElementById('task-sheet');
@@ -3202,17 +3225,28 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       due.hidden = !task.due;
       due.classList.toggle('overdue', Boolean(task.due) && task.due < new Date());
       due.replaceChildren(...(due.classList.contains('overdue') ? [icon()] : []), task.due ? dueText(task.due) : '');
+      row.querySelector('[aria-haspopup]').setAttribute('aria-label', `More actions for ${task.title}`);
+      [row.querySelector('[data-act="toggle"]'), row.querySelector('.task-swipe-hint span')].forEach((part) => { part.textContent = task.done ? 'Reopen' : 'Complete'; });
+      const shelve = task.archived ? 'Unarchive' : 'Archive';
+      row.querySelector('[data-act="archive"]').textContent = shelve;
+      const button = row.querySelector('.task-archive');
+      button.textContent = shelve;
+      button.setAttribute('aria-label', `${shelve} ${task.title}`);
     };
     const icon = () => find('[data-icon]').content.cloneNode(true);
     const lists = () => {
-      const count = done.children.length;
-      showDone.hidden = count === 0;
-      if (count === 0) { done.hidden = true; showDone.setAttribute('aria-expanded', 'false'); }
-      showDone.textContent = `${done.hidden ? 'Show' : 'Hide'} completed (${count})`;
+      shelves.forEach(({ list, button, name }) => {
+        const count = list.children.length;
+        button.hidden = count === 0;
+        if (count === 0) { list.hidden = true; button.setAttribute('aria-expanded', 'false'); }
+        button.textContent = `${list.hidden ? 'Show' : 'Hide'} ${name} (${count})`;
+      });
       find('[data-no-tasks]').hidden = open.children.length > 0;
     };
-    // Puts a row back among the open ones, in its own place.
+    // Puts a row in the list its state names: an open one goes back to its own place, and the others come first.
     const place = (task) => {
+      const shelf = task.archived ? archived : task.done ? done : null;
+      if (shelf) { if (task.row.parentElement !== shelf) shelf.prepend(task.row); lists(); return; }
       const next = tasks.slice(tasks.indexOf(task) + 1).find((other) => other.row.parentElement === open);
       if (task.row.parentElement !== open || task.row.nextElementSibling !== (next?.row ?? null)) open.insertBefore(task.row, next?.row ?? null);
       lists();
@@ -3247,7 +3281,16 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
 
     // Completing. The save starts at once; the row holds its place, so a slip shows and no row moves under the next tap.
     let held = [];
+    // What Undo takes back: the last group of one kind of action, with the state each task had before it.
     let batch = [];
+    let verb = '';
+    const words = () => `${verb} ${batch.length === 1 ? batch[0].task.title : label(batch.length)}`;
+    const remember = (task, action) => {
+      // Only ticks in one hold make a group. A tick after the last group has left starts a new one.
+      if (action !== 'Completed' || verb !== action || !held.length) batch = [];
+      verb = action;
+      batch.push({ task, was: { done: task.done, archived: task.archived } });
+    };
     let hold = 0;
     let left = UNDO;
     let since = 0;
@@ -3266,44 +3309,48 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     new ResizeObserver(room).observe(bar);
     const showBar = () => {
       if (!batch.length) { hideBar(); return; }
-      bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`;
+      bar.querySelector('p').textContent = words();
       bar.hidden = false;
       pause();
       left = UNDO;
       run();
       room();
-      // The bar can appear over the row just ticked, which the hold keeps in view.
-      batch.at(-1).row.scrollIntoView({ block: 'nearest' });
+      // The bar can appear over the row just ticked, which the hold keeps in view. Any other row has left its list.
+      if (verb === 'Completed') batch.at(-1).task.row.scrollIntoView({ block: 'nearest' });
     };
-    const leave = () => {
-      const rows = held.map((task) => task.row);
-      held = [];
+    // Rows leave their list. Focus in one goes to the next row's check, then the row before it, then the button to where it went.
+    const move = (leaving, button) => {
+      const rows = leaving.map((task) => task.row);
       const focused = rows.find((row) => row.contains(document.activeElement));
       let to = null;
       if (focused) {
         const stays = (row) => row && !rows.includes(row);
-        const all = [...open.children];
+        const all = [...focused.parentElement.children];
         const from = all.indexOf(focused);
         to = all.slice(from + 1).find(stays) ?? all.slice(0, from).reverse().find(stays) ?? null;
       }
-      done.prepend(...rows);
-      lists();
-      if (focused) (to?.querySelector('.task-check input') ?? showDone).focus();
+      leaving.toReversed().forEach(place);
+      if (focused) (to?.querySelector('.task-check input') ?? (button.hidden ? field : button)).focus();
+    };
+    const leave = () => {
+      // Nothing moves under a finger, an uncovered Archive, or an open menu.
+      if (drag || uncovered || demo.querySelector('[role="menu"]:not([hidden])')) { wait(); return; }
+      const leaving = held.filter((task) => !task.archived);
+      held = [];
+      move(leaving, showDone);
     };
     const wait = () => { clearTimeout(hold); hold = held.length ? setTimeout(leave, HOLD) : 0; };
     const forget = (task) => {
       held = held.filter((other) => other !== task);
-      batch = batch.filter((other) => other !== task);
+      batch = batch.filter((other) => other.task !== task);
       wait();
-      if (!bar.hidden) { if (batch.length) bar.querySelector('p').textContent = `Completed ${batch.length === 1 ? batch[0].title : label(batch.length)}`; else hideBar(); }
+      if (!bar.hidden) { if (batch.length) bar.querySelector('p').textContent = words(); else hideBar(); }
     };
     const complete = (task) => {
-      // A tick after the last group has left starts a new one, which Undo then takes back alone.
-      if (!held.length) batch = [];
+      remember(task, 'Completed');
       task.done = true;
       draw(task);
       held.push(task);
-      batch.push(task);
       wait();
       showBar();
       say(`Completed ${task.title}. Undo follows the list.`);
@@ -3315,38 +3362,193 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
         note(task, unsent(task, 'Not completed.'), () => complete(task));
       });
     };
-    const restore = (task) => {
+    const revert = (task, was) => {
       forget(task);
-      task.done = false;
+      Object.assign(task, was);
       draw(task);
       place(task);
-      send(task, () => note(task, unsent(task, 'Restored here, but not saved.'), () => restore(task)));
+      send(task, () => note(task, unsent(task, 'Restored here, but not saved.'), () => revert(task, was)));
     };
+    const reopen = (task) => {
+      // Taking back a tick that the bar still offers to undo is the undo itself; an older one gets a bar of its own.
+      const undoing = batch.some((other) => other.task === task) && verb === 'Completed';
+      if (!undoing) remember(task, 'Reopened');
+      const kept = [...batch];
+      revert(task, { done: false });
+      if (undoing) { say(`Restored ${task.title}.`); return; }
+      batch = kept;
+      showBar();
+      say(`Reopened ${task.title}. Undo follows the list.`);
+    };
+    // Archive takes a task out of the way, done or not. Nothing is deleted: Undo and the archived list both bring it back.
+    const archive = (task) => {
+      const was = { archived: task.archived };
+      forget(task);
+      remember(task, task.archived ? 'Unarchived' : 'Archived');
+      task.archived = !task.archived;
+      draw(task);
+      move([task], showArchived);
+      showBar();
+      say(`${verb} ${task.title}. Undo follows the list.`);
+      send(task, () => {
+        forget(task);
+        Object.assign(task, was);
+        draw(task);
+        place(task);
+        note(task, unsent(task, was.archived ? 'Not unarchived.' : 'Not archived.'), () => archive(task));
+      });
+    };
+    // What takes focus for a task: its own part, or the button that shows its list while that is closed.
+    const reach = (task, selector) => shelves.find(({ list }) => list.hidden && list.contains(task.row))?.button ?? task.row.querySelector(selector);
     bar.querySelector('button').addEventListener('click', () => {
       const back = [...batch];
-      back.forEach(restore);
+      back.forEach(({ task, was }) => revert(task, was));
       hideBar();
-      say(`Restored ${back.length === 1 ? back[0].title : label(back.length)}.`);
-      back.sort((a, b) => tasks.indexOf(a) - tasks.indexOf(b))[0]?.row.querySelector('.task-check input').focus();
+      say(`Restored ${back.length === 1 ? back[0].task.title : label(back.length)}.`);
+      const [first] = back.map(({ task }) => task).sort((a, b) => tasks.indexOf(a) - tasks.indexOf(b));
+      if (first) reach(first, '.task-check input').focus();
     });
     bar.addEventListener('focusin', pause);
     bar.addEventListener('pointerenter', () => { if (hovers.matches) pause(); });
     // The next frame knows whether focus went to another part of the bar.
     ['pointerleave', 'focusout'].forEach((type) => bar.addEventListener(type, () => requestAnimationFrame(run)));
-    showDone.addEventListener('click', () => {
-      done.hidden = !done.hidden;
-      showDone.setAttribute('aria-expanded', String(!done.hidden));
+    shelves.forEach(({ list, button }) => button.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      button.setAttribute('aria-expanded', String(!list.hidden));
       lists();
+    }));
+
+    // Row actions: swipes, and the row's menu on right-click, a long press, and the context menu key. Each one runs an action
+    // that the row's More button offers too, so nobody needs a gesture.
+    const SLOP = 10;
+    const EDGE = 24;
+    const PRESS = 500;
+    let drag = null;
+    let uncovered = null;
+    let swallow = false;
+    let pressTimer = 0;
+    let pointer = '';
+    const rowOf = (target) => tasks.find((task) => task.row.contains(target));
+    const toggle = (task) => {
+      const active = task.row.contains(document.activeElement) ? document.activeElement : null;
+      if (task.done) reopen(task); else complete(task);
+      // The row can have moved to the other list, which takes focus from it.
+      if (active && document.activeElement !== active) active.focus();
+    };
+    const slide = ({ row }, x) => {
+      if (x) row.dataset.swipe = x > 0 ? 'complete' : 'archive';
+      row.style.setProperty('--task-swipe-x', `${x}px`);
+    };
+    const cover = (task) => {
+      if (!task) return;
+      const { row } = task;
+      if (uncovered === task) uncovered = null;
+      row.classList.remove('is-swiping');
+      delete row.dataset.armed;
+      if (row.querySelector('.task-archive') === document.activeElement) row.querySelector('.task-open').focus();
+      slide(task, 0);
+      Promise.allSettled(row.getAnimations({ subtree: true }).map((motion) => motion.finished)).then(() => {
+        if (uncovered !== task && !row.classList.contains('is-swiping')) delete row.dataset.swipe;
+      });
+    };
+    const stop = () => {
+      clearTimeout(pressTimer);
+      const task = drag?.moving && drag.task;
+      drag = null;
+      if (task) cover(task);
+    };
+    const menu = (task, target, point) => {
+      clearTimeout(pressTimer);
+      drag = null;
+      cover(uncovered);
+      const part = target.closest('.task-check, .task-open, .overflow') ?? task.row.querySelector('.task-open');
+      task.menu(0, { point, from: part.matches('.task-open') ? part : part.querySelector('input, [aria-haspopup]') });
+    };
+    document.addEventListener('pointerdown', (e) => {
+      pointer = e.pointerType;
+      swallow = false;
+      // A second finger is a pinch or a slip.
+      if (!e.isPrimary) { stop(); swallow = true; return; }
+      const task = rowOf(e.target);
+      const fixed = e.target.closest('.task-archive, .overflow, .task-note');
+      if (uncovered && (task !== uncovered || (fixed && !fixed.matches('.task-archive')))) cover(uncovered);
+      if (!task || fixed) return;
+      // A tap on an uncovered row covers it again and does nothing else.
+      swallow = task === uncovered;
+      if (e.pointerType !== 'touch') return;
+      // The window's edges belong to the phone's own back swipe.
+      drag = { task, id: e.pointerId, x: e.clientX, y: e.clientY, from: task === uncovered ? -1 : 0, edge: e.clientX < EDGE || e.clientX > innerWidth - EDGE };
+      pressTimer = setTimeout(() => { swallow = true; menu(task, e.target); }, PRESS);
+    });
+    document.addEventListener('pointermove', (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const [x, y] = [e.clientX - drag.x, e.clientY - drag.y];
+      const { task } = drag;
+      if (!drag.moving) {
+        if (Math.hypot(x, y) < SLOP) return;
+        clearTimeout(pressTimer);
+        if (drag.edge || Math.abs(x) <= Math.abs(y)) { drag = null; return; }
+        drag.moving = true;
+        swallow = true;
+        slide(task, x);
+        task.row.classList.add('is-swiping');
+      }
+      // Archive is shown for its width, so the row stops there however far the finger goes.
+      const width = 6 * parseFloat(getComputedStyle(root).fontSize);
+      const at = Math.max(-width, drag.from * width + x);
+      drag.at = drag.from ? Math.min(0, at) : at;
+      drag.width = width;
+      slide(task, drag.at);
+      task.row.toggleAttribute('data-armed', drag.at >= Math.min(120, task.row.clientWidth * 0.35));
+    });
+    document.addEventListener('pointerup', (e) => {
+      if (drag?.id !== e.pointerId) return;
+      const { task, moving, at, width } = drag;
+      const armed = task.row.hasAttribute('data-armed');
+      if (!moving || armed || at > -width / 2) { stop(); if (armed) toggle(task); return; }
+      drag = null;
+      uncovered = task;
+      task.row.classList.remove('is-swiping');
+      slide(task, -width);
+    });
+    document.addEventListener('pointercancel', (e) => { if (drag?.id === e.pointerId) stop(); });
+    // Chrome takes a quick swipe for a fling, and drops the next tap, such as one on Undo, unless its moves are cancelled.
+    demo.addEventListener('touchmove', (e) => { if (drag?.moving && e.cancelable) e.preventDefault(); }, { passive: false });
+    // Letting go after a long press can press the row under the open menu, which would take focus and close it.
+    demo.addEventListener('mousedown', (e) => { if (swallow) e.preventDefault(); });
+    // The click that ends a gesture is not a tap. A key's click has no detail, and is never one of these.
+    demo.addEventListener('click', (e) => {
+      if (!swallow || !e.detail) return;
+      swallow = false;
+      e.preventDefault();
+      e.stopPropagation();
+      cover(uncovered);
+    }, true);
+    document.addEventListener('keydown', (e) => { pointer = ''; if (e.key === 'Escape') cover(uncovered); });
+    demo.addEventListener('focusin', (e) => { if (uncovered && !uncovered.row.contains(e.target)) cover(uncovered); });
+    demo.addEventListener('contextmenu', (e) => {
+      const task = rowOf(e.target);
+      const picked = getSelection();
+      // Selected text and an open menu keep the browser's own.
+      if (!task || e.target.closest('[role="menu"]') || (!picked.isCollapsed && picked.containsNode(task.row, true))) return;
+      e.preventDefault();
+      // Android sends this for a long press as well, before or after the timer.
+      if (pointer === 'touch') swallow = true;
+      if (task.row.querySelector('[role="menu"]').hidden) menu(task, e.target, pointer === 'mouse' ? { x: e.clientX, y: e.clientY } : undefined);
     });
 
     const add = (title, due) => {
       const row = find('[data-row]').content.firstElementChild.cloneNode(true);
-      const task = { title, due, row, done: false, saved: false };
+      const task = { title, due, row, done: false, archived: false, saved: false, menu: overflowMenu(row.querySelector('.overflow')) };
       row.querySelector('.task-check input').addEventListener('change', (e) => {
         if (e.target.checked) { complete(task); return; }
-        restore(task);
-        say(`Restored ${task.title}.`);
+        reopen(task);
         e.target.focus();
+      });
+      row.querySelector('.task-archive').addEventListener('click', () => { cover(task); archive(task); });
+      row.querySelector('[role="menu"]').addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act) ({ edit: () => edit(task, e.detail === 0), toggle: () => toggle(task), archive: () => archive(task) })[act]();
       });
       row.querySelector('.task-open').addEventListener('click', (e) => edit(task, e.detail === 0));
       tasks.push(task);
@@ -3405,15 +3607,13 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const problem = foot.querySelector('p');
     const question = sheet.querySelector('[data-ask]');
     const [no, yes] = ['[data-no]', '[data-yes]'].map((selector) => question.querySelector(selector));
-    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => {
-      // A half-filled date already reads as empty, and Safari keeps its parts when empty is set over empty.
-      when.value = '2000-01-01T00:00';
-      when.value = local(date);
-      flag(when, dateError, false);
-    });
+    // A half-filled date already reads as empty, and Safari keeps its parts when empty is set over empty.
+    const fill = (date) => { when.value = '2000-01-01T00:00'; when.value = local(date); };
+    const sheetDue = presets(sheet.querySelector('.due-presets'), (date) => { fill(date); flag(when, dateError, false); });
     const picked = () => (when.value ? new Date(when.value) : null);
     let task = null;
     let from = null;
+    let opener = '.task-open';
     let answers = null;
     const dateError = sheet.querySelector('#task-sheet-at-error');
     const flag = (field, message, on) => { message.hidden = !on; if (on) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); return on; };
@@ -3426,9 +3626,11 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     };
     const edit = (next, keyboard) => {
       task = next;
+      // Focus goes back to what opened the sheet: the row, or its More button.
+      opener = task.row.querySelector('[aria-haspopup]') === document.activeElement ? '[aria-haspopup]' : '.task-open';
       from = { title: task.title, due: local(task.due) };
       name.value = from.title;
-      when.value = from.due;
+      fill(task.due);
       sheetDue.refresh();
       sheetDue.set(picked());
       flag(name, error, false);
@@ -3524,7 +3726,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     sheet.addEventListener('close', () => {
       reply();
       // The row can have left for the hidden completed list while the sheet was open.
-      (done.hidden && done.contains(task.row) ? showDone : task.row.querySelector('.task-open')).focus();
+      reach(task, opener).focus();
     });
     ['resize', 'scroll'].forEach((type) => window.visualViewport?.addEventListener(type, () => { if (sheet.open) fit(); }));
 

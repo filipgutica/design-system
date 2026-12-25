@@ -304,6 +304,7 @@ For a screen where the reader adds, completes, and edits short items, most often
 - **Two targets when a row does two jobs.** A [task row](components.md#task-row) completes and edits, so it splits into a check and an edit target, each `--control-touch` at tablet width. It is the exception to one target for the whole row, to one-line rows, and to one control in a [list row](components.md#list-row); a list that only opens items keeps those rules.
 - **Adding never stops.** After each [task entry](components.md#task-entry) the field is empty, focused, and ready, and the on-screen keyboard stays up. Unsent text survives a reload.
 - **A time is shown before it is set.** Each [due preset](components.md#due-presets) shows its exact day and time, and "No date" is the reset.
+- **A gesture is a shortcut.** Swipes and a context menu are opt-in [row actions](components.md#row-actions), and each action is also in the row's visible More button. A swipe never deletes.
 - **Save first, then hold, then offer the way back.** A ticked task is saved at once, holds its place for 1.5 seconds, and leaves an [undo bar](components.md#undo-bar). It also stays in the completed list.
 - **Nothing the reader typed is lost.** A failed save stays in view with Retry, and a conflict asks in the [edit sheet](components.md#edit-sheet), above the keyboard, with the reader's text in place.
 
