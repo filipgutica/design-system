@@ -1032,8 +1032,9 @@
   // list's place, and arrow keys only move the selection. CSS decides when they share it: Back shows only then.
   // An open detail is a history entry, so the browser's Back closes it as the button does.
   const back = document.getElementById('back');
-  // The monitor this history entry has open. A reload drops the temporary sample, so its entry opens nothing.
-  const opened = () => MONITORS.find((m) => m.id === history.state?.monitor)?.id;
+  // The monitor this history entry has open, unless the list no longer shows it: a filter hides it, or a reload
+  // dropped the temporary sample.
+  const opened = () => visible().find((m) => m.id === history.state?.monitor)?.id;
   const showDetail = () => {
     main.setAttribute('data-detail-open', '');
     const shares = back.getClientRects().length > 0;
@@ -1054,14 +1055,21 @@
   };
   const closeDetail = () => {
     if (!main.hasAttribute('data-detail-open')) return;
-    // A link to another part of the page also closes the detail; focus stays with that link.
-    const inside = back === document.activeElement || detail.contains(document.activeElement);
     main.removeAttribute('data-detail-open');
     detail.setAttribute('aria-live', 'polite');
     sizeToolbar();
-    if (inside) list.querySelector('[aria-selected="true"]')?.focus();
+    list.querySelector('[aria-selected="true"]')?.focus();
   };
   back.addEventListener('click', () => { if (opened()) history.back(); else closeDetail(); });
+  // A link to another part of the page closes the detail before the browser goes there, and takes the focus.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || !main.hasAttribute('data-detail-open')) return;
+    closeDetail();
+    // A link to the fragment already in the address keeps this entry and its state, which would reopen the detail.
+    if (link.hash === location.hash) history.replaceState(null, '');
+    link.focus({ preventScroll: true });
+  });
   addEventListener('popstate', () => {
     if (!opened()) { closeDetail(); return; }
     selected = opened();

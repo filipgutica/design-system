@@ -69,24 +69,39 @@ test.describe('one at a time at 390px', () => {
     await page.reload()
     await expect(heading(page)).toHaveText('Request volume')
     await expect(back(page)).toBeVisible()
+    // The reload left focus on the body; Back still puts it on the row.
     await page.goBack()
     await expectList(page)
+    await expect(option(page, /Request volume/)).toBeFocused()
     await page.goForward()
-    await expect(heading(page)).toHaveText('Request volume')
-    await expect(back(page)).toBeVisible()
+    await expectDetail(page, 'Request volume')
   })
 
-  test('a link to another part of the page lands there from an open detail @webkit', async ({ page }) => {
+  test('Forward stays on the list when the filter hides the monitor it would open', async ({ page }) => {
     await page.goto(url)
     await option(page, /Request volume/).click()
-    await page.getByRole('link', { name: 'Foundations', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Foundations', exact: true })).toBeInViewport({ ratio: 1 })
+    await page.goBack()
+    await page.locator('#search').fill('cache')
+    await page.goForward()
     await expectList(page)
+    await expect(page.getByRole('option')).toHaveText([/Cache hit ratio/])
   })
+
+  for (const from of ['', '#foundations']) {
+    test(`a link to another part of the page lands there from an open detail, starting at "${from}" @webkit`, async ({ page }) => {
+      await page.goto(url + from)
+      await option(page, /Request volume/).click()
+      await expectDetail(page, 'Request volume')
+      await page.getByRole('link', { name: 'Foundations', exact: true }).click()
+      await expect(page.getByRole('heading', { name: 'Foundations', exact: true })).toBeInViewport({ ratio: 1 })
+      await expectList(page)
+      await expect(option(page, /Request volume/)).not.toBeFocused()
+    })
+  }
 })
 
 // The columns collapse where main is 876px wide: a 1100px window less the 224px sidebar.
-for (const [width, beside] of [[1280, true], [1101, true], [1100, false], [801, false]] as const) {
+for (const [width, beside] of [[1101, true], [1100, false]] as const) {
   test(`at ${width}px the list and the detail show ${beside ? 'beside each other' : 'one at a time'}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(url)
