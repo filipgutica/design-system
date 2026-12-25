@@ -323,7 +323,7 @@ test.describe('completing and undo', { tag: '@webkit' }, () => {
   for (const width of [1000, 320]) {
     test(`at ${width}px the bar covers neither the row just ticked nor the check that has focus`, async ({ page }) => {
       await page.setViewportSize({ width, height: 500 })
-      // Focus scrolls at once, so each position is settled when it is read.
+      // No smooth scrolling, so a scroll has no positions in between.
       await page.emulateMedia({ reducedMotion: 'reduce' })
       const { field, rows, bar } = await open(page)
       const long = 'Ask the landlord about the broken window in the back room before the end of the week'
