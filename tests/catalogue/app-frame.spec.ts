@@ -90,7 +90,7 @@ test.describe('account panel', () => {
   const live = (page: Page) => page.locator('#account-panel .state:not([inert]) .account')
 
   for (const [width, height] of [[1280, 28], [390, 44]]) {
-    test(`at ${width}px its rows are ${height}px and it is as wide as its content`, async ({ page }) => {
+    test(`at ${width}px its rows are ${height}px and it is as wide as its trigger`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(url)
       const account = live(page)
@@ -100,14 +100,7 @@ test.describe('account panel', () => {
       for (const control of [panel.getByRole('button', { name: 'Sign out' }), panel.getByRole('group', { name: 'Theme' })]) {
         expect((await control.boundingBox())!.height).toBeCloseTo(height, 0)
       }
-      const fits = await panel.evaluate((el) => {
-        const before = el.getBoundingClientRect().width
-        el.style.width = 'max-content'
-        const content = el.getBoundingClientRect().width
-        el.style.width = ''
-        return Math.abs(before - content)
-      })
-      expect(fits).toBeLessThan(1)
+      expect((await panel.boundingBox())!.width).toBeCloseTo((await account.locator('.account-trigger').boundingBox())!.width, 0)
     })
   }
 

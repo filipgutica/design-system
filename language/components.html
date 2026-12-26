@@ -216,12 +216,13 @@
      to the touch size at tablet width. */
   .account { position: relative; display: grid; }
   .account-trigger { justify-content: flex-start; gap: var(--space-2); min-width: 0; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); font-size: var(--text-sm); }
-  .account-trigger > .avatar { flex: none; width: 1.25rem; height: 1.25rem; }
+  /* Text on a mix of itself, so the initials stay readable and the circle still shows on the trigger’s hover and open tint. */
+  .account-trigger > .avatar { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-text); background: color-mix(in srgb, currentColor 16%, transparent); }
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: max-content; max-width: min(100%, calc(100vw - var(--space-8))); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
-  .account-panel.is-static { position: static; margin: 0; }
+  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
+  .account-panel.is-static { position: static; width: min(100%, 14rem); margin: 0; }
   .account-who { display: grid; overflow-wrap: anywhere; padding: var(--space-2) var(--space-3); }
   .account-who > .account-name { color: var(--color-text); font-weight: var(--weight-semibold); }
   .account-who > .account-email { color: var(--color-muted); font-size: var(--text-xs); }
@@ -1214,7 +1215,7 @@
   <symbol id="i-file" viewBox="0 0 16 16"><path d="M9 2.5H4.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6zM9 2.5V6h3.5M6 9h4M6 11h2.5"/></symbol>
   <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.5 12V4a1 1 0 0 1 1-1h2.8l1.5 2h4.7a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-paperclip" viewBox="0 0 16 16"><path d="m13 7.3-5.2 5.2a3 3 0 0 1-4.3-4.3l5.3-5.2a2 2 0 0 1 2.9 2.8l-5.3 5.3a1 1 0 0 1-1.4-1.5l4.8-4.8"/></symbol>
-  <symbol id="i-send" viewBox="0 0 16 16"><path d="M14.5 1.5 10 14.5l-2.5-6-6-2.5z"/><path d="M14.5 1.5l-7 7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
   <symbol id="i-dark" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></symbol>
 </svg>
 
