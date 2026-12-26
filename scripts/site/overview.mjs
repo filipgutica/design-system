@@ -85,6 +85,7 @@ const App = () => {
 }
 
 createRoot(document.getElementById('root')!).render(<App />)` })}
+    <p>If your app already imports <code>${esc(pkg.name)}/tokens.css</code>, keep it and leave out the library’s <code>tokens.css</code>, which would reset your theme.</p>
     <p>For Inter and JetBrains Mono, or another theme, also install <code>${esc(pkg.name)}</code> and import its <code>fonts.css</code>, or a theme from <a href="themes.html">Themes</a> after <code>tokens.css</code>.</p>
     <h3 id="react-tokens">Tokens only</h3>
     <p>To build your own components instead, install the tokens and fonts alone, and copy each component’s markup and roles from <a href="components.html">Components</a>.</p>
