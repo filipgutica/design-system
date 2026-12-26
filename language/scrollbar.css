@@ -2,20 +2,15 @@
  * A slim, quiet scrollbar for an element that scrolls. Opt in: put .scroll-slim on that element. The class only
  * paints. It does not make the element scroll, reserve a gutter, or change any other element.
  *
- * Load it after tokens.css. The rules are unlayered, as in the package's other component stylesheets.
+ * Load it after tokens.css. Its class rule is unlayered, as in the package's other component stylesheets.
  *
  * Standard properties only: styling ::-webkit-scrollbar would replace macOS overlay scrollbars with classic ones.
  * A browser without scrollbar-color keeps its own colours. In forced colors the browser drops scrollbar-color
  * itself, so its system colours win with no rule here.
  */
 
-/* scrollbar-color inherits, so the children take the browser's own colours back. :where() adds no
-   specificity, so a child that sets its own scrollbar colour, or takes .scroll-slim itself, keeps it. */
-:where(.scroll-slim > *) { scrollbar-color: auto; }
-/* The track is transparent, so the element's own fill shows. The thumb is the control edge colour, softened. */
-.scroll-slim { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-border) 85%, transparent) transparent; }
-/* In use, the thumb takes the full edge colour. */
-.scroll-slim:focus-within { scrollbar-color: var(--color-border) transparent; }
-@media (hover: hover) {
-  .scroll-slim:hover { scrollbar-color: var(--color-border) transparent; }
-}
+/* scrollbar-color inherits, so the children take the browser's own colours back. In @layer base, any rule a page or
+   a component stylesheet sets on a child wins, layered or not. */
+@layer base { :where(.scroll-slim > *) { scrollbar-color: auto; } }
+/* The track is transparent, so the element's own fill shows. The thumb is the control edge colour. */
+.scroll-slim { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }

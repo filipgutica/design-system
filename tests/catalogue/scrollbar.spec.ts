@@ -23,7 +23,7 @@ const open = async (page: Page, { theme = '', optIn = true } = {}) => {
     if (path !== 'page.html') return route.fulfill({ path: new URL(path, root).pathname })
     return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"${theme && ` data-theme="${theme}"`}><head>
       <link rel="stylesheet" href="language/tokens.css"><link rel="stylesheet" href="language/scrollbar.css">
-      <style>.box { width: 160px; height: 120px; overflow: auto } .tall { height: 600px } pre { scrollbar-color: red blue }</style></head><body>${body}</body></html>` })
+      <style>.box { width: 160px; height: 120px; overflow: auto } .tall { height: 600px } @layer components { pre { scrollbar-color: red blue } }</style></head><body>${body}</body></html>` })
   })
   await page.goto(`${origin}page.html`)
   if (optIn) await page.evaluate(() => document.querySelectorAll('[data-slim]').forEach((element) => element.classList.add('scroll-slim')))
@@ -31,16 +31,16 @@ const open = async (page: Page, { theme = '', optIn = true } = {}) => {
 
 const barWidth = (page: Page, id: string) => page.locator(`#${id}`).evaluate((element) => (element as HTMLElement).offsetWidth - element.clientWidth)
 const colour = (page: Page, id: string) => page.locator(`#${id}`).evaluate((element) => getComputedStyle(element).scrollbarColor)
-// What the thumb and track should compute to in a mode: --color-border there, at a strength, over a clear track.
-const expected = (page: Page, mode: 'light' | 'dark', strength = 85) => page.evaluate(({ mode, strength }) => {
+// What the thumb and track should compute to in a mode: --color-border there, over a clear track.
+const expected = (page: Page, mode: 'light' | 'dark') => page.evaluate((mode) => {
   const probe = document.createElement('div')
   probe.dataset.theme = mode
-  probe.style.scrollbarColor = `${strength === 100 ? 'var(--color-border)' : `color-mix(in srgb, var(--color-border) ${strength}%, transparent)`} transparent`
+  probe.style.scrollbarColor = 'var(--color-border) transparent'
   document.body.append(probe)
   const value = getComputedStyle(probe).scrollbarColor
   probe.remove()
   return value
-}, { mode, strength })
+}, mode)
 
 test('the class keeps a classic scrollbar slim, and adds none where nothing overflows', async ({ page }) => {
   await open(page)
@@ -51,7 +51,7 @@ test('the class keeps a classic scrollbar slim, and adds none where nothing over
 })
 
 test('opting in changes the scrollbar of that element only', async ({ page }) => {
-  // The page's <pre>, inside the slim scroller, sets its own scrollbar colour, and must keep it.
+  // The <pre> inside the slim scroller sets its own scrollbar colour in a layer, as ui-sdk.css would, and must keep it.
   // Every computed property of every element that differs once the class is on. Sizes inside a slim scroller may
   // differ, because a slimmer bar leaves its content more room.
   const read = () => page.evaluate(() => [...document.querySelectorAll('html, body, body *')].map((element) => {
@@ -81,26 +81,10 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
-test('the thumb takes the full edge colour under the pointer and while focus is inside', async ({ page }) => {
-  await open(page, { theme: 'light' })
-  const [rest, full] = [await expected(page, 'light'), await expected(page, 'light', 100)]
-  expect(rest).not.toBe(full)
-  await page.mouse.move(0, 0)
-  expect(await colour(page, 'slim')).toBe(rest)
-  await page.locator('#slim').hover()
-  expect(await colour(page, 'slim')).toBe(full)
-  await page.mouse.move(0, 0)
-  expect(await colour(page, 'slim')).toBe(rest)
-  await page.locator('#nested').focus()
-  expect(await colour(page, 'slim')).toBe(full)
-})
-
 test('in forced colors the browser’s own scrollbar colours win, and the bar stays slim', async ({ page }) => {
   await open(page)
   expect(await colour(page, 'slim')).not.toBe('auto')
   await page.emulateMedia({ forcedColors: 'active' })
-  expect(await colour(page, 'slim')).toBe('auto')
-  await page.locator('#slim').hover()
   expect(await colour(page, 'slim')).toBe('auto')
   expect(await barWidth(page, 'slim')).toBeLessThan(await barWidth(page, 'plain'))
 })
