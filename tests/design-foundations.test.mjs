@@ -7,6 +7,8 @@ import PROJECTS from './fixtures/projects.json' with { type: 'json' }
 
 const dir = new URL('../language/', import.meta.url)
 const read = (file) => readFileSync(new URL(file, dir), 'utf8')
+// Every page the language ships, by its path under language/.
+const languagePages = () => [...readdirSync(dir), 'visualizations/dashboard.html'].filter((file) => file.endsWith('.html'))
 // Stylesheets the pages link, read as a page's <style>, so every page guard covers their rules too.
 const linkedSheets = ['feedback.css', 'conversation.css', 'tasks.css', 'scrollbar.css'].map((file) => [file, `<style>${read(file)}</style>`])
 
@@ -156,7 +158,7 @@ test('the radius guard catches a literal corner in a rule, an inline style, a lo
 })
 
 test('no page or the report stylesheet writes a literal corner radius', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   const sources = [...pages.map((page) => [page, read(page)]), ...linkedSheets, ['visualizations/report.css', `<style>${read('visualizations/report.css')}</style>`]]
   assert.deepEqual(sources.flatMap(([file, html]) => radiusLiterals(file, html)), [])
 })
@@ -209,7 +211,8 @@ const selectors = (list) => {
 // controls in one focus rule, by role. Each family names the pages that must copy it.
 const families = [
   { name: 'button and quiet action', pattern: /^(?:a)?\.btn\b|^\.quiet-action\b|^:where\(\.quiet-action\)/, pages: ['reference.html', 'docs.html', 'guide.html', 'product.html'] },
-  { name: 'segmented control', pattern: /^\.segmented\b/, pages: ['reference.html'] },
+  { name: 'segmented control', pattern: /^\.segmented\b/, pages: ['reference.html', 'visualizations/dashboard.html'] },
+  { name: 'stat tile', pattern: /^(?:a)?\.stat(?:-|\b)/, pages: ['visualizations/dashboard.html'] },
   { name: 'tabs', pattern: /^\.tab(?:list)?\b/, pages: ['reference.html'] },
   { name: 'navigation row', pattern: /^\.navlist\b/, pages: ['docs.html', 'guide.html', 'reference.html'] },
   { name: 'rail current section', pattern: /^:is\(\.rail, \.rail-specimen\)/, pages: ['docs.html'] },
@@ -246,7 +249,7 @@ const referenceTouchWidths = new Set([
 test('example pages copy the catalogue rules for the shared controls and components they use unchanged', () => {
   // The catalogue's rules include the stylesheets it links, such as feedback.css for the badge and the alert.
   const catalogue = new Set([read('components.html'), ...linkedSheets.map(([, html]) => html)].flatMap(copiedStyles).map(key))
-  for (const page of ['reference.html', 'docs.html', 'guide.html', 'product.html']) {
+  for (const page of ['reference.html', 'docs.html', 'guide.html', 'product.html', 'visualizations/dashboard.html']) {
     const rules = copiedStyles(read(page))
     for (const { name, pattern, pages } of families) {
       const copied = rules.filter(({ selector }) => pattern.test(selector))
@@ -346,7 +349,7 @@ test('the state guard catches a rail page that drops the current-section recipe'
 })
 
 test('example pages copy the state rules of every component variant their markup uses', () => {
-  assert.deepEqual(['reference.html', 'docs.html', 'guide.html', 'product.html'].flatMap((page) => missingStates(page, read(page))), [])
+  assert.deepEqual(['reference.html', 'docs.html', 'guide.html', 'product.html', 'visualizations/dashboard.html'].flatMap((page) => missingStates(page, read(page))), [])
 })
 
 // Viewport media queries use only the two named breakpoints, the desktop-only query, and the
@@ -374,7 +377,7 @@ test('the breakpoint guard reads range queries, and allows only the application 
 })
 
 test('pages and the report stylesheet use only the named breakpoints', () => {
-  const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'tasks.css', 'scrollbar.css', 'visualizations/report.css']
+  const files = [...languagePages(), 'feedback.css', 'conversation.css', 'tasks.css', 'scrollbar.css', 'visualizations/report.css']
   assert.deepEqual(files.flatMap((file) => offBreakpoints(file, read(file))), [])
 })
 
@@ -389,7 +392,7 @@ test('the nav heading guard catches a heading inside a nav ahead of the h1', () 
 })
 
 test('pages put no heading inside a nav ahead of their h1', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.deepEqual(pages.flatMap((file) => navHeadingsBeforeH1(file, read(file))), [])
 })
 
@@ -429,7 +432,7 @@ test('the depth guard reads every style block and both inline quote forms', () =
 })
 
 test('pages take depth from tokens.css: no literal shadow outside a focus ring or divider', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.ok(pages.includes('components.html') && pages.includes('reference.html'))
   assert.deepEqual([...pages.map((page) => [page, read(page)]), ...linkedSheets].flatMap(([file, html]) => shadowLiterals(file, html)), [])
 })
@@ -465,7 +468,7 @@ test('the focus guard catches a per-role ring colour or a hand-written ring, set
 })
 
 test('every focus ring is the one accent ring: no per-role ring colour or hand-written ring on any page or in tokens.css', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   const sources = [...pages.map((page) => [page, read(page)]), ...linkedSheets, ['tokens.css', `<style>${read('tokens.css')}</style>`]]
   assert.deepEqual(sources.flatMap(([file, html]) => focusColourDrift(file, html)), [])
 })
@@ -498,7 +501,7 @@ test('the rem guard catches a px font size, font shorthand, size token, padding,
 })
 
 test('type, spacing, and control sizes are rem on every page, in tokens.css, and in the report stylesheet', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   const sources = [
     ...pages.map((page) => [page, read(page)]),
     ...linkedSheets,
@@ -522,7 +525,7 @@ test('the selection-bar guard catches an inset leading-edge bar', () => {
 })
 
 test('no page marks a selected row with an inset accent bar', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.deepEqual([...pages.map((page) => [page, read(page)]), ...linkedSheets].flatMap(([file, html]) => selectionBars(file, html)), [])
 })
 
@@ -629,7 +632,7 @@ test('the raw-colour guard catches hex, colour functions, named colours, SVG col
 })
 
 test('no page or the report stylesheet writes a raw colour outside tokens.css', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   const sources = [...pages.map((page) => [page, read(page)]), ...linkedSheets, ['visualizations/report.css', `<style>${read('visualizations/report.css')}</style>`]]
   assert.deepEqual(sources.flatMap(([file, html]) => rawColours(file, html)), [])
 })
@@ -668,7 +671,7 @@ test('the hover guard catches a hover rule that reaches a disabled button, input
 })
 
 test('no hover rule on any page reaches a disabled control', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.deepEqual([...pages.map((page) => [page, read(page)]), ...linkedSheets].flatMap(([file, html]) => hoverOnDisabled(file, html)), [])
 })
 
@@ -721,7 +724,7 @@ test('the sticky-hover guard reads the CSS that the site scripts add to a genera
 })
 
 test('every painting hover rule on every page waits for a pointer that can hover', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.deepEqual([...pages.map((page) => [page, read(page)]), ...linkedSheets].flatMap(([file, html]) => stickyHover(file, html)), [])
   assert.deepEqual(sitePages().flatMap(([file, html]) => stickyHover(`site/${file}`, html)), [])
 })
@@ -895,7 +898,7 @@ test('the search-width guard catches a fixed-width search input', () => {
 })
 
 test('no search input has a fixed width', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html'))
+  const pages = languagePages()
   assert.deepEqual([...pages.map((page) => [page, read(page)]), ...linkedSheets].flatMap(([file, html]) => fixedSearchInputs(file, html)), [])
 })
 
@@ -918,6 +921,6 @@ test('the heading guard catches a mono heading and a ## mark', () => {
 })
 
 test('no page or site page sets an h1 to h6 or title rule in mono, or draws a ## mark', () => {
-  const pages = readdirSync(dir).filter((file) => file.endsWith('.html')).map((page) => [page, read(page)])
+  const pages = languagePages().map((page) => [page, read(page)])
   assert.deepEqual([...pages, ...linkedSheets, ...sitePages()].flatMap(([file, html]) => headingProblems(file, html)), [])
 })
