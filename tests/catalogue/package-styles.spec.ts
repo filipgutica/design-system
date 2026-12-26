@@ -367,7 +367,7 @@ const assistant = `<!doctype html><html lang="en"><head>
   </head><body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h8v12H4z"/></symbol></svg>
   <div class="side-panel-frame"><main><ol class="turns" aria-label="Conversation with Assistant">
-    <li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>09:38</time></div><div class="msg-body"><p>Short question?</p></div></div></li>
+    <li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>09:38</time></div><div class="msg-body"><p>Short question?</p></div><div class="turn-actions"><button class="quiet-action" type="button" aria-label="Copy message">${icon}</button></div></div></li>
     <li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>09:39</time></div><div class="msg-body"><p>Two files.</p>${linkCard('plan.md', 'aria-current="true"')}${linkCard(`${'a-long-file-name'.repeat(8)}.txt`)}</div><div class="turn-actions"><button class="quiet-action" type="button" aria-label="Copy message">${icon}</button></div></div></li></ol>
     ${toolbar('plain', '<textarea aria-label="Ask" rows="1"></textarea>')}
     ${toolbar('rich', field('rich', '<div class="cm-line">Ask</div>'), '<button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="false">Aa</button>')}
@@ -446,7 +446,8 @@ test('with only the package stylesheets, a link card is one link whose long name
 
 test('with only the package stylesheets, the actions of a turn show with the pointer or focus, always on touch, and move nothing', async ({ page: target, browser }) => {
   await openAssistant(target, 1600)
-  const shows = (on: Page) => on.locator('.turn-actions').evaluate((node) => {
+  const row = '.turn:not(.own) .turn-actions'
+  const shows = (on: Page) => on.locator(row).evaluate((node) => {
     node.getAnimations().forEach((animation) => animation.finish())
     return getComputedStyle(node).opacity === '1'
   })
@@ -458,17 +459,22 @@ test('with only the package stylesheets, the actions of a turn show with the poi
   await target.locator(text).hover()
   expect([await shows(target), await below()]).toEqual([true, start])
   await target.mouse.move(1590, 890)
-  await target.locator('.turn-actions button').focus()
+  await target.locator(`${row} button`).focus()
   expect(await shows(target)).toBe(true)
-  // A 16px icon in the middle of the button starts where the text does.
-  expect((await rect(target, text)).left - (await rect(target, '.turn-actions button')).left).toBe((28 - 16) / 2)
+  expect(await rect(target, `${row} svg`)).toMatchObject({ width: 16, height: 16, left: (await rect(target, text)).left })
+  expect(await target.locator(`${row} svg`).evaluate((svg) => getComputedStyle(svg).fill)).toBe('none')
 
   const context = await browser.newContext({ hasTouch: true, isMobile: true })
   const phone = await context.newPage()
-  await openAssistant(phone, 375)
+  await openAssistant(phone, 320)
+  await phone.locator('.side-panel').evaluate((panel) => panel.remove())
   expect(await shows(phone)).toBe(true)
-  expect(await rect(phone, '.turn-actions button')).toMatchObject({ width: 44, height: 44 })
-  expect((await rect(phone, text)).left - (await rect(phone, '.turn-actions button')).left).toBe((44 - 16) / 2)
+  const last = await rect(phone, `${row} button`)
+  expect(last).toMatchObject({ width: 44, height: 44 })
+  expect((await rect(phone, `${row} svg`)).left).toBe((await rect(phone, text)).left)
+  // The wide target stays inside the reader's own turn, and above what follows the last one.
+  expect((await rect(phone, '.turn.own .turn-actions button')).right).toBe((await rect(phone, '.turn.own .msg-body')).right)
+  expect(last.bottom).toBeLessThanOrEqual((await rect(phone, '#plain')).top)
   await context.close()
 })
 

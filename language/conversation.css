@@ -71,10 +71,13 @@
 @media (forced-colors: none) { .turn.own .author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 /* What the reader can do with a turn. The row keeps its place, so nothing moves when it shows. Each button's own room
-   around its icon goes outside, so the icon lines up with the text. */
-.turn-actions { --inset: calc((var(--control-sm) - 1rem) / -2); display: flex; gap: var(--space-1); margin-block: var(--space-1) calc(var(--space-4) * -1); margin-inline-start: var(--inset); }
-.turn.own .turn-actions { margin-inline: 0 var(--inset); }
+   around its icon goes outside, so the icon lines up with the text. The reader's own ends with the bubble, so a wide touch
+   target stays on the screen. The row reaches into the gap before the next turn, and never over what follows the last. */
+.turn-actions { display: flex; gap: var(--space-1); margin-block-start: var(--space-1); margin-inline-start: calc((var(--control-sm) - 1rem) / -2); }
+.turn:not(:last-child) .turn-actions { margin-block-end: calc(var(--space-4) * -1); }
+.turn.own .turn-actions { margin-inline-start: 0; }
 .turn-actions .quiet-action { width: var(--control-sm); height: var(--control-sm); padding: 0; }
+.turn-actions svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) {
   .turn-actions { transition: opacity var(--duration-fast) var(--ease-out); }
   .turn:not(:hover) > div > .turn-actions:not(:focus-within) { opacity: 0; }
