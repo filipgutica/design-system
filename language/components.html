@@ -703,7 +703,7 @@
   .app-sidebar ul.navlist + .navlist { margin-top: var(--space-6); }
   .app-sidebar-foot { padding: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
   .app-sidebar-foot > .quiet-action { justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: var(--row); padding-inline: var(--space-2); }
-  .app-sidebar-foot .face { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-well); font-size: var(--text-xs); }
+  .app-sidebar-foot .face { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--color-text) 16%, transparent); font-size: var(--text-xs); }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
