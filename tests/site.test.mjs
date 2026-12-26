@@ -215,6 +215,15 @@ test('Overview takes its version and exports from the build and package.json', (
   assert.throws(() => overviewPage({ pkg: { ...pkg, exports: { ...pkg.exports, './new.css': './new.css' } }, version: '9.9.9' }), /\.\/new\.css/)
 })
 
+test('Overview sends React apps to the React component library and its docs', () => {
+  const { main, rail } = overviewPage({ pkg, version: '9.9.9' })
+  const react = main.match(/<section class="doc-section" id="react".*?<\/section>/s)[0]
+  assert.match(react, />pnpm add @filipgutica\/react-ui</)
+  assert.match(react, /href="https:\/\/filipgutica\.github\.io\/react-ui\/"/)
+  assert.match(main, /<a href="#react">React<\/a>.*?<code>@filipgutica\/react-ui<\/code>/)
+  assert.match(rail.groups.flatMap(({ links }) => links).find(({ href }) => href === '#react').terms, /@filipgutica\/react-ui/)
+})
+
 test('Foundations lists every token in tokens.json once, with its role and former name', () => {
   const values = JSON.parse(read('dist/tokens.json')).themes['graphite-indigo']
   const source = JSON.parse(read('tokens/core.json'))

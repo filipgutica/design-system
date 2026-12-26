@@ -27,7 +27,7 @@ export const EXPORT_USES = {
 
 const PATHS = [
   { id: 'html', name: 'Plain HTML', who: 'A static page, a prototype, or an explainer', pkg: '@filipgutica/design-system', start: '<code>tokens.css</code>' },
-  { id: 'react', name: 'React', who: 'A React app', pkg: '@filipgutica/design-system', start: '<code>tokens.css</code> and <code>cssVar()</code>' },
+  { id: 'react', name: 'React', who: 'A React app', pkg: '@filipgutica/react-ui', start: 'Its components and two stylesheets' },
   { id: 'agents', name: 'Agents', who: 'Claude or Codex doing UI work for you', pkg: 'design-system plugin', start: 'The <code>design-system</code> skill' },
 ]
 
@@ -66,9 +66,30 @@ export const overviewPage = ({ pkg, version }) => {
 
   <section class="doc-section" id="react" aria-labelledby="react-title">
     <h2 id="react-title">React</h2>
-    <div class="alert"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><p>There is no React component library yet. Use the tokens and fonts, and copy each component’s markup and roles from <a href="components.html">Components</a>.</p></div>
-    ${command({ id: 'cmd-react', label: 'Install command for React', line: `pnpm add ${pkg.name}` })}
+    <p><a href="https://filipgutica.github.io/react-ui/"><code>@filipgutica/react-ui</code></a> is the React 19 component library built on this design system. Its docs show each component live, with its props and code to copy.</p>
+    ${command({ id: 'cmd-react', label: 'Install command for React', line: 'pnpm add @filipgutica/react-ui' })}
     ${source({ id: 'src-react', file: 'main.tsx', text: `
+import '@filipgutica/react-ui/tokens.css'
+import '@filipgutica/react-ui/styles.css'
+import { Button } from '@filipgutica/react-ui'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+const App = () => {
+  const [count, setCount] = useState(0)
+  return (
+    <Button onClick={() => setCount(count + 1)}>
+      Pressed {count} times
+    </Button>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(<App />)` })}
+    <p>For Inter and JetBrains Mono, or another theme, also install <code>${esc(pkg.name)}</code> and import its <code>fonts.css</code>, or a theme from <a href="themes.html">Themes</a> after <code>tokens.css</code>.</p>
+    <h3 id="react-tokens">Tokens only</h3>
+    <p>To build your own components instead, install the tokens and fonts alone, and copy each component’s markup and roles from <a href="components.html">Components</a>.</p>
+    ${command({ id: 'cmd-react-tokens', label: 'Install command for React tokens', line: `pnpm add ${pkg.name}` })}
+    ${source({ id: 'src-react-tokens', file: 'panel.tsx', text: `
 import '${pkg.name}/tokens.css'
 import '${pkg.name}/fonts.css'
 import { cssVar } from '${pkg.name}'
