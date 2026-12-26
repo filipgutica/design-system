@@ -320,7 +320,7 @@ test.describe('desktop', () => {
     // The tokens.css base scrolls the page smoothly under normal motion. The resize
     // fires after the hash change, which measures the jump again, and before the scroll arrives.
     // The viewport is tall enough that the page bottom clamps the jump, below the target's own landing.
-    await page.setViewportSize({ width: 1280, height: 2600 })
+    await page.setViewportSize({ width: 1280, height: 2700 })
     await page.goto(url)
     const startY = await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -338,7 +338,7 @@ test.describe('desktop', () => {
   test('many small resizes during a jump do not move its landing', async ({ page }) => {
     // Each 1px resize is within the tolerance alone. Measuring the landing again on each one would let it drift
     // 40px, and the jump would then hold the row after the reader scrolls away.
-    await page.setViewportSize({ width: 1280, height: 2600 })
+    await page.setViewportSize({ width: 1280, height: 2700 })
     await page.goto(url)
     await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -347,7 +347,7 @@ test.describe('desktop', () => {
     })
     // A frame between resizes delivers each one as its own resize event; without it they coalesce into one.
     for (let shrink = 1; shrink <= 40; shrink++) {
-      await page.setViewportSize({ width: 1280, height: 2600 - shrink })
+      await page.setViewportSize({ width: 1280, height: 2700 - shrink })
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
     }
     const settled = () => page.evaluate(async () => {
