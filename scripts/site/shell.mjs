@@ -206,7 +206,7 @@ export const railGroups = (groups) => groups.map(({ id, label, links }) => `    
 
 // The catalogue's rail groups: everything in the rail list before its empty state.
 const templateGroups = (template) => {
-  const list = between(template, '<nav class="rail-list" id="contents"', '<div class="find-empty"')
+  const list = between(template, '<nav class="rail-list scroll-slim" id="contents"', '<div class="find-empty"')
   return list.slice(list.indexOf('>') + 2, list.lastIndexOf('    <div class="find-empty"'))
 }
 
@@ -235,7 +235,7 @@ export const sitePage = ({ template, projects, current, title, rail, main, css =
   html = swap(html, templatePager(template), pager(current))
   if (rail) {
     html = swap(html, templateGroups(template), `${railGroups(rail.groups)}\n`)
-    html = swap(html, '<nav class="rail-list" id="contents" aria-label="Components">', `<nav class="rail-list" id="contents" aria-label="${esc(rail.label)}">`)
+    html = swap(html, '<nav class="rail-list scroll-slim" id="contents" aria-label="Components">', `<nav class="rail-list scroll-slim" id="contents" aria-label="${esc(rail.label)}">`)
     html = swap(html, triggerLabel, triggerLabel.replace('Components', esc(rail.label)))
     html = swap(html, drawerTitle, drawerTitle.replace('Components', esc(rail.label)))
     html = html.replaceAll('Find a component', `Find ${esc(rail.noun)}`)
@@ -258,7 +258,7 @@ export const sitePage = ({ template, projects, current, title, rail, main, css =
 }
 
 // The rail's name in a page, which the trigger and the drawer title repeat.
-const railLabel = (html) => html.match(/<nav class="rail-list" id="contents" aria-label="([^"]*)">/)[1]
+const railLabel = (html) => html.match(/<nav class="rail-list scroll-slim" id="contents" aria-label="([^"]*)">/)[1]
 
 /**
  * The shared parts of a page that must match components.html byte for byte: the first <style>,

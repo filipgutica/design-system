@@ -1,10 +1,10 @@
 // The names a page may already depend on: package exports, tokens, the classes and data attributes that the shipped
 // styles draw, and the component ids that links point to. tests/public-api.test.mjs compares them with a past release.
-// To write a release's fixture: node tests/public-api.mjs ds-v1.0.56 > tests/fixtures/public-api.json
+// To write the fixture of a release that ships every stylesheet in STYLES: node tests/public-api.mjs <tag> > tests/fixtures/public-api.json
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-export const STYLES = ['tokens.css', 'ui-sdk.css', 'feedback.css', 'conversation.css', 'components.html']
+export const STYLES = ['tokens.css', 'ui-sdk.css', 'feedback.css', 'conversation.css', 'scrollbar.css', 'components.html']
 
 const styleText = (file, text) => (file.endsWith('.html') ? [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, css]) => css).join('\n') : text)
 // Each rule's selector text: what stands before a "{", without comments, and not an at-rule.

@@ -36,6 +36,14 @@ test('every tasks.css rule is limited to a class of its own, and sets no shared 
   assert.deepEqual(Object.values(past.selectors).flat().filter((name) => own.test(name)), [])
 })
 
+test('every scrollbar.css rule is limited to .scroll-slim and its children, and sets no token', () => {
+  const css = read('language/scrollbar.css')
+  assert.deepEqual([...new Set(selectors(css).flatMap(alternatives))].sort(), ['.scroll-slim', ':where(.scroll-slim > *)'])
+  // Paint only: the class never makes an element scroll, reserves a gutter, or replaces a macOS overlay scrollbar.
+  assert.deepEqual([...new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([\w-]+)\s*:\s*[^;{}]+;/g)].map(([, name]) => name))].sort(), ['scrollbar-color', 'scrollbar-width'])
+  assert.deepEqual(Object.values(past.selectors).flat().filter((name) => name === '.scroll-slim'), [])
+})
+
 test('the opt-in check catches a bare element, a shared class, one stray alternative, and a token', () => {
   assert.deepEqual(strays('button { color: red }'), ['button'])
   assert.deepEqual(strays('.rows > li { gap: 0 }'), ['.rows > li'])

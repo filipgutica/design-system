@@ -9,7 +9,8 @@
    * Component catalogue. Plain HTML and CSS on tokens.css; no framework or build step.
    * components.md specifies each component; copy markup and styles from here. The conversation
    * components' rules live in conversation.css, the badge's and alert's in feedback.css, and the task
-   * components' in tasks.css; this page links them after this stylesheet.
+   * components' in tasks.css; this page links them after this stylesheet, with scrollbar.css, which paints the rail's
+   * slim scrollbar.
    *
    * Pinned states: the first specimen in each row is live. The others pin one state so it
    * renders without a pointer or keyboard: .is-hover, .is-active (pressed), and .is-focus
@@ -1178,6 +1179,7 @@
 <link rel="stylesheet" href="feedback.css">
 <link rel="stylesheet" href="conversation.css">
 <link rel="stylesheet" href="tasks.css">
+<link rel="stylesheet" href="scrollbar.css">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- The sample photo in the radio card previews. -->
@@ -1238,7 +1240,7 @@
     <div class="find"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" type="search" id="find" placeholder="Find a component" aria-label="Find a component" aria-describedby="find-count" autocomplete="off" spellcheck="false" aria-keyshortcuts="/"><kbd class="key" aria-hidden="true">/</kbd></div>
     <p class="sr-only" role="status" id="find-count"></p>
   </div>
-  <nav class="rail-list" id="contents" aria-label="Components">
+  <nav class="rail-list scroll-slim" id="contents" aria-label="Components">
     <div class="navlist" role="group" aria-labelledby="rail-overview">
       <span class="group-label" id="rail-overview">Overview</span>
       <ul><li><a href="#index" data-terms="by purpose overview index overview all components">By purpose</a></li></ul>
