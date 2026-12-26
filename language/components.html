@@ -692,7 +692,7 @@
   .app-sidebar.is-folded { width: 3.5rem; }
   .app-sidebar-head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-2); }
   .app-sidebar-head > .quiet-action { width: 2.5rem; color: var(--color-muted); }
-  .app-sidebar-head > .app-identity { flex: 1; font-weight: var(--weight-semibold); }
+  .app-sidebar-head > .app-identity { flex: 1; font-weight: var(--weight-semibold); line-height: 1; }
   .app-sidebar.is-folded > .app-sidebar-head { flex-direction: column; }
   .app-sidebar > nav { flex: 1; min-height: 0; padding: var(--space-1) var(--space-2); overflow: hidden auto; }
   .app-sidebar .navlist { width: 100%; }
@@ -706,12 +706,14 @@
   .app-sidebar-foot .face { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--color-text) 16%, transparent); font-size: var(--text-xs); }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row. */
-  @media (hover: hover) {
-    .app-sidebar.is-folded .navlist a:is(:hover, :focus-visible) { anchor-name: --rail-row; }
-    @supports (anchor-name: --rail-row) {
-      .app-sidebar.is-folded .navlist a:is(:hover, :focus-visible) > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; clip-path: none; translate: 0 -50%; border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); pointer-events: none; }
-    }
+  /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row.
+     The ::before spans the gap, so the pointer can move onto the name. */
+  @supports (anchor-scope: --rail-row) {
+    .app-sidebar .navlist a { anchor-name: --rail-row; anchor-scope: --rail-row; }
+    .app-sidebar.is-folded .navlist a > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; translate: 0 -50%; border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+    .app-sidebar.is-folded .navlist a > span::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: var(--space-3); }
+    .app-sidebar.is-folded .navlist a:focus-visible > span { clip-path: none; }
+    @media (hover: hover) { .app-sidebar.is-folded .navlist a:hover > span { clip-path: none; } }
   }
   @media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
   /* The app bar's frame: a phone-width screen top. conversation.css hides the bar above tablet width, so the frame shows it. */
