@@ -49,8 +49,11 @@ h2 { font-size: var(--text-lg); }
 .dashboard-plot .grid { stroke: var(--color-border-subtle); stroke-width: 1; }
 .dashboard-plot :is(.received, .received-marker) { stroke: var(--color-muted); }
 .dashboard-plot :is(.completed, .completed-marker) { stroke: var(--color-accent); }
-.dashboard-plot .received-marker { stroke-width: 10; stroke-linecap: square; }
+.dashboard-plot .received-marker { stroke-width: 4; stroke-linecap: square; }
 .dashboard-plot .completed-marker { stroke-width: 5; stroke-linecap: round; }
+/* The two marks straddle their shared point. The lines stay at the measured value. */
+.dashboard-plot .received-marker.tied { transform: translateY(-1.5%); }
+.dashboard-plot .completed-marker.tied { transform: translateY(1.5%); }
 .tick, .day, .end { position: absolute; white-space: nowrap; }
 .tick { right: calc(100% + var(--space-3)); translate: 0 50%; }
 .day { top: calc(100% + var(--space-2)); translate: -50%; }
@@ -174,6 +177,14 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
     const [first, second] = series.map(({ values }) => at(recorded(values).at(-1) ?? 0));
     const push = Math.max(0, 10 - Math.abs(first - second)) / 2;
     const ends = first >= second ? [first + push, second - push] : [first - push, second + push];
+    const marks = (key, values) => {
+      const points = plot(values, max);
+      return points.map((point, index) => {
+        if (!point) return '';
+        const tied = days[index].received === days[index].completed;
+        return `<path class="${key}-marker${tied ? ' tied' : ''}" d="${dot(point)}"></path>`;
+      }).join('');
+    };
     const dates = [0, Math.floor((days.length - 1) / 2), days.length - 1];
     const summary = series.map(({ name, values }) => {
       const known = recorded(values);
@@ -181,7 +192,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
     }).join(' ');
     return `<div class="dashboard-plot" role="img" aria-label="Jobs per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="${ticks.map((tick) => `M0 ${round(100 - at(tick))}H100`).join('')}"></path>
-${series.map(({ key, values }) => { const points = plot(values, max); return `<path class="${key}" d="${line(points)}"></path>${points.filter(Boolean).map((point) => `<path class="${key}-marker" d="${dot(point)}"></path>`).join('')}`; }).join('\n')}</svg>
+${series.map(({ key, values }) => `<path class="${key}" d="${line(plot(values, max))}"></path>${marks(key, values)}`).join('\n')}</svg>
 ${ticks.map((tick) => `<span class="tick" style="bottom: ${at(tick)}%">${tick.toLocaleString('en-US', { notation: 'compact' })}</span>`).join('')}
 ${dates.map((i) => `<span class="day" style="left: ${round((i / (days.length - 1)) * 100)}%">${days[i].label}</span>`).join('')}
 ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(ends[i])}%"><svg viewBox="0 0 8 8"><path class="${key}-marker" d="M4 4h0"></path></svg>${name}</span>`).join('')}</div>`;

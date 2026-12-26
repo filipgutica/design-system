@@ -224,13 +224,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
 }
 
 test('short histories keep the selected calendar, flag missing receipts and distinguish equal counts', async ({ page }) => {
+  await page.goto(dashboard)
   await withData(page, { received: [1, 1, 1, 1, 1, null, 1], completed: Array(7).fill(1) })
   await period(page, '28 days').click()
   expect.soft(await page.locator('#days tr').count()).toBe(28)
   expect.soft(await page.locator('.dashboard-plot').getAttribute('aria-label')).toContain('6 of 28 days recorded')
-  const width = (series: string) => page.locator(`.dashboard-plot .${series}-marker`).first()
-    .evaluate((mark) => parseFloat(getComputedStyle(mark).strokeWidth))
-  expect.soft(await width('received')).toBeGreaterThan(await width('completed'))
+  await page.setViewportSize({ width: 320, height: 800 })
+  const marks = (series: string) => page.locator(`.dashboard-plot > svg .${series}-marker`).evaluateAll((nodes) =>
+    nodes.map((node) => ({ x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y, size: parseFloat(getComputedStyle(node).strokeWidth) })))
+  const [first, next] = await marks('received')
+  const [other] = await marks('completed')
+  expect.soft(next.x - first.x).toBeGreaterThan(first.size)
+  expect.soft(Math.abs(first.y - other.y)).toBeGreaterThan((first.size + other.size) / 2)
   const link = page.getByRole('link', { name: 'Oct 6: no received data' })
   await expect(link).toBeVisible({ timeout: 1000 })
   await link.press('Enter')
