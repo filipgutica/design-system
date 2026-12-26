@@ -222,3 +222,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(3)
   })
 }
+
+test('short histories keep the selected calendar, flag missing receipts and distinguish equal counts', async ({ page }) => {
+  await withData(page, { received: [1, 1, 1, 1, 1, null, 1], completed: Array(7).fill(1) })
+  await period(page, '28 days').click()
+  expect.soft(await page.locator('#days tr').count()).toBe(28)
+  expect.soft(await page.locator('.dashboard-plot').getAttribute('aria-label')).toContain('6 of 28 days recorded')
+  const width = (series: string) => page.locator(`.dashboard-plot .${series}-marker`).first()
+    .evaluate((mark) => parseFloat(getComputedStyle(mark).strokeWidth))
+  expect.soft(await width('received')).toBeGreaterThan(await width('completed'))
+  const link = page.getByRole('link', { name: 'Oct 6: no received data' })
+  await expect(link).toBeVisible({ timeout: 1000 })
+  await link.press('Enter')
+  await expect(page.locator('#day-2026-10-06')).toBeFocused()
+})

@@ -49,8 +49,8 @@ h2 { font-size: var(--text-lg); }
 .dashboard-plot .grid { stroke: var(--color-border-subtle); stroke-width: 1; }
 .dashboard-plot :is(.received, .received-marker) { stroke: var(--color-muted); }
 .dashboard-plot :is(.completed, .completed-marker) { stroke: var(--color-accent); }
-.dashboard-plot .received-marker { stroke-width: 5; stroke-linecap: square; }
-.dashboard-plot .completed-marker { stroke-width: 7; stroke-linecap: round; }
+.dashboard-plot .received-marker { stroke-width: 10; stroke-linecap: square; }
+.dashboard-plot .completed-marker { stroke-width: 5; stroke-linecap: round; }
 .tick, .day, .end { position: absolute; white-space: nowrap; }
 .tick { right: calc(100% + var(--space-3)); translate: 0 50%; }
 .day { top: calc(100% + var(--space-2)); translate: -50%; }
@@ -119,9 +119,13 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   const START = '2026-10-01';
   const RECEIVED = [44, 47, 35, 22, 40, 50, 48, 45, 52, 39, 25, 43, 55, 51, 46, 49, 38, 24, 41, 53, 51, 48, 55, 52, 21, 44, 58, 50];
   const COMPLETED = [42, 44, 33, 20, 38, 46, 45, 43, 48, 36, 24, 40, 51, 48, 41, 45, 36, 20, 38, 49, 47, 43, null, null, 0, null, 36, null];
-  const DAYS = RECEIVED.map((received, i) => {
+  // Pad the oldest end of short histories, keeping START attached to the first input.
+  const history = Math.max(RECEIVED.length, COMPLETED.length);
+  const padding = Math.max(0, 28 - history);
+  const DAYS = Array.from({ length: history + padding }, (_, index) => {
+    const i = index - padding;
     const date = new Date(Date.parse(START) + i * 86_400_000);
-    return { id: `day-${date.toISOString().slice(0, 10)}`, label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), year: date.getUTCFullYear(), received, completed: COMPLETED[i] };
+    return { id: `day-${date.toISOString().slice(0, 10)}`, label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), year: date.getUTCFullYear(), received: RECEIVED[i] ?? null, completed: COMPLETED[i] ?? null };
   });
   const count = (value) => value.toLocaleString('en-US');
   // The short range, such as "Oct 22–28, 2026", naming the second month or the first year only when they differ.
@@ -185,7 +189,9 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
 
   // Only the days that differ from a normal one, each a link to its row in Daily counts.
   const checks = (days) => [
-    ['No completion data', 'no completion data', days.filter((day) => day.completed === null)],
+    ['No data', 'no data', days.filter((day) => day.received === null && day.completed === null)],
+    ['No received data', 'no received data', days.filter((day) => day.received === null && day.completed !== null)],
+    ['No completion data', 'no completion data', days.filter((day) => day.completed === null && day.received !== null)],
     ['No jobs completed', 'no jobs completed', days.filter((day) => day.completed === 0 && day.received > 0)],
   ].filter(([, , found]) => found.length).map(([title, reason, found]) => `<dt>${title}</dt><dd>${found.map((day) => `<a href="#${day.id}" aria-label="${day.label}: ${reason}">${day.label}</a>`).join('')}</dd>`).join('\n') || '<dt>None</dt>';
   const cell = (value) => (value === null ? '<td class="missing">No data</td>' : `<td>${count(value)}</td>`);
