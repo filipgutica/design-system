@@ -368,7 +368,7 @@ const assistant = `<!doctype html><html lang="en"><head>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h8v12H4z"/></symbol></svg>
   <div class="side-panel-frame"><main><ol class="turns" aria-label="Conversation with Assistant">
     <li class="turn own"><div><div class="msg-head"><span class="author">You</span><time>09:38</time></div><div class="msg-body"><p>Short question?</p></div></div></li>
-    <li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>09:39</time></div><div class="msg-body"><p>Two files.</p>${linkCard('plan.md', 'aria-current="true"')}${linkCard(`${'a-long-file-name'.repeat(8)}.txt`)}</div></div></li></ol>
+    <li class="turn"><span class="avatar" aria-hidden="true">A</span><div><div class="msg-head"><span class="author">Assistant</span><time>09:39</time></div><div class="msg-body"><p>Two files.</p>${linkCard('plan.md', 'aria-current="true"')}${linkCard(`${'a-long-file-name'.repeat(8)}.txt`)}</div><div class="turn-actions"><button class="quiet-action" type="button" aria-label="Copy message">${icon}</button></div></div></li></ol>
     ${toolbar('plain', '<textarea aria-label="Ask" rows="1"></textarea>')}
     ${toolbar('rich', field('rich', '<div class="cm-line">Ask</div>'), '<button class="quiet-action format-toggle" type="button" aria-label="Formatting" aria-expanded="false">Aa</button>')}
     <div style="height: 200vh"></div></main>
@@ -442,6 +442,34 @@ test('with only the package stylesheets, a link card is one link whose long name
   expect((await hovered(0)).fill).toBe(current.fill)
   expect(await hovered(1)).toMatchObject({ line: 'none' })
   expect((await look(1)).fill).not.toBe(long.fill)
+})
+
+test('with only the package stylesheets, the actions of a turn show with the pointer or focus, always on touch, and move nothing', async ({ page: target, browser }) => {
+  await openAssistant(target, 1600)
+  const shows = (on: Page) => on.locator('.turn-actions').evaluate((node) => {
+    node.getAnimations().forEach((animation) => animation.finish())
+    return getComputedStyle(node).opacity === '1'
+  })
+  const text = '.turn:not(.own) .msg-body p'
+  const below = async () => (await rect(target, '#plain')).top
+  await target.mouse.move(1590, 890)
+  const start = await below()
+  expect(await shows(target)).toBe(false)
+  await target.locator(text).hover()
+  expect([await shows(target), await below()]).toEqual([true, start])
+  await target.mouse.move(1590, 890)
+  await target.locator('.turn-actions button').focus()
+  expect(await shows(target)).toBe(true)
+  // A 16px icon in the middle of the button starts where the text does.
+  expect((await rect(target, text)).left - (await rect(target, '.turn-actions button')).left).toBe((28 - 16) / 2)
+
+  const context = await browser.newContext({ hasTouch: true, isMobile: true })
+  const phone = await context.newPage()
+  await openAssistant(phone, 375)
+  expect(await shows(phone)).toBe(true)
+  expect(await rect(phone, '.turn-actions button')).toMatchObject({ width: 44, height: 44 })
+  expect((await rect(phone, text)).left - (await rect(phone, '.turn-actions button')).left).toBe((44 - 16) / 2)
+  await context.close()
 })
 
 test('with only the package stylesheets, the composer’s toolbar row sits under the text, and wraps at 320px with Send at the end', async ({ page: target }) => {

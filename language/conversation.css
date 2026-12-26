@@ -70,6 +70,16 @@
    fill, so the name shows there. */
 @media (forced-colors: none) { .turn.own .author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
+/* What the reader can do with a turn. The row keeps its place, so nothing moves when it shows. Each button's own room
+   around its icon goes outside, so the icon lines up with the text. */
+.turn-actions { --inset: calc((var(--control-sm) - 1rem) / -2); display: flex; gap: var(--space-1); margin-block: var(--space-1) calc(var(--space-4) * -1); margin-inline-start: var(--inset); }
+.turn.own .turn-actions { margin-inline: 0 var(--inset); }
+.turn-actions .quiet-action { width: var(--control-sm); height: var(--control-sm); padding: 0; }
+@media (hover: hover) {
+  .turn-actions { transition: opacity var(--duration-fast) var(--ease-out); }
+  .turn:not(:hover) > div > .turn-actions:not(:focus-within) { opacity: 0; }
+}
+
 /* ---------- Message body ---------- */
 /* The host renders the stored Markdown to HTML, with no raw HTML and no images, and these rules draw it. Blocks sit
    --space-2 apart, inside a list item or a quote --space-1. :where keeps the resets below the spacing rules. */
