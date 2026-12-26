@@ -3,7 +3,7 @@
 // Every value comes from the theme files and dist/tokens.json. Each preview carries all of its theme's
 // resolved tokens: the tokens that follow the hue resolve on :root, so setting the hue on an element
 // alone would leave the default theme's accent below it.
-import { themeChecks } from '../../theme-mapper/engine.js'
+import { passes, themeChecks } from '../../theme-mapper/engine.js'
 import { esc, stackedTablesCss } from './shell.mjs'
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`
@@ -35,7 +35,7 @@ const frame = ({ id, name }, mode, label) => `<figure class="theme-frame" data-t
       </figure>`
 
 const result = (value, min) => {
-  const pass = value >= min
+  const pass = passes(value, min)
   return `<div><span class="result ${pass ? 'pass' : 'fail'}">${icon(pass ? 'check' : 'alert')}${pass ? 'Pass' : 'Fail'}</span><span class="ratio">${value.toFixed(2)}:1</span></div>`
 }
 const checkTable = ({ id, name }, checks) => `<table class="checks stack" aria-label="${esc(name)} contrast checks" data-checks="${id}">
@@ -46,12 +46,21 @@ const checkTable = ({ id, name }, checks) => `<table class="checks stack" aria-l
       </tbody>
     </table>`
 
+// The checks fold into one line when every one passes in both modes. A failure is counted there and opens them.
+const contrast = (theme, checks) => {
+  const failed = checks.filter(({ min, light, dark }) => !passes(light, min) || !passes(dark, min)).length
+  return `<details class="contrast"${failed ? ' open' : ''}>
+      <summary><h3><span class="sr-only">${esc(theme.name)} </span>Contrast</h3> <span class="muted">${checks.length} checks in light and dark</span> <span class="result ${failed ? 'fail' : 'pass'}">${icon(failed ? 'alert' : 'check')}${failed ? `${failed} failed` : 'All pass'}</span>${icon('chevron-down')}</summary>
+      ${checkTable(theme, checks)}
+    </details>`
+}
+
 const same = (defaultTheme) => `<span class="muted">Same as ${esc(defaultTheme.name)}</span>`
 const fontName = (stack) => stack.match(/^"([^"]+)"/)?.[1] ?? stack.split(',')[0]
 
 // A theme's own neutrals, as swatches for each mode: the page, the raised surface, the edge, and the text.
 const SWATCHES = ['color-bg', 'color-surface-raised', 'color-border', 'color-text']
-const neutrals = (theme) => MODES.map(([mode, label]) => `<span class="hue"><span class="swatches">${SWATCHES.map((name) => `<i class="chip" aria-hidden="true"><i style="background:${theme.neutrals[mode][name]}"></i></i>`).join('')}</span>${label}</span>`).join('')
+const neutrals = (theme) => MODES.map(([mode, label]) => `<span class="hue"><span class="swatches">${SWATCHES.map((name) => `<i class="swatch" aria-hidden="true"><i style="background:${theme.neutrals[mode][name]}"></i></i>`).join('')}</span>${label}</span>`).join('')
 
 // The default theme names its fonts; another theme names them only when it brings its own. Neutrals likewise.
 const inputs = (theme, defaultTheme, values) => {
@@ -60,7 +69,7 @@ const inputs = (theme, defaultTheme, values) => {
     : same(defaultTheme)
   return `<dl class="inputs">
       <dt>Hue</dt>
-      <dd>${MODES.map(([mode, label]) => `<span class="hue"><i class="chip" aria-hidden="true"><i data-theme-id="${theme.id}" data-mode="${mode}"></i></i>${label} <code>${theme.hue[mode]}</code></span>`).join('')}</dd>
+      <dd>${MODES.map(([mode, label]) => `<span class="hue"><i class="swatch" aria-hidden="true"><i data-theme-id="${theme.id}" data-mode="${mode}"></i></i>${label} <code>${theme.hue[mode]}</code></span>`).join('')}</dd>
       <dt>Neutrals</dt>
       <dd>${theme.neutrals ? neutrals(theme) : theme.id === defaultTheme.id ? '<span class="muted">Core</span>' : same(defaultTheme)}</dd>
       <dt>Fonts</dt>
@@ -75,8 +84,7 @@ const themeSection = (theme, defaultTheme, values) => `  <section class="theme" 
     <div class="frames">
       ${MODES.map(([mode, label]) => frame(theme, mode, label)).join('\n      ')}
     </div>
-    <h3>Contrast</h3>
-    ${checkTable(theme, themeChecks(values))}
+    ${contrast(theme, themeChecks(values))}
   </section>`
 
 const command = ({ id, label, line }) => `<div class="code command compact"><pre tabindex="0" role="region" aria-label="${esc(label)}"><code id="${id}"><span class="line"><span>${esc(line)}</span></span></code></pre><button class="quiet-action copy" type="button" data-copy="${id}" aria-label="Copy ${esc(label.toLowerCase())}">${icon('copy')}</button></div>`
@@ -123,13 +131,13 @@ const CSS = `
   .inputs dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); align-items: center; }
   .hue { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
   .hue code { font-size: var(--text-xs); }
-  /* The fill takes the theme's hue; the outline stays the page's, so both chips draw the same edge. */
-  .chip { display: grid; flex: none; width: 1.5rem; height: 1.5rem; overflow: hidden; border-radius: var(--radius-inline); }
-  .chip > i { grid-area: 1 / 1; background: var(--color-accent); }
+  /* The fill takes the theme's hue; the outline stays the page's, so both swatches draw the same edge. */
+  .swatch { display: grid; flex: none; width: 1.5rem; height: 1.5rem; overflow: hidden; border-radius: var(--radius-inline); }
+  .swatch > i { grid-area: 1 / 1; background: var(--color-accent); }
   .swatches { display: inline-flex; }
-  .swatches .chip:not(:first-child) { margin-inline-start: -0.375rem; }
+  .swatches .swatch:not(:first-child) { margin-inline-start: -0.375rem; }
   .theme-pick { max-width: 20rem; }
-  .chip::after { content: ""; grid-area: 1 / 1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+  .swatch::after { content: ""; grid-area: 1 / 1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
   .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
   .theme-frame { display: grid; gap: var(--space-4); align-content: start; margin: 0; padding: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
   .frame-label { display: flex; flex-wrap: wrap; gap: var(--space-2); font: var(--weight-regular) var(--text-xs) / 1.3 var(--font-mono); color: var(--color-muted); }
@@ -140,6 +148,14 @@ const CSS = `
   .spec-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: start; gap: var(--space-3) var(--space-6); }
   .spec-stack { display: grid; gap: var(--space-3); }
   .theme-frame .code { margin: 0; }
+  .contrast { border-top: 1px solid var(--color-border-subtle); }
+  .contrast > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: var(--control-touch); padding-block: var(--space-3); border-radius: var(--radius-inline); list-style: none; cursor: pointer; font-size: var(--text-sm); }
+  .contrast > summary::-webkit-details-marker { display: none; }
+  .contrast h3 { margin: 0; }
+  .contrast > summary > .muted { grid-row: 2; }
+  .contrast > summary > :is(.result, .icon) { grid-row: 1 / span 2; }
+  .contrast > summary > .icon { flex: none; color: var(--color-muted); }
+  .contrast[open] > summary > .icon { rotate: 180deg; }
   .checks { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-sm); }
   .checks .c-mode { width: 10rem; }
   .checks th, .checks td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border-subtle); text-align: left; vertical-align: top; }

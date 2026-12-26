@@ -134,11 +134,12 @@
 
 /* ---------- Hover toolbar ---------- */
 /* A floating strip at the row's top right. Its buttons sit 4px inside its outer edge, so their corners are the
-   strip's 12px minus 4px. It shows on hover or focus within, and never on a touch screen. */
+   strip's 12px minus 4px. It shows on hover or focus within. At tablet width only keyboard focus shows it, below the
+   message (see Tablet and phone); a wider touch screen never shows it. */
 .msg-tools { position: absolute; top: -0.875rem; right: var(--space-2); z-index: 2; display: flex; gap: 0.125rem; padding: calc(var(--space-1) - 1px); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); opacity: 0; pointer-events: none; }
-.msg:focus-within > .msg-tools { opacity: 1; pointer-events: auto; }
-@media (hover: hover) { .msg:hover > .msg-tools { opacity: 1; pointer-events: auto; } }
-@media (hover: none) { .msg-tools { display: none; } }
+@media (width > 800px) { .msg:focus-within > .msg-tools { opacity: 1; pointer-events: auto; } }
+@media (width > 800px) and (hover: hover) { .msg:hover > .msg-tools { opacity: 1; pointer-events: auto; } }
+@media (width > 800px) and (hover: none) { .msg-tools { display: none; } }
 /* Loads after the quiet action's and the overflow menu's rules, so at the same specificity as
    .overflow > .quiet-action the More trigger takes the strip's size too. */
 .msg-tools .quiet-action { width: 1.5rem; height: 1.5rem; padding: 0; border-radius: var(--radius-inline); }
@@ -350,8 +351,15 @@ a.row-text:focus-visible { outline: none; }
 
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 800px) {
-  /* Touch: the hover toolbar never shows; a tap opens the thread, whose header holds More. */
-  .msg-tools { display: none; }
+  /* A tap opens the thread, whose header holds More, so neither a tap nor hover shows the toolbar. It stays in the Tab
+     order, transparent at the message's foot, and keyboard focus in the row brings it into the flow there. It wraps when
+     large text leaves too little room. A press on
+     one of its buttons ends :focus-visible, so :focus-within and :active hold it open until the click lands. An open
+     More menu may lie outside the row, so its trigger holds it open too. A tapped text field is always :focus-visible,
+     so fields do not count. */
+  .msg-tools { grid-column: 2; inset: auto auto 0 0; justify-self: start; flex-wrap: wrap; max-width: 100%; margin-top: var(--space-2); }
+  .msg:has(:focus-visible:not(input, textarea, [contenteditable])) > .msg-tools, .msg-tools:is(:focus-within, :active, :has([aria-expanded="true"])) { position: static; opacity: 1; pointer-events: auto; }
+  .msg-tools .quiet-action { width: var(--control-touch); height: var(--control-touch); }
   /* A list row and the answered summary are touch targets. */
   .rows > li { min-height: var(--control-touch); }
   .answered > summary { min-height: var(--control-touch); align-items: center; }

@@ -32,7 +32,7 @@ export const foundationGroups = ({ source, values }) => {
 // columns render on literal surfaces, whatever the page's own appearance.
 const specimen = ({ name, value, plate }) => {
   const v = esc(value)
-  if (name.startsWith('color-')) return `<i class="chip" style="background:${v}" aria-hidden="true"></i>`
+  if (name.startsWith('color-')) return `<i class="swatch" style="background:${v}" aria-hidden="true"></i>`
   if (name.startsWith('shadow-')) return `<i class="tile" style="--plate:${esc(plate)};box-shadow:${v}" aria-hidden="true"></i>`
   if (name.startsWith('radius-')) return `<i class="corner" style="border-top-left-radius:min(${v}, 24px)" aria-hidden="true"></i>`
   if (name.startsWith('space-')) return `<i class="bar" style="width:${v}" aria-hidden="true"></i>`
@@ -72,26 +72,35 @@ export const foundationsPage = ({ source, values, renames, version, packageName 
   const plate = { light: values.light['color-surface-raised'], dark: values.dark['color-surface-raised'] }
 
   const cell = (name, mode) => `<span class="value">${specimen({ name, value: values[mode][name], plate: plate[mode] })}<code>${valueText(name, values[mode][name])}</code></span>`
-  const row = (name, group) => {
+  const same = (name) => values.light[name] === values.dark[name]
+  // A table whose every value holds in both modes has one value column, and its heading says so once.
+  const valueCells = (name, uniform) => (uniform
+    ? `<td data-label="Value"><div>${cell(name, 'light')}</div></td>`
+    : `<td data-label="Light"><div>${cell(name, 'light')}</div></td>
+        <td data-label="Dark"><div>${same(name) ? '<span class="same">Same as light</span>' : cell(name, 'dark')}</div></td>`)
+  const row = (name, group, uniform) => {
     const was = formerly.get(name)
     return `<tr data-terms="${esc(tokenTerms({ name, group, values, formerly }))}">
         <th scope="row"><div class="token"><code class="name">${breakableName(name)}</code><button class="quiet-action copy" type="button" data-copy-token="var(--${name})" aria-label="Copy var(--${name})" hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-result" hidden></span></button>${was ? `<span class="was">Formerly <code>${was}</code></span>` : ''}</div></th>
-        <td data-label="Light"><div>${cell(name, 'light')}</div></td>
-        <td data-label="Dark"><div>${values.light[name] === values.dark[name] ? '<span class="same">Same as light</span>' : cell(name, 'dark')}</div></td>
+        ${valueCells(name, uniform)}
         <td data-label="Role"><div>${inlineCode(group.roles[name])}</div></td>
       </tr>`
   }
-  const sections = groups.map((group) => `  <section class="token-group" id="${group.id}" aria-labelledby="${group.id}-title" data-group>
+  const sections = groups.map((group) => {
+    const names = Object.keys(group.tokens)
+    const uniform = names.every(same)
+    return `  <section class="token-group" id="${group.id}" aria-labelledby="${group.id}-title" data-group>
     <header class="layer-head"><h2 id="${group.id}-title">${esc(group.title)}</h2>${group.identity ? '<span class="badge">Identity</span>' : ''}</header>
     <p class="group-note">${inlineCode(group.note)}</p>
-    <table class="tokens stack" aria-labelledby="${group.id}-title">
-      <colgroup><col class="c-token"><col class="c-value"><col class="c-value"><col></colgroup>
-      <thead><tr><th scope="col">Token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Role</th></tr></thead>
+    <table class="tokens stack${uniform ? ' uniform' : ''}" aria-labelledby="${group.id}-title">
+      <colgroup><col class="c-token"><col class="c-value">${uniform ? '' : '<col class="c-value">'}<col></colgroup>
+      <thead><tr><th scope="col">Token</th>${uniform ? '<th scope="col" class="modes">Both modes</th>' : '<th scope="col">Light</th><th scope="col">Dark</th>'}<th scope="col">Role</th></tr></thead>
       <tbody>
-      ${Object.keys(group.tokens).map((name) => row(name, group)).join('\n      ')}
+      ${names.map((name) => row(name, group, uniform)).join('\n      ')}
       </tbody>
     </table>
-  </section>`).join('\n\n')
+  </section>`
+  }).join('\n\n')
 
   const main = `  <section class="intro" aria-labelledby="title">
     <h1 id="title">Foundations</h1>
@@ -153,15 +162,22 @@ const FOUNDATIONS_CSS = `
   .family { display: inline-block; max-width: 100%; }
   .value:has(.family) { flex-direction: column; }
   .same { color: var(--color-muted); }
-  .chip { flex: none; width: 1.25rem; height: 1.25rem; border-radius: var(--radius-inline); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+  .swatch { flex: none; width: 1.25rem; height: 1.25rem; border-radius: var(--radius-inline); box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
   .tile { flex: none; width: 2rem; height: 1.5rem; border-radius: var(--radius-inline); background: var(--plate); }
   .corner { flex: none; width: 1.5rem; height: 1.5rem; border-top: 2px solid var(--color-muted); border-left: 2px solid var(--color-muted); }
   .bar { flex: none; height: 0.5rem; margin-top: 0.3rem; border-radius: 2px; background: var(--color-accent); }
   .height { flex: none; width: 0.5rem; border-radius: 2px; background: var(--color-accent); }
   .sample { flex: none; min-width: 1.5rem; line-height: 1; color: var(--color-text); }
   .find-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  @media (forced-colors: active) { .chip { forced-color-adjust: none; } }
-${stackedTablesCss(STACK_BELOW)}`
+  @media (forced-colors: active) { .swatch { forced-color-adjust: none; } }
+${stackedTablesCss(STACK_BELOW)}
+  /* Stacked, the column headings hide. A uniform table keeps Both modes above its rows. */
+  @media (max-width: ${STACK_BELOW}) {
+    table.uniform thead { display: block; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    table.uniform thead tr { padding: 0 0 var(--space-2); }
+    table.uniform thead th:not(.modes) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+`
 
 // Find also filters the token rows, so a query shows the matching tokens in place. The page hands the
 // shell its scope (see the Find comment in components.html): the rows a query keeps, the rail links
