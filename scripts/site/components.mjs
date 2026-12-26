@@ -7,7 +7,7 @@ import { SITE_URL, between, esc } from './shell.mjs'
  * group it sits in), and one-line purpose.
  */
 export const catalogueComponents = (template) => {
-  const rail = between(template, '<nav class="rail-list" id="contents"', '<div class="find-empty"')
+  const rail = between(template, '<nav class="rail-list scroll-slim" id="contents"', '<div class="find-empty"')
   const groupOf = new Map([...rail.matchAll(/<span class="group-label" id="rail-[\w-]+">([^<]+)<\/span>\n\s*([^\n]+)/g)]
     .flatMap(([, group, links]) => [...links.matchAll(/<a href="#([\w-]+)"/g)].map(([, id]) => [id, group])))
   const components = [...template.matchAll(/<section class="component" id="([\w-]+)" data-layer="(\w+)"[^>]*>\n {4}<header><h3 id="[\w-]+">([^<]+)<\/h3>.*\n {4}<p class="purpose">([^<]+)<\/p>/g)]

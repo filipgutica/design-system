@@ -21,7 +21,7 @@ export const EXPORT_USES = {
   './theme-builder': '<code>themeCss()</code>: a theme file (W3C Design Tokens) as the CSS to load after <code>tokens.css</code>, the same CSS the shipped themes come from; <code>parseTheme()</code> lists a file’s problems',
   './fonts.css': 'Inter and JetBrains Mono, self-hosted',
   './fonts/*': 'The font files',
-  './language/*': 'The spec, decisions, catalogue, and templates, and three stylesheets to load after <code>tokens.css</code>: <code>language/feedback.css</code>, the badge and the alert, <code>language/conversation.css</code>, the conversation components, and <code>language/tasks.css</code>, the task components',
+  './language/*': 'The spec, decisions, catalogue, and templates, and four stylesheets to load after <code>tokens.css</code>: <code>language/feedback.css</code>, the badge and the alert, <code>language/conversation.css</code>, the conversation components, <code>language/tasks.css</code>, the task components, and <code>language/scrollbar.css</code>, an opt-in slim scrollbar',
   './package.json': 'Package metadata',
 }
 

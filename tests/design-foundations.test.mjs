@@ -8,7 +8,7 @@ import PROJECTS from './fixtures/projects.json' with { type: 'json' }
 const dir = new URL('../language/', import.meta.url)
 const read = (file) => readFileSync(new URL(file, dir), 'utf8')
 // Stylesheets the pages link, read as a page's <style>, so every page guard covers their rules too.
-const linkedSheets = ['feedback.css', 'conversation.css', 'tasks.css'].map((file) => [file, `<style>${read(file)}</style>`])
+const linkedSheets = ['feedback.css', 'conversation.css', 'tasks.css', 'scrollbar.css'].map((file) => [file, `<style>${read(file)}</style>`])
 
 test('the foundations catalogue shows every token that tokens.css defines', () => {
   const lightRoot = read('tokens.css').match(/^:root \{([\s\S]*?)^\}/m)[1]
@@ -374,7 +374,7 @@ test('the breakpoint guard reads range queries, and allows only the application 
 })
 
 test('pages and the report stylesheet use only the named breakpoints', () => {
-  const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'tasks.css', 'visualizations/report.css']
+  const files = [...readdirSync(dir).filter((file) => file.endsWith('.html')), 'feedback.css', 'conversation.css', 'tasks.css', 'scrollbar.css', 'visualizations/report.css']
   assert.deepEqual(files.flatMap((file) => offBreakpoints(file, read(file))), [])
 })
 
@@ -673,7 +673,7 @@ test('no hover rule on any page reaches a disabled control', () => {
 })
 
 // A touch screen keeps :hover on the last element tapped, so a hover fill would stay behind after a
-// tap. Every :hover rule that paints (a background, shadow, border, outline, or text colour, or a custom
+// tap. Every :hover rule that paints (a background, shadow, border, outline, or text colour, a scrollbar colour, or a custom
 // property, which a painting declaration such as box-shadow: var(--depth) can read) sits in an
 // @media query that needs (hover: hover) in every comma branch, the same way forced colors is read above.
 // The scan covers the language pages and the generated site pages. An exception names its page and
@@ -681,7 +681,7 @@ test('no hover rule on any page reaches a disabled control', () => {
 const hoverExceptions = new Map([
   // ['page.html selector', 'reason'],
 ])
-const paints = /(?:^|;\s*)(?:--[\w-]+|background(?:-color|-image)?|box-shadow|color|outline(?:-color)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?)\s*:/
+const paints = /(?:^|;\s*)(?:--[\w-]+|background(?:-color|-image)?|box-shadow|color|outline(?:-color)?|scrollbar-color|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?)\s*:/
 const hoverCapable = /^\(\s*hover\s*(?::\s*hover\s*)?\)$/
 const stickyHover = (file, html) => perSelector(cssRules(html))
   .filter(({ context, selector, body }) => /:hover\b/.test(selector) && paints.test(body) && !requiredIn(hoverCapable, context))
@@ -691,7 +691,7 @@ const stickyHover = (file, html) => perSelector(cssRules(html))
 test('the sticky-hover guard catches a painting hover rule outside @media (hover: hover)', () => {
   const planted = `<style>.chip:hover { background: red } .link:hover { text-decoration: underline; border-radius: 0 }
     .row:is(:hover, .is-hover) { color: red } .btn.is-hover { background: red }
-    .edge:hover { border: 1px solid red } .side:hover { border-top: 1px solid red } .ring:hover { outline: 2px solid red }
+    .edge:hover { border: 1px solid red } .side:hover { border-top: 1px solid red } .ring:hover { outline: 2px solid red } .pane:hover { scrollbar-color: red transparent }
     @media (hover: hover) { .ok:hover { background: red } } @media (hover:hover) { .tight:hover { background: red } }
     @media (hover: hover) and ((max-width: 800px) or (pointer: fine)) { .nested:hover { background: red } }
     @media ((hover: hover) and (pointer: fine)) { .grouped:hover { background: red } }
@@ -705,7 +705,7 @@ test('the sticky-hover guard catches a painting hover rule outside @media (hover
     @media (forced-colors: active) { .fc:hover { border-color: red } }</style>`
   assert.deepEqual(stickyHover('planted.html', planted), [
     'planted.html .chip:hover', 'planted.html .row:is(:hover, .is-hover)', 'planted.html .edge:hover', 'planted.html .side:hover',
-    'planted.html .ring:hover', 'planted.html .garbage:hover', 'planted.html .trailing:hover', 'planted.html .unbalanced:hover',
+    'planted.html .ring:hover', 'planted.html .pane:hover', 'planted.html .garbage:hover', 'planted.html .trailing:hover', 'planted.html .unbalanced:hover',
     'planted.html .sink:hover:not(:disabled)', 'planted.html .either:hover', 'planted.html .negated:hover',
     'planted.html .fc:hover',
   ])
