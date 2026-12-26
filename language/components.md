@@ -25,7 +25,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout, account panel |
 | Data display | Description list, stat tile, list row |
-| Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app bar |
+| Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app sidebar, app bar |
 | Conversation | Message row, message group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer, tool-call disclosure, link card, mention |
 | Tasks | Task row, task entry, due presets, undo bar |
 | Code and examples | Code block |
@@ -564,6 +564,20 @@ Layer: Core.
 - **Motion.** None: a key is static.
 - **Forced colors.** The edge is `CanvasText`.
 
+## App sidebar
+
+Layer: Core.
+
+- **Anatomy.** An application's pages on a wide screen, at the leading edge and the window's full height, `--sidebar-width` wide or up to 256px. It sits on a fill one step from the page's and has no divider. In order: an identity row with the collapse button, the app's name in semibold, and at most two icon-only [quiet actions](#quiet-action), such as notifications; a [navigation list](#navigation-list) that takes the room left and scrolls on its own; and an [account trigger](#account-panel) above a 1px `--color-border-subtle` rule. Each row leads with a 16px outline icon in the row's own colour. The sidebar recedes: only the current page has a fill, and only what waits for the reader has a count.
+- **Collapse.** When every row has an icon, a button named "Collapse sidebar" folds the sidebar to a 56px rail, and the page takes the room. The rail keeps the button, the actions, the rows' icons, the current page's fill, and the avatar. Every icon keeps its distance from the window's edge, so nothing jumps sideways, and the button stays under the pointer, so a second click undoes the first. A row's name shows in a tooltip beside it, on hover and on focus. Group labels leave a gap. A find field goes, because it has no room. The browser remembers the choice. A sidebar with a row that has no icon does not fold.
+- **States.** Open or folded. Rows take the [navigation list](#navigation-list) states, and the buttons take the quiet action's.
+- **Do.** List every page a reader goes to often, each with an icon and a noun of one or two words, and put the page where they start new work first.
+- **Don't.** Records in the sidebar, such as clients, projects, or conversations. They grow without end and push the pages down, so give them a page with a table and link to it. The exception is an app whose records are its places, such as a chat app's channels.
+- **Tablet and phone.** At `max-width: 800px` the sidebar moves into a [drawer](#drawer) under the [app bar](#app-bar), always with its names, and has no collapse button there.
+- **Keyboard and screen reader.** The rows are a `<nav>` named "Main". The collapse button comes first and keeps focus when it is used, and its name says what it does next: "Collapse sidebar" or "Expand sidebar". A folded row keeps its label in the link, visually hidden, so its name and the group's name are the same as before.
+- **Motion.** The width changes over 200ms, and at once under reduced motion.
+- **Forced colors.** The fills drop, and the current page takes the navigation list's 2px `Highlight` edge, in the rail too.
+
 ## App bar
 
 Layer: Core.
@@ -786,6 +800,7 @@ A task row can also take swipes and a context menu. A row opts in with a second 
 - **Context menu.** Right-click opens the row's own menu at the pointer. The context menu key, Shift+F10, and a press of 500ms open it at its More button. Selected text keeps the browser's menu. Closing it returns focus to what opened it.
 - **Archive.** It takes a task out of the way, done or not, and deletes nothing. The row leaves at once, the [undo bar](#undo-bar) offers the way back, and Undo returns the task as it was, so a completed one comes back completed. Archived tasks stay behind a control such as "Show archived", with Unarchive. It has no danger colour and asks no question.
 - **Don't.** A permanent delete on a swipe. An action that only a gesture reaches. A swipe that a mouse drag starts.
+- **Other rows.** A row in a table or a list of records takes the same gestures where its cells stack, as on a phone. A swipe left uncovers one or two of the row's actions as buttons, 6rem each and as tall as the row, with the danger button's colours for a delete. A delete may be there when its own tap opens a question first. A swipe right runs one action that only opens something or can be undone, named on the hint. Nothing swipes where the table has columns, because it scrolls sideways there.
 - **Script.** The page's script moves the row: it sets `data-swipe` (`complete` or `archive`), `data-armed`, `.is-swiping` under the finger, and `--task-swipe-x`. The catalogue's live task list has all of it. These parts are easy to miss:
   - Take touch alone, and ignore a start within 24px of the window's edges, which belong to the phone's back swipe, or on the note, More, or Archive.
   - Pick the direction after 10px. A drag up or down is the browser's scroll (`touch-action: pan-y pinch-zoom`). `pointercancel` or a second finger puts the row back. That finger can land on another row or outside the list, so listen on the document, and stop the press timer too. When a row leaves the page during a gesture, end the gesture.
