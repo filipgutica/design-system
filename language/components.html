@@ -212,17 +212,19 @@
 
   /* Account panel: a disclosure, not a menu. The trigger is a quiet action as wide as its row, with the navigation rows'
      height and padding, so its name starts where their text starts. The panel is the overflow menu's floating layer,
-     as wide as its content, and opens above a trigger in a footer. Its rows are --control-sm, which tokens.css raises
+     as wide as the trigger's row, up to the viewport, and opens above a trigger in a footer. Its rows are --control-sm, which tokens.css raises
      to the touch size at tablet width. */
   .account { position: relative; display: grid; }
   .account-trigger { justify-content: flex-start; gap: var(--space-2); min-width: 0; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); font-size: var(--text-sm); }
-  /* Text on a mix of itself, so the initials stay readable and the circle still shows on the trigger’s hover and open tint. */
+  /* Text on a mix of itself, so the initials stay readable and the avatar still shows on the trigger’s hover and open tint. */
   .account-trigger > .avatar { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-text); background: color-mix(in srgb, currentColor 16%, transparent); }
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
   .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
-  .account-panel.is-static { position: static; width: min(100%, 14rem); margin: 0; }
+  .account-panel.is-static { position: static; margin: 0; }
+  /* The open specimen: the trigger and its panel share one row width. */
+  .account:has(+ .is-static), .account + .is-static { width: min(100%, 14rem); }
   .account-who { display: grid; overflow-wrap: anywhere; padding: var(--space-2) var(--space-3); }
   .account-who > .account-name { color: var(--color-text); font-weight: var(--weight-semibold); }
   .account-who > .account-email { color: var(--color-muted); font-size: var(--text-xs); }
