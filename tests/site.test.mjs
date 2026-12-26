@@ -239,6 +239,39 @@ test('Themes shows every theme in tokens.json, the default first, and stops on a
   assert.throws(() => themesPage({ themes: themes.slice(1), values, packageName: pkg.name }), /disagree/)
 })
 
+test('Themes folds a theme’s contrast checks only when every one passes, and opens and counts a failure in either mode', () => {
+  const values = JSON.parse(read('dist/tokens.json')).themes
+  const themes = readTokens(fileURLToPath(new URL('..', import.meta.url))).themes.map(({ data, ...theme }) => theme)
+  const summaries = (all) => Object.fromEntries([...themesPage({ themes, values: all, packageName: pkg.name }).main
+    .matchAll(/<details class="contrast"( open)?>\s*<summary>.*?<span class="result (pass|fail)">.*?<\/svg>([^<]+)<\/span>.*?data-checks="([\w-]+)"/gs)]
+    .map(([, open, result, text, id]) => [id, [!!open, result, text]]))
+  const passing = Object.fromEntries(Object.keys(values).map((id) => [id, [false, 'pass', 'All pass']]))
+  assert.deepEqual(summaries(values), passing)
+  // Muted text drawn in the page colour fails its one check, in the mode it is planted in.
+  for (const mode of ['light', 'dark']) {
+    const fern = { ...values.fern, [mode]: { ...values.fern[mode], 'color-muted': values.fern[mode]['color-bg'] } }
+    const failures = themeChecks(fern).filter(({ min, light, dark }) => !passes(light, min) || !passes(dark, min)).length
+    assert.ok(failures > 0)
+    assert.deepEqual(summaries({ ...values, fern }), { ...passing, fern: [true, 'fail', `${failures} failed`] })
+  }
+})
+
+test('Foundations gives one value column to the six groups whose values hold in both modes', () => {
+  const values = JSON.parse(read('dist/tokens.json')).themes['graphite-indigo']
+  const source = JSON.parse(read('tokens/core.json'))
+  const page = (all) => foundationsPage({ source, values: all, renames: readRenameTable(read('language/decisions.md')), version: '9.9.9', packageName: pkg.name }).main
+  const count = (html, text) => html.split(text).length - 1
+  const main = page(values)
+  assert.equal(count(main, '>Both modes</th>'), 6)
+  assert.equal(count(main, '<td data-label="Value">'), 52)
+  assert.equal(count(main, '<td data-label="Light">'), count(main, '<td data-label="Dark">'))
+  assert.equal(count(main, '<td data-label="Value">') + count(main, '<td data-label="Light">'), Object.keys(values.light).length)
+  // One value that differs brings back both columns for its whole table.
+  const differs = page({ ...values, dark: { ...values.dark, 'space-1': '5px' } })
+  assert.equal(count(differs, '>Both modes</th>'), 5)
+  assert.equal(count(differs, '<td data-label="Value">'), 41)
+})
+
 test('the theme contrast reader mixes as the browser does and refuses a colour it cannot read', () => {
   assert.deepEqual(parseColour('#00543f'), [0, 84, 63, 1])
   assert.deepEqual(parseColour('color-mix(in srgb, #ffffff 50%, black)'), [127.5, 127.5, 127.5, 1])

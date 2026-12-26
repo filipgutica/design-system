@@ -672,7 +672,11 @@
   .msg.is-hover { background: color-mix(in srgb, var(--color-row-hover) 55%, transparent); }
   .msg.cont:is(.is-hover, .is-focus) .gutter { opacity: 1; }
   .msg:is(.is-hover, .is-focus) > .msg-tools { opacity: 1; pointer-events: auto; }
-  .msg-tools.is-static { position: static; width: max-content; opacity: 1; }
+  @media (max-width: 800px) {
+    .msg.is-hover > .msg-tools { opacity: 0; }
+    .msg.is-focus > .msg-tools { position: static; }
+  }
+  .msg-tools.is-static { grid-column: auto; position: static; width: max-content; opacity: 1; }
   .msg-tools .quiet-action.is-focus { outline-offset: calc(var(--focus-width) * -1); }
   :is(.tool, .answered) > summary.is-hover { background: var(--color-row-hover); color: var(--color-text); }
   .answered > summary.is-focus { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
@@ -1401,7 +1405,6 @@
     <header><h3 id="quiet-action-title">Quiet action</h3><span class="badge">Core</span><a href="components.md#quiet-action">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="quiet-action" aria-label="Copy link to Quiet action" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A small transparent action inside a component, such as Copy or Close.</p>
     <dl class="guidance"><dt>Do</dt><dd>Use it for an action inside a component: Copy in a code block or command list, close in a dialog or drawer, Full size on a capture, the project trigger, and the overflow menu trigger. Use it too for any icon-only action that needs no fill at rest, such as the utilities in a sidebar footer or Help at the end of an action bar. In a row of controls it is a square at that row’s control size, and it grows to <code>--control-touch</code> at tablet width.</dd><dt>Don’t</dt><dd>A labelled action that stands on its own in the page, such as Save or Next. That is a button. A lone icon that needs a fill at rest, such as Send: that is an icon-only button, a circle.</dd></dl>
-    <p class="note">One recipe for Copy, Full size, dialog and drawer close, the project trigger, and the overflow menu trigger. Each component sets only its size and place.</p>
     <div class="row"><h4>Icon</h4><div class="states">
       <div class="state"><button class="quiet-action close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="caption">Rest</span></div>
       <div class="state" inert><button class="quiet-action close is-hover" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><span class="caption">Hover</span></div>
@@ -2058,8 +2061,8 @@
   <section class="component" id="hover-toolbar" data-layer="Core" data-states="hover pressed focus" aria-labelledby="msg-tools-title">
     <header><h3 id="msg-tools-title">Hover toolbar</h3><span class="badge">Core</span><a href="components.md#hover-toolbar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="hover-toolbar" aria-label="Copy link to Hover toolbar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Quick actions on a message, shown on hover or focus.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Keep two or three frequent actions in the strip, Reply in thread first, and put the rest behind More.</dd><dt>Don’t</dt><dd>A strip as the only way to reach an action. On touch the strip never shows, so a tap on the message opens its thread, and the thread header’s More holds the same actions.</dd></dl>
-    <p class="note">One Tab stop: Left and Right Arrow move between the buttons, and More opens its menu. The strip never shows on a touch screen.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Keep two or three frequent actions in the strip, Reply in thread first, and put the rest behind More.</dd><dt>Don’t</dt><dd>A strip as the only way to reach an action. A tap never shows the strip, so a tap on the message opens its thread, and the thread header’s More holds the same actions.</dd></dl>
+    <p class="note">One Tab stop: Left and Right Arrow move between the buttons, and More opens its menu. At tablet width only keyboard focus shows the strip, below the message.</p>
     <div class="row"><h4>Live</h4><div class="states">
       <div class="state wide"><ol class="stream" aria-label="Messages, toolbar live"><li class="msg"><span class="avatar" aria-hidden="true">DC</span><div><div class="msg-head"><span class="author agent">desktop-claude</span><span class="badge">Agent</span><time>Today 09:40</time></div><div class="msg-body"><p>Scroll for now. Wrap needs a design pass first.</p></div></div><div class="msg-tools" role="toolbar" aria-label="Message actions"><button class="quiet-action" type="button" aria-label="Reply in thread"><svg class="icon" aria-hidden="true"><use href="#i-reply"/></svg></button><button class="quiet-action" type="button" aria-label="Copy link to message"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button><span class="overflow"><button class="quiet-action" type="button" aria-label="More message actions" aria-haspopup="menu" aria-expanded="false" aria-controls="msg-menu-3"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button><div class="menu-list" id="msg-menu-3" role="menu" aria-label="Message actions" hidden><button type="button" role="menuitem" tabindex="-1">Mark unread</button><button type="button" role="menuitem" tabindex="-1">Make it a todo</button></div></span></div></li></ol><span class="caption">Rest, live: hover the row, or Tab to its toolbar</span></div>
     </div></div>

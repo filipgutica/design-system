@@ -45,6 +45,9 @@ const collectErrors = (page: Page) => {
   return errors
 }
 
+// Themes folds its contrast tables away, so a check of the whole page opens them first.
+const openContrast = (page: Page) => page.locator('details.contrast').evaluateAll((all) => all.forEach((details) => { (details as HTMLDetailsElement).open = true }))
+
 for (const { path, name, find } of PAGES) {
   test.describe(name, () => {
     for (const width of [390, 720, 1280]) {
@@ -52,6 +55,7 @@ for (const { path, name, find } of PAGES) {
         const errors = collectErrors(page)
         await page.setViewportSize({ width, height: 900 })
         await page.goto(path)
+        await openContrast(page)
         // The page reserves a scrollbar gutter, which headless Linux leaves empty, so this can be negative.
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
         expect(errors).toEqual([])
@@ -104,6 +108,7 @@ for (const { path, name, find } of PAGES) {
         await serveProjects(context)
     const page = await context.newPage()
         await page.goto(path)
+        await openContrast(page)
         const { violations } = await new AxeBuilder({ page }).analyze()
         expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
         await context.close()
@@ -462,6 +467,48 @@ test.describe('Foundations table', () => {
     await expect(page.locator('.tokens tbody tr').nth(1).locator('.copy')).toBeFocused()
   })
 })
+
+test.describe('Foundations tables with one value for both modes', () => {
+  const uniform = ['identity-inputs', 'type', 'space', 'size', 'shape', 'motion']
+  for (const width of [390, 1280]) {
+    test(`say Both modes once, and the other tables keep Light and Dark, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('foundations.html')
+      const tables = page.locator('table.uniform')
+      expect(await tables.evaluateAll((all) => all.map((table) => table.closest('section')!.id))).toEqual(uniform)
+      for (const table of await tables.all()) {
+        const modes = table.getByText('Both modes', { exact: true })
+        await expect(modes).toHaveCount(1)
+        const { width: w, height: h } = (await modes.boundingBox())!
+        expect(Math.min(w, h)).toBeGreaterThan(8)
+        // The label that stands beside a value on a phone, as drawn.
+        const labels = await table.locator('tbody tr').first().locator('td').evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell, '::before').content))
+        expect(labels).toEqual(width === 390 ? ['"Value"', '"Role"'] : ['none', 'none'])
+      }
+      const differs = page.locator('table.tokens:not(.uniform)')
+      await expect(differs.locator('thead th:nth-child(2)')).toHaveText(Array(await differs.count()).fill('Light'))
+      await expect(differs.locator('thead th:nth-child(3)')).toHaveText(Array(await differs.count()).fill('Dark'))
+    })
+  }
+})
+
+// A swatch that shares a class with a catalogue component takes that component's box, so its fill can collapse.
+for (const width of [390, 1280]) {
+  for (const { path, size } of [{ path: 'foundations.html', size: 20 }, { path: 'themes.html', size: 24 }]) {
+    test(`every swatch on ${path} is a ${size}px square of its colour at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      const swatches = await page.locator('main .value > i[style^="background"], main .inputs i[aria-hidden]').evaluateAll((all) => all.map((swatch) => {
+        const fill = swatch.firstElementChild ?? swatch
+        const [box, inner] = [swatch, fill].map((node) => node.getBoundingClientRect())
+        return { size: [box.width, box.height, inner.width, inner.height], fill: getComputedStyle(fill).backgroundColor }
+      }))
+      expect(swatches.length).toBeGreaterThan(20)
+      expect(swatches.filter((swatch) => swatch.size.some((side) => side !== size))).toEqual([])
+      expect(swatches.filter(({ fill }) => fill === 'rgba(0, 0, 0, 0)')).toEqual([])
+    })
+  }
+}
 
 // The project switcher, then the pages, at the same x on every page. Each link is current on one page,
 // so the same width on every page means becoming current changes no width.
@@ -949,6 +996,23 @@ test('Themes: every preview is a figure that assistive technology can reach', as
   expect(nodes.filter((node) => !node.ignored && node.role?.value === 'figure')).toHaveLength(2 * Object.keys(tokens.themes).length)
 })
 
+for (const width of [390, 1280]) test(`Themes: each contrast summary opens its table from the keyboard at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto('themes.html')
+  const details = page.locator('details.contrast')
+  await expect(details).toHaveCount(Object.keys(tokens.themes).length)
+  await expect(page.locator('table.checks:visible')).toHaveCount(0)
+  const summary = details.first().locator('summary')
+  await expect(summary).toHaveAccessibleName(`Graphite Indigo Contrast ${CHECKS.length} checks in light and dark All pass`)
+  expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('table', { name: 'Graphite Indigo contrast checks' })).toBeVisible()
+  await expect(page.locator('table.checks:visible')).toHaveCount(1)
+  await page.keyboard.press('Space')
+  await expect(page.locator('table.checks:visible')).toHaveCount(0)
+})
+
 test('Themes: every contrast check passes, and the table needs no script', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: test.info().project.use.baseURL })
   const page = await context.newPage()
@@ -956,6 +1020,8 @@ test('Themes: every contrast check passes, and the table needs no script', async
   const results = page.locator('table.checks .result')
   expect(await results.count()).toBe(Object.keys(tokens.themes).length * CHECKS.length * 2)
   await expect(page.locator('table.checks .result.fail')).toHaveCount(0)
+  await page.locator('details.contrast > summary').first().click()
+  await expect(page.locator('table.checks').first()).toBeVisible()
   await expect(page.getByLabel('Show this page in')).toBeHidden()
   await context.close()
 })

@@ -13,7 +13,7 @@ const controlHeights: Record<string, number> = { sm: 28, md: 32, lg: 36 }
 const touchHeight = 44
 
 // Measure compound controls at their visible boundary (the search and number field wrappers and choice label).
-// Compact tool-call disclosures have their own recipe. The hover toolbar is hidden at touch widths.
+// Compact tool-call disclosures have their own recipe. The hover toolbar's own tests check its sizes.
 const controlTargets = [
   '.btn', '.input', '.select', '.range', '.check', '.switch', '.toggle', '.search', '.number-field',
   '.segmented', '.segmented > button', '.tab', '.radio-card', 'textarea',
@@ -1405,7 +1405,7 @@ test.describe('segmented control alignment', () => {
 })
 
 // The hover toolbar is one Tab stop with arrow keys between its buttons; the thread panel's handle is a separator
-// that the arrow keys resize from 20rem to 40rem. Neither shows on a touch-width screen.
+// that the arrow keys resize from 20rem to 40rem. At touch widths the handle hides, and only keyboard focus shows the toolbar.
 // The thread panel's live demo; the resolved specimen beside it is inert.
 const liveThread = '#thread-panel .state:not([inert]) > .thread-demo'
 
@@ -1586,7 +1586,7 @@ test.describe('conversation keyboard', () => {
     expect(wide.channel).toBeGreaterThanOrEqual(16 * rem - 1)
   })
 
-  test('touch screens never show the hover toolbar, at any width', async ({ browser }) => {
+  test('a touch screen wider than a tablet never shows the hover toolbar', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, hasTouch: true })
     const page = await context.newPage()
     await page.goto(url)
@@ -1595,10 +1595,137 @@ test.describe('conversation keyboard', () => {
     await context.close()
   })
 
-  test('at tablet width the toolbar and the handle hide, and the pane takes the full width', async ({ page }) => {
+  for (const width of [320, 390, 800]) {
+    test(`at ${width}px Tab reaches Reply, Copy, and More, which show below the message`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 })
+      await page.goto(url)
+      const rows = page.locator('#message-row .state:not([inert]) .msg')
+      const bar = rows.first().locator('.msg-tools')
+      const tool = (name: string) => bar.getByRole('button', { name })
+      await expect(bar).toHaveCSS('opacity', '0')
+      // Start from the Tab stop before the row, with the row's foot at the bottom of the screen, so showing the toolbar must scroll.
+      await page.locator('#message-row .copy-link').focus()
+      await rows.first().evaluate((row) => window.scrollBy(0, row.getBoundingClientRect().bottom - innerHeight))
+      const rest = (await rows.first().boundingBox())!.height
+      await page.keyboard.press('Tab')
+      await expect(tool('Reply in thread')).toBeFocused()
+      await expect(bar).toHaveCSS('opacity', '1')
+      await expect(tool('Reply in thread')).toBeInViewport({ ratio: 1 })
+      const [row, body, strip] = await Promise.all([rows.first(), rows.first().locator('.msg-body'), bar].map(async (part) => (await part.boundingBox())!))
+      expect(row.height).toBeGreaterThan(rest)
+      expect(strip.y).toBeGreaterThanOrEqual(body.y + body.height)
+      expect(strip.x).toBeCloseTo(body.x, 0)
+      expect(strip.y + strip.height).toBeLessThanOrEqual(row.y + row.height)
+      for (const name of ['Reply in thread', 'Copy link to message', 'More message actions']) {
+        await expect(tool(name)).toBeFocused()
+        const { width: w, height: h } = (await tool(name).boundingBox())!
+        expect([w, h], name).toEqual([touchHeight, touchHeight])
+        if (name !== 'More message actions') await page.keyboard.press('ArrowRight')
+      }
+      await page.keyboard.press('Enter')
+      const item = bar.getByRole('menuitem', { name: 'Mark unread' })
+      await expect(item).toBeFocused()
+      await expect(item).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(tool('More message actions')).toBeFocused()
+      // The next Tab stop is the next row's toolbar, and this row closes to its resting height.
+      await page.keyboard.press('Tab')
+      await expect(rows.nth(1).getByRole('button', { name: 'Reply in thread' })).toBeFocused()
+      await expect(bar).toHaveCSS('opacity', '0')
+      expect((await rows.first().boundingBox())!.height).toBe(rest)
+    })
+  }
+
+  test('at 320px and double text the shown toolbar wraps, and its menu stays on the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 })
+    await page.goto(url)
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const bar = page.locator('#message-row .state:not([inert]) .msg-tools').first()
+    await page.locator('#message-row .copy-link').focus()
+    await page.keyboard.press('Tab')
+    for (const name of ['Reply in thread', 'Copy link to message', 'More message actions']) {
+      await expect(bar.getByRole('button', { name })).toBeFocused()
+      await expect(bar.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+      if (name !== 'More message actions') await page.keyboard.press('ArrowRight')
+    }
+    await page.keyboard.press('Enter')
+    for (const item of await bar.getByRole('menuitem').all()) await expect(item).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+
+  test('at tablet width a pointer press on a shown toolbar button still lands its click', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(url)
+    const bar = page.locator('#message-row .state:not([inert]) .msg-tools').first()
+    await page.locator('#message-row .copy-link').focus()
+    await page.keyboard.press('Tab')
+    await expect(bar).toHaveCSS('opacity', '1')
+    await bar.getByRole('button', { name: 'More message actions' }).click()
+    await expect(bar.getByRole('menu')).toBeVisible()
+    await bar.getByRole('menuitem', { name: 'Mark unread' }).click()
+    await expect(bar.getByRole('menu')).toBeHidden()
+  })
+
+  test('at tablet width the toolbar stays while More is open with its menu outside the row, as ui-sdk’s Menu renders it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(url)
+    const bar = page.locator('#message-row .state:not([inert]) .msg-tools').first()
+    await bar.evaluate((node) => {
+      node.querySelector('[aria-haspopup]')!.setAttribute('aria-expanded', 'true')
+      const item = document.body.appendChild(document.createElement('button'))
+      item.focus()
+    })
+    await expect(bar).toHaveCSS('opacity', '1')
+    await expect(bar).toHaveCSS('position', 'static')
+  })
+
+  test('at tablet width a tap on a text field in a message does not show the toolbar', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    const page = await context.newPage()
+    await page.goto(url)
+    const row = page.locator('#message-row .state:not([inert]) .msg').first()
+    await row.locator('.msg-body').evaluate((body) => { body.insertAdjacentHTML('beforeend', '<textarea aria-label="Answer"></textarea>') })
+    await row.getByLabel('Answer').tap()
+    await expect(row.getByLabel('Answer')).toBeFocused()
+    await expect(row.locator('.msg-tools')).toHaveCSS('opacity', '0')
+    await context.close()
+  })
+
+  for (const hasTouch of [false, true]) {
+    test(`at tablet width ${hasTouch ? 'a tap' : 'hover or a click'} never shows the toolbar or moves the row`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch, isMobile: hasTouch })
+      const page = await context.newPage()
+      await page.goto(url)
+      const row = page.locator('#message-row .state:not([inert]) .msg').first()
+      const bar = row.locator('.msg-tools')
+      // A link in the body takes focus when it is pressed, which must not count as keyboard focus.
+      await row.locator('.msg-body p').evaluate((p) => { p.insertAdjacentHTML('beforeend', ' <a href="#message-row">PR #31</a>'); p.lastElementChild!.addEventListener('click', (e) => e.preventDefault()) })
+      const link = row.getByRole('link', { name: 'PR #31' })
+      const rest = (await row.boundingBox())!.height
+      // Where the hidden toolbar lies, a press reaches the message.
+      await bar.scrollIntoViewIfNeeded()
+      const hit = await bar.evaluate((node) => {
+        const box = node.getBoundingClientRect()
+        const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return { inRow: !!at?.closest('.msg'), inBar: node.contains(at) }
+      })
+      expect(hit).toEqual({ inRow: true, inBar: false })
+      if (hasTouch) await link.tap()
+      else {
+        await row.hover()
+        await expect(bar).toHaveCSS('opacity', '0')
+        await link.click()
+      }
+      await expect(link).toBeFocused()
+      await expect(bar).toHaveCSS('opacity', '0')
+      expect((await row.boundingBox())!.height).toBe(rest)
+      await context.close()
+    })
+  }
+
+  test('at tablet width the handle hides, and the pane takes the full width', async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 900 })
     await page.goto(url)
-    await expect(page.locator('#hover-toolbar .msg-tools').first()).toBeHidden()
     await expect(page.locator(`${liveThread} .pane-resize`)).toBeHidden()
     const [frame, pane] = await Promise.all(['', ' .thread-pane'].map((selector) => page.locator(`${liveThread}${selector}`).evaluate((node) => node.getBoundingClientRect().width)))
     expect(Math.abs(frame - 2 - pane)).toBeLessThan(0.5)
