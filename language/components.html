@@ -706,6 +706,13 @@
   .app-sidebar-foot .face { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--color-text) 16%, transparent); font-size: var(--text-xs); }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row. */
+  @media (hover: hover) {
+    .app-sidebar.is-folded .navlist a:is(:hover, :focus-visible) { anchor-name: --rail-row; }
+    @supports (anchor-name: --rail-row) {
+      .app-sidebar.is-folded .navlist a:is(:hover, :focus-visible) > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; clip-path: none; translate: 0 -50%; border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); pointer-events: none; }
+    }
+  }
   @media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
   /* The app bar's frame: a phone-width screen top. conversation.css hides the bar above tablet width, so the frame shows it. */
   .appbar-demo { width: min(100%, 24rem); overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
@@ -1994,10 +2001,10 @@
   <section class="component" id="app-sidebar" data-layer="Core" aria-labelledby="app-sidebar-title">
     <header><h3 id="app-sidebar-title">App sidebar</h3><span class="badge">Core</span><a href="components.md#app-sidebar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="app-sidebar" aria-label="Copy link to App sidebar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">An application’s pages, beside the work, which fold to a rail of icons.</p>
-    <dl class="guidance"><dt>Do</dt><dd>List every page a reader goes to often, each with an icon and a noun of one or two words, and put the page where they start new work first.</dd><dt>Don’t</dt><dd>Records in the sidebar, such as clients, projects, or conversations. They grow without end and push the pages down, so give them a page with a table and link to it. The exception is an app whose records are its places, such as a chat app’s channels.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>List every page a reader goes to often, each with an icon and a noun of one or two words, and put the page where they start new work first.</dd><dt>Don’t</dt><dd>Records in the sidebar, such as clients, projects, or conversations. They grow without end and push the pages down, so give them a page with a table and link to it. A chat app’s channels are its places, so they may stay.</dd></dl>
     <div class="row"><h4>On a wide screen</h4><div class="states">
-      <div class="state wide"><div class="app-sidebar-demo"><div class="app-sidebar" data-app-sidebar><div class="app-sidebar-head"><button class="quiet-action" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" data-fold><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button><span class="app-identity">Analytics</span><button class="quiet-action" type="button" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button></div><nav aria-label="Main, sb-live"><ul class="navlist"><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New report</span></a></li><li><a href="#app-sidebar" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Reports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Monitors</span></a></li></ul><div class="navlist" role="group" aria-labelledby="sb-live-label"><span class="group-label" id="sb-live-label">Files</span><ul><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Exports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>Templates</span></a></li></ul></div></nav><div class="app-sidebar-foot"><button class="quiet-action" type="button"><span class="face" aria-hidden="true">AL</span><span>Ada Lovelace</span></button></div></div><p>The page takes the room.</p></div><span class="caption">Live: the button folds the sidebar to its icons and back, and nothing moves sideways</span></div>
-      <div class="state wide" inert><div class="app-sidebar-demo"><div class="app-sidebar is-folded"><div class="app-sidebar-head"><button class="quiet-action" type="button" aria-label="Expand sidebar" title="Expand sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button><span class="app-identity">Analytics</span><button class="quiet-action" type="button" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button></div><nav aria-label="Main, sb-folded"><ul class="navlist"><li><a href="#app-sidebar" title="New report"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New report</span></a></li><li><a href="#app-sidebar" aria-current="page" title="Reports"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Reports</span></a></li><li><a href="#app-sidebar" title="Monitors"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Monitors</span></a></li></ul><div class="navlist" role="group" aria-labelledby="sb-folded-label"><span class="group-label" id="sb-folded-label">Files</span><ul><li><a href="#app-sidebar" title="Exports"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Exports</span></a></li><li><a href="#app-sidebar" title="Templates"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>Templates</span></a></li></ul></div></nav><div class="app-sidebar-foot"><button class="quiet-action" type="button"><span class="face" aria-hidden="true">AL</span><span>Ada Lovelace</span></button></div></div><p>The page takes the room.</p></div><span class="caption">Folded: names are in tooltips, and the group’s label leaves a gap</span></div>
+      <div class="state wide"><div class="app-sidebar-demo"><div class="app-sidebar" data-app-sidebar><div class="app-sidebar-head"><button class="quiet-action" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" data-fold><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button><span class="app-identity">Analytics</span><button class="quiet-action" type="button" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button></div><nav aria-label="Main"><ul class="navlist"><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New report</span></a></li><li><a href="#app-sidebar" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Reports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Monitors</span></a></li></ul><div class="navlist" role="group" aria-labelledby="sb-live-label"><span class="group-label" id="sb-live-label">Files</span><ul><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Exports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>Templates</span></a></li></ul></div></nav><div class="app-sidebar-foot"><button class="quiet-action" type="button"><span class="face" aria-hidden="true">AL</span><span>Ada Lovelace</span></button></div></div><p>The page takes the room.</p></div><span class="caption">Live: the button folds the sidebar to its icons and back, and a folded row shows its name on hover and focus</span></div>
+      <div class="state wide" inert><div class="app-sidebar-demo"><div class="app-sidebar is-folded"><div class="app-sidebar-head"><button class="quiet-action" type="button" aria-label="Expand sidebar" title="Expand sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button><span class="app-identity">Analytics</span><button class="quiet-action" type="button" aria-label="Search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button></div><nav aria-label="Main"><ul class="navlist"><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New report</span></a></li><li><a href="#app-sidebar" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Reports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Monitors</span></a></li></ul><div class="navlist" role="group" aria-labelledby="sb-folded-label"><span class="group-label" id="sb-folded-label">Files</span><ul><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Exports</span></a></li><li><a href="#app-sidebar"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>Templates</span></a></li></ul></div></nav><div class="app-sidebar-foot"><button class="quiet-action" type="button"><span class="face" aria-hidden="true">AL</span><span>Ada Lovelace</span></button></div></div><p>The page takes the room.</p></div><span class="caption">Folded: names are in tooltips, and the group’s label leaves a gap</span></div>
     </div></div>
   </section>
 
@@ -2885,18 +2892,25 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     showCopied(button, ok);
   }));
 
+  // Live app sidebar: the button folds it, and the browser remembers the choice.
+  document.querySelectorAll('[data-app-sidebar]').forEach((sidebar) => {
+    const button = sidebar.querySelector('[data-fold]');
+    const fold = (folded) => {
+      sidebar.classList.toggle('is-folded', folded);
+      button.title = `${folded ? 'Expand' : 'Collapse'} sidebar`;
+      button.setAttribute('aria-label', button.title);
+    };
+    button.addEventListener('click', () => {
+      const folded = !sidebar.classList.contains('is-folded');
+      fold(folded);
+      try { localStorage.setItem('dl-sidebar', folded ? 'folded' : 'open'); } catch (e) { /* Storage is blocked: the choice lasts for this page only. */ }
+    });
+    try { fold(localStorage.getItem('dl-sidebar') === 'folded'); } catch (e) { /* Storage is blocked: it starts open. */ }
+  });
+
   // Live dialog and drawer: native modal dialogs return focus to the trigger on close. Safari does not focus a
   // button on click, so the trigger takes focus first and the dialog has it to return to.
   // A trigger with aria-expanded, such as the app bar's Menu, says whether its drawer is open.
-  document.querySelectorAll('[data-app-sidebar]').forEach((sidebar) => {
-    const button = sidebar.querySelector('[data-fold]');
-    button.addEventListener('click', () => {
-      const folded = sidebar.classList.toggle('is-folded');
-      button.setAttribute('aria-label', `${folded ? 'Expand' : 'Collapse'} sidebar`);
-      button.title = `${folded ? 'Expand' : 'Collapse'} sidebar`;
-      sidebar.querySelectorAll('.navlist a').forEach((link) => { link.title = folded ? link.textContent : ''; });
-    });
-  });
   document.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => {
     button.focus();
     const dialog = document.getElementById(button.dataset.open);
