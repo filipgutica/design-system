@@ -10,7 +10,7 @@ const scroller = (id: string, attributes = '', inside = '') => `<div id="${id}" 
 const slim = 'data-slim'
 const body = `
   ${scroller('plain')}
-  ${scroller('slim', slim, '<pre id="own-colour">Text</pre>' + scroller('nested') + scroller('nested-slim', slim))}
+  ${scroller('slim', slim, '<pre id="own-colour">Text</pre><code id="early-colour">Text</code>' + scroller('nested') + scroller('nested-slim', slim))}
   <div data-theme="dark">${scroller('in-dark', slim)}</div>
   <div data-theme="light">${scroller('in-light', slim)}</div>
   ${scroller('is-dark', `${slim} data-theme="dark"`)}
@@ -22,7 +22,7 @@ const open = async (page: Page, { theme = '', optIn = true } = {}) => {
     const path = new URL(route.request().url()).pathname.slice(1)
     if (path !== 'page.html') return route.fulfill({ path: new URL(path, root).pathname })
     return route.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"${theme && ` data-theme="${theme}"`}><head>
-      <link rel="stylesheet" href="language/tokens.css"><link rel="stylesheet" href="language/scrollbar.css">
+      <link rel="stylesheet" href="language/tokens.css"><style>@layer base { :where(code) { scrollbar-color: red blue } }</style><link rel="stylesheet" href="language/scrollbar.css">
       <style>.box { width: 160px; height: 120px; overflow: auto } .tall { height: 600px } @layer components { pre { scrollbar-color: red blue } }</style></head><body>${body}</body></html>` })
   })
   await page.goto(`${origin}page.html`)
@@ -51,7 +51,8 @@ test('the class keeps a classic scrollbar slim, and adds none where nothing over
 })
 
 test('opting in changes the scrollbar of that element only', async ({ page }) => {
-  // The <pre> inside the slim scroller sets its own scrollbar colour in a layer, as ui-sdk.css would, and must keep it.
+  // Inside the slim scroller, the <pre> sets its own scrollbar colour in @layer components, and the <code> in @layer base with no
+  // specificity, before scrollbar.css loads. Both must keep it.
   // Every computed property of every element that differs once the class is on. Sizes inside a slim scroller may
   // differ, because a slimmer bar leaves its content more room.
   const read = () => page.evaluate(() => [...document.querySelectorAll('html, body, body *')].map((element) => {
