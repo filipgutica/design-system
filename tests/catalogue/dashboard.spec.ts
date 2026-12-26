@@ -223,19 +223,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-test('short histories keep the selected calendar, flag missing receipts and distinguish equal counts', async ({ page }) => {
+test('short histories keep the selected calendar, flag missing receipts and distinguish near and equal counts', async ({ page }) => {
   await page.goto(dashboard)
-  await withData(page, { received: [1, 1, 1, 1, 1, null, 1], completed: Array(7).fill(1) })
+  await withData(page, { received: [5000, 5000, 5000, 5000, 5000, null, 5000], completed: [5000, 4997, 5003, 4980, 5000, 5000, 5000] })
   await period(page, '28 days').click()
   expect.soft(await page.locator('#days tr').count()).toBe(28)
   expect.soft(await page.locator('.dashboard-plot').getAttribute('aria-label')).toContain('6 of 28 days recorded')
   await page.setViewportSize({ width: 320, height: 800 })
   const marks = (series: string) => page.locator(`.dashboard-plot > svg .${series}-marker`).evaluateAll((nodes) =>
     nodes.map((node) => ({ x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y, size: parseFloat(getComputedStyle(node).strokeWidth) })))
-  const [first, next] = await marks('received')
-  const [other] = await marks('completed')
-  expect.soft(next.x - first.x).toBeGreaterThan(first.size)
-  expect.soft(Math.abs(first.y - other.y)).toBeGreaterThan((first.size + other.size) / 2)
+  const received = await marks('received')
+  const completed = await marks('completed')
+  expect.soft(received[1].x - received[0].x).toBeGreaterThan(received[0].size)
+  // Higher counts must stay above lower counts even when their SVG points round to the same pixel.
+  for (const index of [0, 1, 2, 3]) {
+    const [above, below] = index === 2 ? [completed[index], received[index]] : [received[index], completed[index]]
+    expect.soft(below.y - above.y).toBeGreaterThan((above.size + below.size) / 2)
+  }
   const link = page.getByRole('link', { name: 'Oct 6: no received data' })
   await expect(link).toBeVisible({ timeout: 1000 })
   await link.press('Enter')

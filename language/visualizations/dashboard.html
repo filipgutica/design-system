@@ -51,9 +51,9 @@ h2 { font-size: var(--text-lg); }
 .dashboard-plot :is(.completed, .completed-marker) { stroke: var(--color-accent); }
 .dashboard-plot .received-marker { stroke-width: 4; stroke-linecap: square; }
 .dashboard-plot .completed-marker { stroke-width: 5; stroke-linecap: round; }
-/* The two marks straddle their shared point. The lines stay at the measured value. */
-.dashboard-plot .received-marker.tied { transform: translateY(-1.5%); }
-.dashboard-plot .completed-marker.tied { transform: translateY(1.5%); }
+/* Separate nearby marks without moving either line. */
+.dashboard-plot .above { transform: translateY(-1.5%); }
+.dashboard-plot .below { transform: translateY(1.5%); }
 .tick, .day, .end { position: absolute; white-space: nowrap; }
 .tick { right: calc(100% + var(--space-3)); translate: 0 50%; }
 .day { top: calc(100% + var(--space-2)); translate: -50%; }
@@ -181,8 +181,12 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
       const points = plot(values, max);
       return points.map((point, index) => {
         if (!point) return '';
-        const tied = days[index].received === days[index].completed;
-        return `<path class="${key}-marker${tied ? ' tied' : ''}" d="${dot(point)}"></path>`;
+        const { received, completed } = days[index];
+        // Three viewBox units leave room for both caps on the 14rem plot.
+        const close = received !== null && completed !== null && Math.abs(at(received) - at(completed)) < 3;
+        const upper = received >= completed ? 'received' : 'completed';
+        const offset = close ? (key === upper ? ' above' : ' below') : '';
+        return `<path class="${key}-marker${offset}" d="${dot(point)}"></path>`;
       }).join('');
     };
     const dates = [0, Math.floor((days.length - 1) / 2), days.length - 1];
