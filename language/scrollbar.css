@@ -9,8 +9,8 @@
  * itself, so its system colours win with no rule here.
  */
 
-/* scrollbar-color inherits, so the children take the browser's own colours back. In @layer base, any rule a page or
-   a component stylesheet sets on a child wins, layered or not. */
+/* scrollbar-color inherits, so the children take the browser's own colours back. In @layer base, the rule a page or
+   a component stylesheet sets on a child wins. */
 @layer base { :where(.scroll-slim > *) { scrollbar-color: auto; } }
 /* The track is transparent, so the element's own fill shows. The thumb is the control edge colour. */
 .scroll-slim { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
