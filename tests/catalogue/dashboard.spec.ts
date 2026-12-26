@@ -245,3 +245,20 @@ test('short histories keep the selected calendar, flag missing receipts and dist
   await link.press('Enter')
   await expect(page.locator('#day-2026-10-06')).toBeFocused()
 })
+
+test('close marks stay on the baseline and ceiling, including ties', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto(dashboard)
+  await withData(page, { received: [200, null, 5, null, 0, 200, 0], completed: [199, null, 0, null, 0, 200, 1] })
+  const plot = page.locator('.dashboard-plot > svg')
+  const marks = await plot.evaluate((svg) => {
+    const box = svg.getBoundingClientRect()
+    return ['received', 'completed'].map((key) => Array.from(svg.querySelectorAll('.' + key + '-marker'), (mark) => {
+      const { x, y } = mark.getBoundingClientRect()
+      const hit = document.elementFromPoint(x + (key === 'received' ? -1 : 1), y + (y > box.top + box.height / 2 ? -1 : 1))
+      return { height: Math.round(200 * (box.bottom - y) / box.height), visible: hit === mark }
+    }))
+  })
+  expect.soft(marks.map((series) => series.map((mark) => mark.height))).toEqual([[200, 5, 0, 200, 0], [199, 0, 0, 200, 1]])
+  for (const series of marks) expect.soft(series.map((mark) => mark.visible)).toEqual(Array(5).fill(true))
+})

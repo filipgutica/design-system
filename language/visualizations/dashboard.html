@@ -184,6 +184,12 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
         const { received, completed } = days[index];
         // Three viewBox units leave room for both caps on the 14rem plot.
         const close = received !== null && completed !== null && Math.abs(at(received) - at(completed)) < 3;
+        // At a plot edge, show each cap on its own side of the date. Neither can move past zero or the ceiling.
+        if (close && (at(Math.min(received, completed)) < 3 || at(Math.max(received, completed)) > 97)) {
+          const x = point[0];
+          const inset = key === 'received' ? `-10% ${100 - x}% -10% -10%` : `-10% -10% -10% ${x}%`;
+          return `<path class="${key}-marker" style="clip-path: inset(${inset}) view-box" d="${dot(point)}"></path>`;
+        }
         const upper = received >= completed ? 'received' : 'completed';
         const offset = close ? (key === upper ? ' above' : ' below') : '';
         return `<path class="${key}-marker${offset}" d="${dot(point)}"></path>`;
