@@ -247,9 +247,10 @@ test('Themes folds a theme’s contrast checks only when every one passes, and o
     .map(([, open, result, text, id]) => [id, [!!open, result, text]]))
   const passing = Object.fromEntries(Object.keys(values).map((id) => [id, [false, 'pass', 'All pass']]))
   assert.deepEqual(summaries(values), passing)
-  // Muted text drawn in the page colour fails its one check, in the mode it is planted in.
-  for (const mode of ['light', 'dark']) {
-    const fern = { ...values.fern, [mode]: { ...values.fern[mode], 'color-muted': values.fern[mode]['color-bg'] } }
+  // A check that fails in both modes is still one failed row.
+  for (const modes of [['light'], ['dark'], ['light', 'dark']]) {
+    const fern = { ...values.fern }
+    for (const mode of modes) fern[mode] = { ...fern[mode], 'color-muted': fern[mode]['color-bg'] }
     const failures = themeChecks(fern).filter(({ min, light, dark }) => !passes(light, min) || !passes(dark, min)).length
     assert.ok(failures > 0)
     assert.deepEqual(summaries({ ...values, fern }), { ...passing, fern: [true, 'fail', `${failures} failed`] })

@@ -48,7 +48,7 @@ const checkTable = ({ id, name }, checks) => `<table class="checks stack" aria-l
 
 // The checks fold into one line when every one passes in both modes. A failure is counted there and opens them.
 const contrast = (theme, checks) => {
-  const failed = checks.flatMap(({ min, light, dark }) => [light, dark].filter((value) => !passes(value, min))).length
+  const failed = checks.filter(({ min, light, dark }) => !passes(light, min) || !passes(dark, min)).length
   return `<details class="contrast"${failed ? ' open' : ''}>
       <summary><h3><span class="sr-only">${esc(theme.name)} </span>Contrast</h3> <span class="muted">${checks.length} checks in light and dark</span> <span class="result ${failed ? 'fail' : 'pass'}">${icon(failed ? 'alert' : 'check')}${failed ? `${failed} failed` : 'All pass'}</span>${icon('chevron-down')}</summary>
       ${checkTable(theme, checks)}
