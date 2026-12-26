@@ -56,6 +56,7 @@ Center the **container**, not every sentence. Align header, content, images, and
 - `docs.html`: a balanced documentation shell and compact setup command, with a one-page site's "On this page" rail.
 - `guide.html`: a guide on a site with several pages: the page rail, and the sticky contents list beside the column, with its narrow-frame and phone forms.
 - `product.html`: a restrained product-page hierarchy with illustrative product evidence.
+- `visualizations/dashboard.html`: a dashboard with trend tiles, a daily chart that shows its gaps, one period control, and the daily evidence. [Dashboards and trends](visualizations.md#dashboards-and-trends) gives its rules.
 - `DESIGN.md`: selection rules and acceptance criteria. It names tokens rather than repeating their values.
 
 Token names depend on where the page runs. This file uses the `tokens.css` names.

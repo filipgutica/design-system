@@ -16,6 +16,7 @@ Follow the repository's design system, or this design system's `DESIGN.md`. Inli
 
 - For additive count breakdowns with a group filter and a time picker, use the bundled renderer and [snapshot contract](visualizations/count-snapshots.md). It derives totals and percentages from the same cells, rejects incomplete or inconsistent input, and uses one render function for initial and interactive states.
 - For latency, distributions, time series, or non-additive estimates, choose the appropriate chart and retain the same measurement and delivery checks. Do not force these into the count renderer or add percentile values together.
+- For activity over days, follow [Dashboards and trends](#dashboards-and-trends).
 
 The count renderer accepts a normalized JSON snapshot; it does not query a provider. `<language>` is the folder that holds this file:
 
@@ -25,6 +26,35 @@ node <language>/visualizations/build-count-report.mjs snapshot.json report.html 
 ```
 
 Choose readable density for the actual number of items. Keep the overview and requested detail together without hiding important categories on narrow screens. The count-table layout and responsive behavior are described in the snapshot contract. Exact codes and category classes must have different labels.
+
+## Dashboards and trends
+
+Open the [dashboard example](visualizations/dashboard.html) and switch periods. To reuse it, replace the synthetic counts and start date in the script. Generate the initial seven days of markup from the same data for readers without JavaScript.
+
+| Part | Use it for | Recipe |
+| --- | --- | --- |
+| Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the signed change or the coverage |
+| Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one muted line from zero |
+| Trend chart | One or two series on one scale, by day | `.dashboard-plot`: hairline grid from zero, a mark on each recorded day, and each name at the end of its line |
+| Exceptions | The days that need a look | A short list by reason, each date a link to its row |
+| Daily evidence | Every value behind the view | A table in a closed disclosure |
+
+Lay them out in that order: one period control beside the title, the tiles, the chart with the exceptions beside it, then the evidence. At tablet width and below the exceptions go under the chart. The period control changes every part at once. Use a [segmented control](components.md#segmented-control) for two to five periods.
+
+**Count what was recorded**
+
+- Keep a missing day as `null`, never `0`. A measured zero is `0`. Every part shows the two differently: no mark against a mark on the baseline, and "No data" against "0" in the table.
+- Check each source’s measured dates. A fresh upload can carry old counts. When only some sources report, label the total partial, leave a gap in the trend, and name the missing sources beside the daily counts.
+- Total only the recorded days, and give the coverage beside a total that is not complete, such as "3 of 7 days recorded".
+- Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends.
+- Name the time zone that sets the day.
+
+**Draw it**
+
+- Tell series apart by mark and name as well as colour: a square in `--color-muted` for the first and a dot in `--color-accent` for the second. For more than two, draw one small chart for each on the same scale. When a chart library uses dashed lines, keep gaps wider than the dashes and mark each measured value.
+- Keep axis and series labels in HTML, so they stay readable when the plot narrows.
+- Give the plot `role="img"` and a name with the period, and each series' range and coverage. The table holds the values.
+- Send the first period's view in the HTML, so the page reads the same before its script runs. Show the period control only once the script can answer it.
 
 ## Keep the view minimal
 

@@ -433,6 +433,19 @@ Layer: Core.
 - **Motion.** A linked tile's fill changes over `--duration-fast` with `--ease-out`.
 - **Forced colors.** The fill drops, and the transparent border draws as the system edge, so each tile keeps its outline.
 
+### Trend tiles
+
+A stat tile for a count over time. [`dashboard.html`](visualizations/dashboard.html) uses two above a chart, and [Dashboards and trends](visualizations.md#dashboards-and-trends) gives the data rules.
+
+- **Anatomy.** The stat tile, then an optional sparkline (`.stat-trend`) under the context line: 2rem tall, the width of the tile, one 1.5px line in `--color-muted` with no axis, starting at zero. The SVG stretches (`preserveAspectRatio="none"`) and its strokes do not (`vector-effect: non-scaling-stroke`).
+- **Context line.** The signed change and the period it compares, such as "+26 vs prior 7 days", in `--color-muted` whichever way it went. A fall takes the minus sign "−", and no change says "No change vs prior 7 days". When a day in the period is missing, the line gives the coverage instead, such as "3 of 7 days recorded". When only the prior period is incomplete, it says "No complete prior period".
+- **Gaps.** The line breaks at a missing day. A recorded day between two missing ones is a 5px dot (`.lone`), so it does not vanish.
+- **Zero and no data.** A measured zero is the value "0" with its line on the baseline. With nothing recorded, the value is the words "No data" and there is no sparkline.
+- **Do.** Give every tile in a row the same period, and name that period once above them.
+- **Don't.** Join the line across a gap, draw a missing day as zero, or compare a period that is not complete.
+- **Keyboard and screen reader.** The sparkline is `aria-hidden`, because the context line and the chart or table below it carry its facts.
+- **Forced colors.** The line takes `CanvasText`.
+
 ### Count tiles
 
 - **Anatomy.** A compact stat tile for the few lists that the reader moves between, such as Today, Scheduled, and All. `.count-tile`, from `tasks.css`, holds an optional 16px icon in `--color-muted`, a label (`.count-label`, `--text-sm` `--color-muted`), and the count (`.count-value`, `--text-xl` semibold) on one line, at least `--control-touch` tall. `.count-tiles` is a grid with an `--space-3` gap and 8rem columns, so two fit side by side on a phone, where the full stat tile takes the whole width. A tile is a link to its list, or a `<button>` when it filters the list on the same page.

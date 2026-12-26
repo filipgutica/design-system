@@ -69,6 +69,7 @@ Read DESIGN.md first: it holds the selection rules and acceptance checks. Copy c
 - [DESIGN.md](${SITE_URL}DESIGN.md): the design language, selection rules, and acceptance checks
 - [components.md](${SITE_URL}components.md): one spec per component: anatomy, states, Do and Don't, keyboard, motion, and forced colors
 - [decisions.md](${SITE_URL}decisions.md): why each decision was made, and the 2.0.0 token rename table
+- [visualizations.md](${SITE_URL}visualizations.md): charts, dashboards, trends, and sparklines: measurement, missing data, and comparison rules
 - [index.json](${SITE_URL}index.json): every component with its layer, purpose, Do and Don't lines, page, and spec
 
 ## Pages
@@ -76,6 +77,7 @@ Read DESIGN.md first: it holds the selection rules and acceptance checks. Copy c
 - [Overview](${SITE_URL}): install paths for plain HTML, React, and agents, and the package exports
 - [Foundations](${SITE_URL}foundations.html): every token with its light and dark value and its role
 - [Components](${SITE_URL}components.html): every component in each state, with markup to copy
+- [Dashboard example](${SITE_URL}visualizations/dashboard.html): stat tiles with sparklines, a daily trend chart, and its evidence
 - [tokens.css](${SITE_URL}tokens.css): every token as a CSS variable, light and dark
 
 ## Components

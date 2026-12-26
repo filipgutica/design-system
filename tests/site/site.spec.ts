@@ -948,6 +948,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('the built catalogue links to the dashboard example, which loads its tokens and links back', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('components.html#stat-tile')
+  await page.getByRole('link', { name: 'Dashboard example', exact: true }).click()
+  await expect(page).toHaveURL(/visualizations\/dashboard\.html$/)
+  await expect(page.getByRole('heading', { name: 'Queue activity' })).toBeVisible()
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-project').trim())).not.toBe('')
+  await page.getByRole('link', { name: 'Stat tile', exact: true }).click()
+  await expect(page.locator('#stat-tile')).toBeInViewport()
+  expect(errors).toEqual([])
+})
+
 // One labelled theme per preview: every preview names its theme and mode, and renders in exactly those,
 // as tokens.json resolves them.
 test('Themes: every preview names its theme and mode, and renders in them', async ({ page }) => {

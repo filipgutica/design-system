@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard example</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+.frame { display: grid; gap: var(--space-8); width: min(var(--page-wide), calc(100% - var(--space-12))); margin-inline: auto; padding-block: var(--space-8); }
+.frame > *, .detail > * { min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); }
+h1 { font-size: var(--text-2xl); }
+h2 { font-size: var(--text-lg); }
+.meta, .key { color: var(--color-muted); font-size: var(--text-sm); }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--space-12); }
+.detail section { display: grid; align-content: start; gap: var(--space-4); }
+.icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Segmented control: ../components.html#segmented-control, unchanged, without the script's glide. */
+.segmented { --item: var(--control-md); --inset: 2px; --glide-lead: 260ms; --glide-trail: 300ms; display: inline-flex; flex: none; gap: var(--inset); padding: calc(var(--inset) - 1px); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-well); box-shadow: var(--shadow-sink); isolation: isolate; }
+.segmented[data-size="sm"] { --item: var(--control-sm); font-size: var(--text-sm); }
+.segmented[data-size="sm"] button { padding: 0 var(--space-2); }
+.segmented button { --depth: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: calc(var(--item) - 2 * var(--inset)); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-control) - var(--inset)); background: transparent; color: var(--color-muted); font: inherit; line-height: normal; cursor: pointer; }
+.segmented button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; }
+@media (hover: hover) { .segmented button:hover:not(:disabled, [aria-pressed="true"]) { color: var(--color-text); } }
+@media (hover: hover) { .segmented button:hover:not(:disabled, [aria-pressed="true"])::before { background: color-mix(in srgb, var(--color-control-thumb) 45%, transparent); } }
+.segmented button[aria-pressed="true"] { color: var(--color-segmented-current-text); }
+.segmented button[aria-pressed="true"]::before { z-index: -1; background: var(--color-control-thumb); box-shadow: var(--shadow-raise); }
+/* Inside a segmented control, the ring hugs the thumb instead of crossing into the next option. */
+.segmented button:is(:focus-visible, .is-focus) { outline-offset: calc(var(--focus-width) * -1); }
+
+/* Stat tile with a trend: ../components.html#stat-tile, unchanged. */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-4); width: 100%; }
+.stat, .stat > dl { display: grid; align-content: start; gap: var(--space-1); min-width: 0; margin: 0; }
+.stat { overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); text-decoration: none; }
+.stat-label { color: var(--color-muted); font-size: var(--text-sm); }
+.stat-value { margin: 0; font: var(--weight-semibold) var(--text-2xl) / var(--leading-tight) var(--font-ui); font-variant-numeric: tabular-nums; }
+.stat-unit { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.stat-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.stat-trend { display: block; width: 100%; height: 2rem; margin-top: var(--space-3); overflow: visible; fill: none; stroke: var(--color-muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.stat-trend path { vector-effect: non-scaling-stroke; }
+.stat-trend .lone { stroke-width: 5; }
+
+/* Trend: the plot stretches, and its strokes and HTML labels keep their size. A mark is a zero-length
+   stroke, so its cap draws a square or a dot that does not stretch. The margins hold the labels. */
+.dashboard-plot { position: relative; height: 14rem; margin: var(--space-2) 6rem var(--space-6) var(--space-8); color: var(--color-muted); font-size: var(--text-xs); line-height: 1rem; font-variant-numeric: tabular-nums; }
+.dashboard-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.dashboard-plot path { vector-effect: non-scaling-stroke; }
+.dashboard-plot .grid { stroke: var(--color-border-subtle); stroke-width: 1; }
+.dashboard-plot :is(.received, .received-marker) { stroke: var(--color-muted); }
+.dashboard-plot :is(.completed, .completed-marker) { stroke: var(--color-accent); }
+.dashboard-plot .received-marker { stroke-width: 4; stroke-linecap: square; }
+.dashboard-plot .completed-marker { stroke-width: 5; stroke-linecap: round; }
+/* Separate nearby marks without moving either line. */
+.dashboard-plot .above { transform: translateY(-1.5%); }
+.dashboard-plot .below { transform: translateY(1.5%); }
+.tick, .day, .end { position: absolute; white-space: nowrap; }
+.tick { right: calc(100% + var(--space-3)); translate: 0 50%; }
+.day { top: calc(100% + var(--space-2)); translate: -50%; }
+.end { left: calc(100% + var(--space-3)); display: flex; align-items: center; gap: var(--space-2); translate: 0 50%; color: var(--color-text); }
+.end svg { position: static; width: 8px; height: 8px; }
+
+.exceptions { display: grid; gap: var(--space-1); margin: 0; font-size: var(--text-sm); }
+.exceptions dd { display: flex; flex-wrap: wrap; column-gap: var(--space-4); margin: 0 0 var(--space-3); }
+.exceptions a, footer a { display: inline-flex; align-items: center; min-height: var(--control-sm); }
+/* Disclosure: ../reference.html, with a touch-sized summary. */
+details.disclosure { border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-3); }
+details.disclosure summary { cursor: pointer; color: var(--color-muted); font-size: var(--text-sm); list-style: none; display: flex; gap: var(--space-2); align-items: center; width: max-content; min-height: var(--control-sm); }
+details.disclosure summary::-webkit-details-marker { display: none; }
+details.disclosure summary .icon { transition: transform var(--duration-fast) var(--ease-out); }
+details.disclosure[open] summary .icon { transform: rotate(90deg); }
+table { width: 100%; max-width: 32rem; margin-top: var(--space-2); border-collapse: collapse; font-size: var(--text-sm); }
+th, td { height: var(--row); padding: 0 var(--space-3); border-bottom: 1px solid var(--color-border-subtle); text-align: right; }
+th { font-weight: var(--weight-medium); }
+thead th { color: var(--color-muted); font-size: var(--text-xs); }
+tr > :first-child { padding-left: 0; text-align: left; }
+.missing { color: var(--color-muted); }
+footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--text-sm); }
+
+@media (max-width: 800px) { .detail { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); } .segmented:not([data-specimen="size"] *) { --item: var(--control-touch); } .exceptions a { min-width: var(--control-touch); } }
+@media (max-width: 640px) { .frame { width: calc(100% - var(--space-8)); gap: var(--space-6); } }
+@media (forced-colors: active) {
+  .segmented button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
+  .segmented button[aria-pressed="true"]::before { forced-color-adjust: none; background: Highlight; }
+  .segmented button[aria-pressed="true"]:is(:focus-visible, .is-focus) { outline-color: HighlightText; }
+  .stat-trend, .dashboard-plot :is(.received, .received-marker) { stroke: CanvasText; }
+  .dashboard-plot :is(.completed, .completed-marker) { stroke: Highlight; }
+  .dashboard-plot .grid { stroke: GrayText; }
+}
+</style>
+</head>
+<body>
+<main class="frame">
+<header class="head"><div><h1>Queue activity</h1><p class="meta"><span id="range" role="status">Oct 22–28, 2026 (UTC)</span> · Example data</p></div>
+<div class="segmented" role="group" aria-label="Period" data-size="sm" hidden><button type="button" aria-pressed="true" data-days="7">7 days</button><button type="button" aria-pressed="false" data-days="14">14 days</button><button type="button" aria-pressed="false" data-days="28">28 days</button></div></header>
+<section class="stat-tiles" id="totals" aria-label="Totals"><div class="stat"><dl><dt class="stat-label">Received</dt><dd class="stat-value">328 <span class="stat-unit">jobs</span></dd><dd class="stat-context">+26 vs prior 7 days</dd></dl><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17.2L16.7 5.2L33.3 10.3L50 63.8L66.7 24.1L83.3 0L100 13.8"></path></svg></div>
+<div class="stat"><dl><dt class="stat-label">Completed</dt><dd class="stat-value">79 <span class="stat-unit">jobs</span></dd><dd class="stat-context">3 of 7 days recorded</dd></dl><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0M50 100M83.3 16.3"></path><path class="lone" d="M0 0h0M50 100h0M83.3 16.3h0"></path></svg></div></section>
+<div class="detail">
+<section aria-labelledby="trend-title"><h2 id="trend-title">Jobs per day</h2><div id="trend"><div class="dashboard-plot" role="img" aria-label="Jobs per day, Oct 22 to Oct 28. Received: 21 to 58 a day, 7 of 7 days recorded. Completed: 0 to 43 a day, 3 of 7 days recorded. Every value is in Daily counts.">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 66.7H100M0 33.3H100M0 0H100"></path>
+<path class="received" d="M0 20L16.7 8.3L33.3 13.3L50 65L66.7 26.7L83.3 3.3L100 16.7"></path><path class="received-marker" d="M0 20h0"></path><path class="received-marker" d="M16.7 8.3h0"></path><path class="received-marker" d="M33.3 13.3h0"></path><path class="received-marker" d="M50 65h0"></path><path class="received-marker" d="M66.7 26.7h0"></path><path class="received-marker" d="M83.3 3.3h0"></path><path class="received-marker" d="M100 16.7h0"></path>
+<path class="completed" d="M0 28.3M50 100M83.3 40"></path><path class="completed-marker" d="M0 28.3h0"></path><path class="completed-marker" d="M50 100h0"></path><path class="completed-marker" d="M83.3 40h0"></path></svg>
+<span class="tick" style="bottom: 0%">0</span><span class="tick" style="bottom: 33.3%">20</span><span class="tick" style="bottom: 66.7%">40</span><span class="tick" style="bottom: 100%">60</span>
+<span class="day" style="left: 0%">Oct 22</span><span class="day" style="left: 50%">Oct 25</span><span class="day" style="left: 100%">Oct 28</span>
+<span class="end" style="bottom: 83.3%"><svg viewBox="0 0 8 8"><path class="received-marker" d="M4 4h0"></path></svg>Received</span><span class="end" style="bottom: 60%"><svg viewBox="0 0 8 8"><path class="completed-marker" d="M4 4h0"></path></svg>Completed</span></div></div><p class="key">A day with no mark has no data.</p></section>
+<section aria-labelledby="check-title"><h2 id="check-title">Days to check</h2><dl class="exceptions" id="check"><dt>No completion data</dt><dd><a href="#day-2026-10-23" aria-label="Oct 23: no completion data">Oct 23</a><a href="#day-2026-10-24" aria-label="Oct 24: no completion data">Oct 24</a><a href="#day-2026-10-26" aria-label="Oct 26: no completion data">Oct 26</a><a href="#day-2026-10-28" aria-label="Oct 28: no completion data">Oct 28</a></dd>
+<dt>No jobs completed</dt><dd><a href="#day-2026-10-25" aria-label="Oct 25: no jobs completed">Oct 25</a></dd></dl></section>
+</div>
+<details class="disclosure" id="daily"><summary id="daily-title"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>Daily counts</summary>
+<table aria-labelledby="daily-title"><thead><tr><th scope="col">Day (UTC)</th><th scope="col">Received</th><th scope="col">Completed</th></tr></thead><tbody id="days"><tr><th scope="row" id="day-2026-10-22" tabindex="-1">Oct 22</th><td>48</td><td>43</td></tr>
+<tr><th scope="row" id="day-2026-10-23" tabindex="-1">Oct 23</th><td>55</td><td class="missing">No data</td></tr>
+<tr><th scope="row" id="day-2026-10-24" tabindex="-1">Oct 24</th><td>52</td><td class="missing">No data</td></tr>
+<tr><th scope="row" id="day-2026-10-25" tabindex="-1">Oct 25</th><td>21</td><td>0</td></tr>
+<tr><th scope="row" id="day-2026-10-26" tabindex="-1">Oct 26</th><td>44</td><td class="missing">No data</td></tr>
+<tr><th scope="row" id="day-2026-10-27" tabindex="-1">Oct 27</th><td>58</td><td>36</td></tr>
+<tr><th scope="row" id="day-2026-10-28" tabindex="-1">Oct 28</th><td>50</td><td class="missing">No data</td></tr></tbody></table></details>
+<footer><a href="../visualizations.md#dashboards-and-trends">Recipe</a><a href="../components.html#stat-tile">Stat tile</a></footer>
+</main>
+<script>
+(() => {
+  // Synthetic counts, one a day from START. null is a day with no data; 0 is a measured zero.
+  const START = '2026-10-01';
+  const RECEIVED = [44, 47, 35, 22, 40, 50, 48, 45, 52, 39, 25, 43, 55, 51, 46, 49, 38, 24, 41, 53, 51, 48, 55, 52, 21, 44, 58, 50];
+  const COMPLETED = [42, 44, 33, 20, 38, 46, 45, 43, 48, 36, 24, 40, 51, 48, 41, 45, 36, 20, 38, 49, 47, 43, null, null, 0, null, 36, null];
+  // Pad the oldest end of short histories, keeping START attached to the first input.
+  const history = Math.max(RECEIVED.length, COMPLETED.length);
+  const padding = Math.max(0, 28 - history);
+  const DAYS = Array.from({ length: history + padding }, (_, index) => {
+    const i = index - padding;
+    const date = new Date(Date.parse(START) + i * 86_400_000);
+    return { id: `day-${date.toISOString().slice(0, 10)}`, label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), year: date.getUTCFullYear(), received: RECEIVED[i] ?? null, completed: COMPLETED[i] ?? null };
+  });
+  const count = (value) => value.toLocaleString('en-US');
+  // The short range, such as "Oct 22–28, 2026", naming the second month or the first year only when they differ.
+  const rangeOf = (first, last) => {
+    const sameMonth = first.year === last.year && first.label.split(' ')[0] === last.label.split(' ')[0];
+    return `${first.label}${first.year === last.year ? '' : `, ${first.year}`}–${sameMonth ? last.label.split(' ')[1] : last.label}, ${last.year}`;
+  };
+
+  const recorded = (values) => values.filter((value) => value !== null);
+  const total = (values) => recorded(values).reduce((sum, value) => sum + value, 0);
+  const complete = (values, days) => recorded(values).length === days;
+  const round = (value) => Number(value.toFixed(1));
+  // Each recorded value as [x, y] in a 100 by 100 plot that starts at zero, and null for a missing day.
+  const plot = (values, max) => values.map((value, i) => (value === null ? null : [round((i / (values.length - 1)) * 100), round(100 - (value / (max || 1)) * 100)]));
+  // One line that starts again after each missing day.
+  const line = (points) => points.map((point, i) => (point ? `${points[i - 1] ? 'L' : 'M'}${point.join(' ')}` : '')).join('');
+  const dot = (point) => `M${point.join(' ')}h0`;
+  // Recorded days with no recorded neighbour, which a line alone would not draw.
+  const lone = (points) => points.filter((point, i) => point && !points[i - 1] && !points[i + 1]);
+
+  // Compare only two complete periods of the same length. Otherwise say what is missing.
+  const context = (current, prior, days) => {
+    if (!complete(current, days)) return `${recorded(current).length} of ${days} days recorded`;
+    if (!complete(prior, days)) return 'No complete prior period';
+    const change = total(current) - total(prior);
+    return `${change === 0 ? 'No change' : `${change > 0 ? '+' : '−'}${count(Math.abs(change))}`} vs prior ${days} days`;
+  };
+  const tile = (label, current, prior, days) => {
+    const points = plot(current, Math.max(...recorded(current)));
+    const alone = lone(points);
+    const none = recorded(current).length === 0;
+    return `<div class="stat"><dl><dt class="stat-label">${label}</dt><dd class="stat-value">${none ? 'No data' : `${count(total(current))} <span class="stat-unit">jobs</span>`}</dd><dd class="stat-context">${context(current, prior, days)}</dd></dl>${
+      none ? '' : `<svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${line(points)}"></path>${alone.length ? `<path class="lone" d="${alone.map(dot).join('')}"></path>` : ''}</svg>`}</div>`;
+  };
+
+  const trend = (days) => {
+    const series = [['received', 'Received'], ['completed', 'Completed']].map(([key, name]) => ({ key, name, values: days.map((day) => day[key]) }));
+    // About four whole steps of 1, 2, or 5 times a power of ten, so the axis fits any count.
+    const top = Math.max(...series.flatMap(({ values }) => recorded(values)), 1);
+    const power = 10 ** Math.floor(Math.log10(Math.max(top / 4, 1)));
+    const step = [1, 2, 5, 10].find((size) => size * power >= top / 4) * power;
+    const max = Math.ceil(top / step) * step;
+    const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
+    const at = (value) => round((value / max) * 100);
+    // Each name sits level with its last recorded value, moved apart where the two would touch.
+    const [first, second] = series.map(({ values }) => at(recorded(values).at(-1) ?? 0));
+    const push = Math.max(0, 10 - Math.abs(first - second)) / 2;
+    const ends = first >= second ? [first + push, second - push] : [first - push, second + push];
+    const marks = (key, values) => {
+      const points = plot(values, max);
+      return points.map((point, index) => {
+        if (!point) return '';
+        const { received, completed } = days[index];
+        // Three viewBox units leave room for both caps on the 14rem plot.
+        const close = received !== null && completed !== null && Math.abs(at(received) - at(completed)) < 3;
+        // At a plot edge, show each cap on its own side of the date. Neither can move past zero or the ceiling.
+        if (close && (at(Math.min(received, completed)) < 3 || at(Math.max(received, completed)) > 97)) {
+          const x = point[0];
+          const inset = key === 'received' ? `-10% ${100 - x}% -10% -10%` : `-10% -10% -10% ${x}%`;
+          return `<path class="${key}-marker" style="clip-path: inset(${inset}) view-box" d="${dot(point)}"></path>`;
+        }
+        const upper = received >= completed ? 'received' : 'completed';
+        const offset = close ? (key === upper ? ' above' : ' below') : '';
+        return `<path class="${key}-marker${offset}" d="${dot(point)}"></path>`;
+      }).join('');
+    };
+    const dates = [0, Math.floor((days.length - 1) / 2), days.length - 1];
+    const summary = series.map(({ name, values }) => {
+      const known = recorded(values);
+      return `${name}: ${known.length ? `${count(Math.min(...known))} to ${count(Math.max(...known))} a day, ${known.length} of ${days.length} days recorded` : 'no data'}.`;
+    }).join(' ');
+    return `<div class="dashboard-plot" role="img" aria-label="Jobs per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="${ticks.map((tick) => `M0 ${round(100 - at(tick))}H100`).join('')}"></path>
+${series.map(({ key, values }) => `<path class="${key}" d="${line(plot(values, max))}"></path>${marks(key, values)}`).join('\n')}</svg>
+${ticks.map((tick) => `<span class="tick" style="bottom: ${at(tick)}%">${tick.toLocaleString('en-US', { notation: 'compact' })}</span>`).join('')}
+${dates.map((i) => `<span class="day" style="left: ${round((i / (days.length - 1)) * 100)}%">${days[i].label}</span>`).join('')}
+${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(ends[i])}%"><svg viewBox="0 0 8 8"><path class="${key}-marker" d="M4 4h0"></path></svg>${name}</span>`).join('')}</div>`;
+  };
+
+  // Only the days that differ from a normal one, each a link to its row in Daily counts.
+  const checks = (days) => [
+    ['No data', 'no data', days.filter((day) => day.received === null && day.completed === null)],
+    ['No received data', 'no received data', days.filter((day) => day.received === null && day.completed !== null)],
+    ['No completion data', 'no completion data', days.filter((day) => day.completed === null && day.received !== null)],
+    ['No jobs completed', 'no jobs completed', days.filter((day) => day.completed === 0 && day.received > 0)],
+  ].filter(([, , found]) => found.length).map(([title, reason, found]) => `<dt>${title}</dt><dd>${found.map((day) => `<a href="#${day.id}" aria-label="${day.label}: ${reason}">${day.label}</a>`).join('')}</dd>`).join('\n') || '<dt>None</dt>';
+  const cell = (value) => (value === null ? '<td class="missing">No data</td>' : `<td>${count(value)}</td>`);
+
+  const $ = (id) => document.getElementById(id);
+  const render = (length) => {
+    const days = DAYS.slice(-length);
+    const prior = DAYS.slice(-2 * length, -length);
+    const tileFor = (label, key) => tile(label, days.map((day) => day[key]), prior.map((day) => day[key]), length);
+    $('range').textContent = `${rangeOf(days[0], days.at(-1))} (UTC)`;
+    $('totals').innerHTML = [tileFor('Received', 'received'), tileFor('Completed', 'completed')].join('\n');
+    $('trend').innerHTML = trend(days);
+    $('check').innerHTML = checks(days);
+    $('days').innerHTML = days.map((day) => `<tr><th scope="row" id="${day.id}" tabindex="-1">${day.label}</th>${cell(day.received)}${cell(day.completed)}</tr>`).join('\n');
+  };
+
+  // Keep the first interactive view in sync when the sample data is replaced.
+  render(7);
+  const group = document.querySelector('.segmented');
+  group.hidden = false;
+  group.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    for (const other of group.children) other.setAttribute('aria-pressed', String(other === button));
+    render(Number(button.dataset.days));
+  });
+  // A date opens Daily counts, then the browser follows the link to its row.
+  $('check').addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    $('daily').open = true;
+    $(link.hash.slice(1)).focus();
+  });
+})();
+</script>
+</body>
+</html>
