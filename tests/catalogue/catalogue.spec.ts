@@ -952,7 +952,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
+  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
