@@ -4,6 +4,7 @@ Filip's design language for any framework: the spec, the tokens, the component c
 
 - **Agents** get the `design-system` plugin for Claude and Codex. Its skill reads `language/`; see [Install for agents](#install-for-agents).
 - **Vue apps** can use [`@filipgutica/ui`](https://github.com/filipgutica/ui), a Vue component library built on this design system.
+- **React apps** can use [`@filipgutica/react-ui`](https://github.com/filipgutica/react-ui), its React counterpart, with [docs for each component](https://filipgutica.github.io/react-ui/).
 - **Site:** <https://filipgutica.github.io/design-system/> has the Overview, Foundations, and Components pages, with `index.json` and `llms.txt` for agents.
 
 ## Contents
@@ -50,7 +51,7 @@ npm install @filipgutica/design-system
 | `@filipgutica/design-system/theme-builder` | `themeCss(file, { source? })` turns a [theme file](#theme-files), parsed from JSON, into the CSS to load after `tokens.css`: the same CSS the package's `themes/*.css` come from, so a consumer does not copy `tokens.css`'s selectors. `source` names the file in the CSS's first comment line. It throws `ThemeFileError`, whose `problems` lists each problem; `parseTheme(file)` returns `{ problems, inputs }` without throwing, with `inputs` only when `problems` is empty. Typed, with no framework and no runtime dependencies. |
 | `@filipgutica/design-system/open-vsx` | Experimental: the API may change in a minor release. `parseVsCodeTheme({ source, fileName })` parses a JSONC theme file and normalises its name. `createOpenVsxThemeService({ fetchImpl })` accepts an optional fetch implementation, searches Open VSX, and imports a verified package, resolving includes into `{ name, type?, colors, tokenColors? }` for `mapVsCodeTheme`. The parser throws `ThemeValidationError` with `malformed-json` or `invalid-shape`; the client returns success or error results. Uses native ZIP decompression and `jsonc-parser`; picker UI, persistence, and applying a theme belong to component libraries. |
 
-In a React app, import `tokens.css` and `fonts.css` once in the entry and write `var(--color-text)` in styles, or `cssVar('color-text')` in TypeScript. `tests/react-smoke/` is a working example.
+To use only the tokens in a React app, import `tokens.css` and `fonts.css` once in the entry and write `var(--color-text)` in styles, or `cssVar('color-text')` in TypeScript. `tests/react-smoke/` is a working example.
 
 ## Theme files
 
