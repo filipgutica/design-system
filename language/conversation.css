@@ -246,6 +246,12 @@
    page takes the whole frame. The host sets --pane-width as the reader resizes, and the page keeps at least 24rem. */
 .side-panel-frame { display: flex; min-width: 0; }
 .side-panel-frame > :not(.side-panel) { flex: 1; min-width: 0; }
+/* In an application the frame ends at the window's end, and the page scrolls in it, so the window never adds a scrollbar
+   beside the panel's. The page is positioned, so visually hidden text in it scrolls with it. In print it shows in full. */
+@media screen {
+  .side-panel-frame[data-scroll="panes"] { height: 100dvh; max-height: 100%; }
+  .side-panel-frame[data-scroll="panes"] > :not(.side-panel) { position: relative; overflow: auto; }
+}
 .side-panel { position: sticky; top: 0; display: flex; flex: none; flex-direction: column; align-self: flex-start; width: clamp(22rem, var(--pane-width, 34rem), min(60rem, 100% - 24rem)); min-width: 0; height: 100dvh; max-height: 100%; padding: 0; border-inline-start: 1px solid var(--color-border-subtle); background: var(--color-bg); color: var(--color-text); }
 /* touch-action lets a finger drag the handle where a touch screen is wide enough to show it. */
 .side-panel > .pane-resize { inset-inline: -0.1875rem auto; touch-action: none; }
@@ -269,7 +275,7 @@
 /* :where keeps the muted rest below the quiet action's hover colour. */
 :where(.pane-actions) > .quiet-action { color: var(--color-muted); }
 .pane-actions svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.side-panel > .pane-body { padding: var(--space-4); }
+.side-panel > .pane-body { position: relative; padding: var(--space-4); }
 /* The body takes a Tab stop when nothing in it does; its ring is inset, because the body clips it. */
 .side-panel > .pane-body:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
 

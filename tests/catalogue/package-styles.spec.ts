@@ -548,3 +548,26 @@ test('with only the package stylesheets, the side panel docks beside the page, a
   expect(actions.right).toBe(320 - 8)
   expect(await target.locator('dialog').evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
 })
+
+test('in an application, the page and the side panel scroll on their own, and the window does not', async ({ page: target }) => {
+  await openAssistant(target, 1280, 500)
+  const extra = (selector: string) => target.locator(selector).evaluate((node) => node.scrollHeight - node.clientHeight)
+  expect(await extra('html')).toBeGreaterThan(0)
+  await target.locator('.side-panel-frame').evaluate((node: HTMLElement) => { node.dataset.scroll = 'panes' })
+  for (const height of [500, 320]) {
+    await target.setViewportSize({ width: 1280, height })
+    expect(await extra('html')).toBe(0)
+    expect(await extra('.side-panel-frame > main')).toBeGreaterThan(0)
+    expect(await extra('.pane-body')).toBeGreaterThan(0)
+    expect((await rect(target, '.side-panel')).bottom).toBe(height)
+  }
+  // Scrolling one leaves the other, and the page's end comes into view.
+  await target.locator('.side-panel-frame > main').evaluate((node) => { node.scrollTop = node.scrollHeight })
+  expect(await target.locator('.pane-body').evaluate((node) => node.scrollTop)).toBe(0)
+  await target.locator('.side-panel').evaluate((node) => { node.hidden = true })
+  expect(await extra('html')).toBe(0)
+  expect((await rect(target, '.side-panel-frame > main')).width).toBe(1280)
+  // On paper there is nothing to scroll.
+  await target.emulateMedia({ media: 'print' })
+  expect(await extra('.side-panel-frame > main')).toBe(0)
+})
