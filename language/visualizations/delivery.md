@@ -12,7 +12,7 @@ Use `--mode standalone --tokens <language>/tokens.css`, where `<language>` is th
 
 The HTML file is an uploadable, self-contained snapshot: embed its dataset, styles and JavaScript; keep filters local. It must work without `window.openai`, a connector, a server or a fetch request. Open the actual standalone file without host-provided styles before calling it portable. Describe it as ready to attach to Claude, not as uploaded or proven compatible with a particular Claude deployment unless that was verified.
 
-For an existing application, use its components and tokens; in a React app, `@filipgutica/react-ui` owns those components. Project-specific skills own source queries, normalization and provider verification; this shared layer owns presentation and export. A new provider integration does not by itself justify a new design system or a provider-specific component.
+For an existing application, use its own components and tokens, such as `@filipgutica/react-ui` where the app uses it. Project-specific skills own source queries, normalization and provider verification; this shared layer owns presentation and export. A new provider integration does not by itself justify a new design system or a provider-specific component.
 
 ## Claude UX review
 
