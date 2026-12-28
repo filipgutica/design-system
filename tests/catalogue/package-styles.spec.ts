@@ -548,3 +548,41 @@ test('with only the package stylesheets, the side panel docks beside the page, a
   expect(actions.right).toBe(320 - 8)
   expect(await target.locator('dialog').evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
 })
+
+test('in an application, the page and the side panel scroll on their own, and the window does not', async ({ page: target }) => {
+  await openAssistant(target, 1280, 500)
+  const extra = (selector: string) => target.locator(selector).evaluate((node) => node.scrollHeight - node.clientHeight)
+  expect(await extra('html')).toBeGreaterThan(0)
+  await target.locator('.side-panel-frame').evaluate((node: HTMLElement) => { node.dataset.scroll = 'panes' })
+  for (const height of [500, 320]) {
+    await target.setViewportSize({ width: 1280, height })
+    expect(await extra('html')).toBe(0)
+    expect(await extra('.side-panel-frame > main')).toBeGreaterThan(0)
+    expect(await extra('.pane-body')).toBeGreaterThan(0)
+    expect((await rect(target, '.side-panel')).bottom).toBe(height)
+  }
+  // The wheel moves only the part under the pointer, to its end.
+  const top = (selector: string) => target.locator(selector).evaluate((node) => Math.round(node.scrollTop))
+  const [pageEnd, panelEnd] = [await extra('.side-panel-frame > main'), await extra('.pane-body')]
+  await target.mouse.move(200, 200)
+  await target.mouse.wheel(0, 9000)
+  await expect.poll(() => top('.side-panel-frame > main')).toBe(pageEnd)
+  expect(await top('.pane-body')).toBe(0)
+  await target.mouse.move(1100, 200)
+  await target.mouse.wheel(0, 9000)
+  await expect.poll(() => top('.pane-body')).toBe(panelEnd)
+  expect(await top('html')).toBe(0)
+  // Under an app bar, the frame takes the height that is left.
+  await target.evaluate(() => {
+    document.body.style.cssText = 'display: flex; flex-direction: column; height: 100dvh; margin: 0'
+    document.body.insertAdjacentHTML('afterbegin', '<div style="flex: none; height: 48px">App</div>')
+  })
+  expect(await extra('html')).toBe(0)
+  expect(await rect(target, '.side-panel-frame')).toMatchObject({ top: 48, bottom: 320 })
+  await target.locator('.side-panel').evaluate((node) => { node.hidden = true })
+  expect(await extra('html')).toBe(0)
+  expect((await rect(target, '.side-panel-frame > main')).width).toBe(1280)
+  // On paper there is nothing to scroll.
+  await target.emulateMedia({ media: 'print' })
+  expect(await extra('.side-panel-frame > main')).toBe(0)
+})

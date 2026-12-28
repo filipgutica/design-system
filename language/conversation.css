@@ -246,6 +246,15 @@
    page takes the whole frame. The host sets --pane-width as the reader resizes, and the page keeps at least 24rem. */
 .side-panel-frame { display: flex; min-width: 0; }
 .side-panel-frame > :not(.side-panel) { flex: 1; min-width: 0; }
+/* In an application the frame ends at the window's end, and the page scrolls in it, so the window never adds a scrollbar
+   beside the panel's. In a column under an app bar it takes the height the bar leaves. The page and the panel's body are
+   positioned, so visually hidden text in them scrolls with them. In print the page shows in full. */
+@media screen {
+  .side-panel-frame[data-scroll="panes"] { height: 100dvh; min-height: 0; max-height: 100%; }
+  .side-panel-frame[data-scroll="panes"] > :not(.side-panel) { position: relative; overflow: auto; scroll-padding-top: var(--space-4); }
+  .side-panel-frame[data-scroll="panes"] > .side-panel > .pane-body { position: relative; }
+}
+@media screen and (prefers-reduced-motion: no-preference) { .side-panel-frame[data-scroll="panes"] > :not(.side-panel) { scroll-behavior: smooth; } }
 .side-panel { position: sticky; top: 0; display: flex; flex: none; flex-direction: column; align-self: flex-start; width: clamp(22rem, var(--pane-width, 34rem), min(60rem, 100% - 24rem)); min-width: 0; height: 100dvh; max-height: 100%; padding: 0; border-inline-start: 1px solid var(--color-border-subtle); background: var(--color-bg); color: var(--color-text); }
 /* touch-action lets a finger drag the handle where a touch screen is wide enough to show it. */
 .side-panel > .pane-resize { inset-inline: -0.1875rem auto; touch-action: none; }
