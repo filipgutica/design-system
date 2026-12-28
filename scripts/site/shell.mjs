@@ -15,10 +15,10 @@ export const SITE_PAGES = [
 export const SITE_URL = 'https://filipgutica.github.io/design-system/'
 
 /**
- * The family's project list, which ui publishes and every family site's header reads. The build renders
+ * The family's project list, which react-ui publishes and every family site's header reads. The build renders
  * it into the project menu, and each page loads it again after load.
  */
-export const PROJECTS_URL = 'https://filipgutica.github.io/ui/projects.json'
+export const PROJECTS_URL = 'https://filipgutica.github.io/react-ui/projects.json'
 
 /** This site's id in the project list. */
 export const OWN_PROJECT = 'design-system'
