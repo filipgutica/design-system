@@ -312,7 +312,7 @@ For application screens where a reader works through items that belong to severa
 - **The next step is in view.** A record opens at its top, on its name, its state, and what happens next. A conversation opens with its newest message in view.
 - **A shared step is said once.** When every item in a list waits for the same step, say it once above them, and give each item one line with only what differs.
 - **An open question sits by its answer.** Keep the question the reader must answer directly above the message field, in view while the conversation scrolls.
-- **Repeated actions stay quiet.** A secondary text action on every row of a table, such as Edit, is a ghost button, so the column does not outweigh the data. An icon-only one is a quiet action, and a recovery action such as Retry keeps its button.
+- **Repeated actions stay quiet.** A secondary text action on every row of a list, such as Edit, is a ghost button, so the buttons do not outweigh the data. A [table](components.md#table) puts its rows' actions in a menu instead. An icon-only one is a quiet action, and a recovery action such as Retry keeps its button.
 - **Long sets open in place.** Show the first few and a row that names the number left, such as "Show 4 more files". It adds the rest under them and moves focus to the first one added.
 
 ### Task lists
@@ -334,7 +334,7 @@ Every interface built with this language starts minimal: application screens, mo
 - **One meta line.** Context, such as who ran it, the scope, the size, and liveness ("still running"), sits on one muted line under the title, joined with " · ". Its details sit behind a disclosure on that line.
 - **One-line rows.** Data rows in a table or list are one line, `--row` tall. Show a direction, trend, or unit as a glyph (↑ or ↓) and put the words in the accessible name. Secondary detail goes in the selected row's detail or a disclosure.
 - **Mark the exceptions.** Status columns, badges, and status icons show only the values that differ from the default. The default has no mark, and one key line names it. Drop an icon that repeats a badge or label in the same row.
-- **Primary action in reach.** A row or card shows its primary next action as a button, plus either one secondary button or, for two or more secondary actions, one [overflow menu](components.md#overflow-menu) trigger. A failed or blocked item keeps its recovery action, such as Retry, Resume, or Reconnect, visible.
+- **Primary action in reach.** A row or card shows its primary next action as a button, plus either one secondary button or, for two or more secondary actions, one [overflow menu](components.md#overflow-menu) trigger. A failed or blocked item keeps its recovery action, such as Retry, Resume, or Reconnect, visible. In a [table](components.md#table), all of a row's actions sit in its Actions menu, so every row looks the same and the data leads.
 - **Forms.** A field takes a description only for a format, limit, or consequence its label does not state. No intro sentence restates the fields. A sticky action bar sits on the page background with a hairline divider, without a panel or shadow.
 - **Containers group.** Never nest a panel, card, or well in another. A component's own parts, as its spec draws them, are fine, such as a code block's source panel. So are controls and alerts inside a container or a dialog. A figure is a well, so it sits on the page, not in a card. Grid cells and stat tiles take a fill or nothing, not a border each.
 - **Critique, then cut again.** When a screen works, go through it once more as its reader and ask of each word, box, and control what they would miss without it. Take out what has no answer, and repeat until a pass finds nothing. The usual ones are a welcome line, stat tiles that lead to no action, filters on a list that fits the screen, and a time nobody uses.
@@ -398,6 +398,6 @@ The personal sites are terminal tools that read Markdown and paths, so their ide
 - [ ] Each status sits in one sentence or one alert, and nothing in view repeats it.
 - [ ] Nothing moves when content loads, one skeleton stands in for a first load whose shape is known, and no dialog opens another.
 - [ ] Rows that open something are one target, with no coloured leading edge outside forced colors.
-- [ ] Rows are one line, and each item shows its primary action plus one secondary button or one menu trigger at most.
+- [ ] Rows are one line, and each item shows its primary action plus one secondary button or one menu trigger at most. A table's row shows only its menu trigger.
 - [ ] Words, boxes, and controls are counted before and after, and nothing on the never-cut list is gone.
 - [ ] Control states match between `components.html`, the example pages, and the owning library: hover, press, focus, disabled, busy, invalid, and forced colors.

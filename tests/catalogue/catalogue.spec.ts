@@ -1638,6 +1638,8 @@ test.describe('conversation keyboard', () => {
 
   test('at 320px and double text the shown toolbar wraps, and its menu stays on the screen', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 812 })
+    // An arrow key pressed during a smooth scroll can stop it with a fraction of a pixel out of view.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(url)
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     const bar = page.locator('#message-row .state:not([inert]) .msg-tools').first()
