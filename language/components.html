@@ -417,7 +417,7 @@
     .table tbody tr > :is(th, td) { --table-line: transparent; height: auto; }
     .table tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); justify-items: start; text-align: start; }
     .table tbody td::before { content: attr(data-label) / ""; color: var(--color-muted); font-weight: var(--weight-regular); }
-    .table tbody td:empty { display: none; }
+    .table tbody td:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   }
   .page-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); width: 100%; }
   .page-demo-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
