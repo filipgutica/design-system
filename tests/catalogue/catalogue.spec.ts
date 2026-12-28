@@ -952,7 +952,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -962,7 +962,8 @@ const concentricShapes = [
   { radius: 'calc(var(--radius-control) - var(--inset))', container: '.segmented:not([data-icon-only])', selectors: ['.segmented:not([data-icon-only]) button', '.segmented:not([data-icon-only]) button::before'] },
   { radius: 'calc(var(--radius-control) - var(--space-1))', container: 'body', selectors: ['.msg-tools .quiet-action'] },
   // A chip is as tall as a segmented option and takes its corner, so it does not read as a pill.
-  { radius: 'calc(var(--radius-control) - var(--inset))', container: '.chip', selectors: ['.chip'] },
+  { radius: 'calc(var(--radius-control) - 2px)', container: 'body', selectors: ['.chip'] },
+  { radius: 'calc(var(--radius-panel) - var(--space-3))', container: 'body', selectors: ['.radio-card .choice-preview'] },
   // Icon-only: round options in a pill track. A px radius keeps the thumb a pill, not an ellipse, while it glides.
   { radius: 'calc(var(--radius-pill) - var(--inset))', container: '.segmented[data-icon-only]', selectors: ['.segmented[data-icon-only] button', '.segmented[data-icon-only] button::before'] },
 ]

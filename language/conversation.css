@@ -134,7 +134,7 @@
 
 /* ---------- Hover toolbar ---------- */
 /* A floating strip at the row's top right. Its buttons sit 4px inside its outer edge, so their corners are the
-   strip's 12px minus 4px. It shows on hover or focus within. At tablet width only keyboard focus shows it, below the
+   strip's control corner minus 4px. It shows on hover or focus within. At tablet width only keyboard focus shows it, below the
    message (see Tablet and phone); a wider touch screen never shows it. */
 .msg-tools { position: absolute; top: -0.875rem; right: var(--space-2); z-index: 2; display: flex; gap: 0.125rem; padding: calc(var(--space-1) - 1px); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); opacity: 0; pointer-events: none; }
 @media (width > 800px) { .msg:focus-within > .msg-tools { opacity: 1; pointer-events: auto; } }
@@ -162,7 +162,7 @@
 .tool-body ul { display: grid; gap: 0.125rem; margin: 0; padding-inline-start: var(--space-4); }
 
 /* ---------- Composer ---------- */
-/* One field with an inline round send button 6px inside its outer edge, clear of the box's 12px corner. The box
+/* One field with an inline round send button 6px inside its outer edge, clear of the box's panel corner. The box
    takes the field look and focus; the textarea inside it draws nothing. */
 .composer { display: grid; gap: var(--space-1); width: 100%; }
 .composer-box { display: flex; align-items: flex-end; gap: var(--space-2); padding: 0.3125rem; padding-inline-start: var(--space-3); border: 1px solid var(--color-field-edge); border-radius: var(--radius-panel); background: var(--color-field-bg); box-shadow: var(--shadow-field); }

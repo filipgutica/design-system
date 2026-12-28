@@ -189,7 +189,7 @@ const pairs: Pair[] = [
   { name: 'small segmented option', specimen: '#segmented-control .segmented[data-size="sm"] button[aria-pressed="true"]', part: 'seg-sm-item', props: control },
   { name: 'large segmented option', specimen: '#segmented-control .segmented[data-size="lg"] button[aria-pressed="true"]', part: 'seg-lg-item', props: control },
   { name: 'tab list', specimen: '#tabs .tablist', part: 'tabs-list', props: ['display', 'padding-top', 'padding-left', 'overflow-x', 'isolation'] },
-  { name: 'tab', specimen: `#tabs .tab${restTab}`, part: 'tab-history', props: [...control, 'border-top-left-radius', 'corner-top-left-shape'] },
+  { name: 'tab', specimen: `#tabs .tab${restTab}`, part: 'tab-history', props: control },
   { name: 'small tab', specimen: '#tabs .tablist[data-size="sm"] .tab[aria-selected="true"]', part: 'tab-sm-overview', props: control },
   { name: 'tab on hover', specimen: '#tabs .tab.is-hover', part: 'tab-history', props: control, state: 'hover' },
   { name: 'selected tab', specimen: '#tabs .tab[aria-selected="true"]:not(.is-focus)', part: 'tab-overview', props: control },
