@@ -561,9 +561,24 @@ test('in an application, the page and the side panel scroll on their own, and th
     expect(await extra('.pane-body')).toBeGreaterThan(0)
     expect((await rect(target, '.side-panel')).bottom).toBe(height)
   }
-  // Scrolling one leaves the other, and the page's end comes into view.
-  await target.locator('.side-panel-frame > main').evaluate((node) => { node.scrollTop = node.scrollHeight })
-  expect(await target.locator('.pane-body').evaluate((node) => node.scrollTop)).toBe(0)
+  // The wheel moves only the part under the pointer, to its end.
+  const top = (selector: string) => target.locator(selector).evaluate((node) => Math.round(node.scrollTop))
+  const [pageEnd, panelEnd] = [await extra('.side-panel-frame > main'), await extra('.pane-body')]
+  await target.mouse.move(200, 200)
+  await target.mouse.wheel(0, 9000)
+  await expect.poll(() => top('.side-panel-frame > main')).toBe(pageEnd)
+  expect(await top('.pane-body')).toBe(0)
+  await target.mouse.move(1100, 200)
+  await target.mouse.wheel(0, 9000)
+  await expect.poll(() => top('.pane-body')).toBe(panelEnd)
+  expect(await top('html')).toBe(0)
+  // Under an app bar, the frame takes the height that is left.
+  await target.evaluate(() => {
+    document.body.style.cssText = 'display: flex; flex-direction: column; height: 100dvh; margin: 0'
+    document.body.insertAdjacentHTML('afterbegin', '<div style="flex: none; height: 48px">App</div>')
+  })
+  expect(await extra('html')).toBe(0)
+  expect(await rect(target, '.side-panel-frame')).toMatchObject({ top: 48, bottom: 320 })
   await target.locator('.side-panel').evaluate((node) => { node.hidden = true })
   expect(await extra('html')).toBe(0)
   expect((await rect(target, '.side-panel-frame > main')).width).toBe(1280)
