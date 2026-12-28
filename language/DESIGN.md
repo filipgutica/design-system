@@ -159,7 +159,7 @@ A page looks settled when its parts start in the same places. Check these edges 
   | Role | Shape | Token | Members |
   | --- | --- | --- | --- |
   | Acts, or sets a value in place with every option shown, on one line | 8px | `--radius-control` | Buttons with a text label other than the labelled contents trigger and its no-JavaScript summary, quiet actions other than the project-menu trigger, icon-only ones included, chips, and text segmented controls. A segmented option is concentric with its track |
-  | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included |
+  | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included, and the reader's own initials in an account trigger |
   | Small state mark | Pill | `--radius-pill` | Status badges, switch tracks and knobs, slider and progress tracks, score pips, the in-page location pip, and the icon-only segmented track |
   | A place, or a row you pick | 8px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, a task row's edit target, menu rows, message rows, the account trigger, and an app's identity mark |
   | Something you type in, a control whose label wraps, or a one-line control that is not an action | 8px | `--radius-field` | Inputs, textareas, search fields, toggle cards, due presets, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |

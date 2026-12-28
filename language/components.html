@@ -217,7 +217,7 @@
   .account { position: relative; display: grid; }
   .account-trigger { justify-content: flex-start; gap: var(--space-2); min-width: 0; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); font-size: var(--text-sm); }
   /* The fill and the edge mix the text's own colour, so the avatar still shows on the trigger’s hover and open tint. The text is trimmed to its capitals, which centres them. */
-  .account-trigger > .avatar { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; color: var(--color-text); background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.6875rem; text-box: trim-both cap alphabetic; }
+  .account-trigger > .avatar { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); color: var(--color-text); background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.6875rem; text-box: trim-both cap alphabetic; }
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
@@ -746,7 +746,7 @@
   .app-sidebar-head { display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
   .app-sidebar-head > .quiet-action { width: 2.5rem; height: var(--row); color: var(--color-muted); }
   .app-sidebar-head > .app-identity { flex: 1; font-weight: var(--weight-semibold); line-height: 1; }
-  .app-sidebar.is-folded > .app-sidebar-head { flex-direction: column; gap: 0.125rem; }
+  .app-sidebar.is-folded > .app-sidebar-head { flex-direction: column; gap: 0.125rem; padding-bottom: var(--space-5); }
   .app-sidebar > nav { flex: 1; min-height: 0; padding: var(--space-1) var(--space-2); overflow: hidden auto; }
   .app-sidebar .navlist { width: 100%; }
   .app-sidebar ul.navlist { margin: 0; padding: 0; list-style: none; }
@@ -757,7 +757,7 @@
   .app-sidebar-foot { padding: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
   /* The avatar's middle is the icons', and the name starts where theirs do; 1px is the border. */
   .app-sidebar-foot > .quiet-action { justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: var(--row); padding-inline: calc(var(--space-2) - 1px) var(--space-3); }
-  .app-sidebar-foot .face { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--color-text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); color: var(--color-text); font-size: 0.6875rem; font-weight: var(--weight-semibold); text-box: trim-both cap alphabetic; line-height: 1; }
+  .app-sidebar-foot .face { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); background: color-mix(in srgb, var(--color-text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); color: var(--color-text); font-size: 0.6875rem; font-weight: var(--weight-semibold); text-box: trim-both cap alphabetic; line-height: 1; }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row.

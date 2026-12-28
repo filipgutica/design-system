@@ -88,7 +88,10 @@ test('the sidebar has one icon column and one name column, which stay put when i
   await sidebar.locator('[data-fold]').click()
   await expect.poll(() => sidebar.evaluate((el) => el.getBoundingClientRect().width)).toBe(56)
   for (const [index, centre] of (await centres()).entries()) expect(centre).toBeCloseTo(open[index]!, 0)
-  // The stacked actions keep the rows' rhythm.
+  // The stacked actions keep the rows' rhythm, and the rows start a group's gap below them.
+  const gap = async (above: Locator, below: Locator) => (await below.boundingBox())!.y - (await above.boundingBox())!.y - (await above.boundingBox())!.height
+  const links = sidebar.locator('nav a')
+  expect(await gap(sidebar.locator('.app-sidebar-head .quiet-action').last(), links.first())).toBeCloseTo(await gap(links.nth(2), links.nth(3)), 0)
   const steps = (locator: Locator) => locator.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top)).then(([first, second]) => second! - first!)
   expect(await steps(sidebar.locator('.app-sidebar-head .icon'))).toBeCloseTo(await steps(sidebar.locator('nav .icon')), 0)
 })
