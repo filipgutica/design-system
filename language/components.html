@@ -438,8 +438,9 @@
   .tablist[data-clip="start end"] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
   /* A tab's box is the button's: the control height, the button's inline padding (--tab-pad), and line height 1. */
   .tab { --tab-pad: 0.625rem; position: relative; flex: none; display: inline-flex; align-items: center; min-height: var(--tab-item, var(--control-md)); padding: 0 var(--tab-pad); border: 0; border-radius: var(--radius-inline); background: transparent; color: var(--color-muted); font: var(--weight-medium) var(--text-md) / 1 var(--font-ui); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
-  /* A pinned example shrinks to its list. The outset would make it 8px narrower than the list and clip the last tab. */
-  .state[inert] > .tablist { margin-inline: 0; }
+  /* A pinned example shrinks to its list. The outset would make it 8px narrower than the list and clip the last tab,
+     and an inert list cannot scroll, so its tabs wrap when they run out of room. */
+  .state[inert] > .tablist { flex-wrap: wrap; margin-inline: 0; }
   .tablist[data-size="sm"] .tab { --tab-item: var(--control-sm); --tab-pad: var(--space-2); font-size: var(--text-sm); }
   .tab.is-hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); }
   @media (hover: hover) { .tab:hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); } }
