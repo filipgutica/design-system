@@ -224,7 +224,7 @@
 
   /* ---------- Tabs ---------- */
   /* The list scrolls, so it clips on every side: the padding keeps the selected tab's shadow whole. The indicator
-     is the selected tab's lifted fill, from the position ui-sdk measures. Horizontal only. */
+     is the selected tab's fill, from the position ui-sdk measures. Horizontal only. */
   /* The fill takes its left edge and width: ui-sdk measures --active-tab-right from the end of the scrolled content. */
   [data-slot="tabs-list"][data-orientation="horizontal"] { position: relative; display: flex; width: max-content; max-width: 100%; overflow-x: auto; padding: var(--space-1); isolation: isolate; }
   /* A tab's box is the button's: the control height, the button's inline padding (--tab-pad), and line height 1. */
@@ -235,7 +235,7 @@
   }
   [data-slot="tabs-list"][data-orientation="horizontal"] > [data-slot="tabs-tab"][data-selected] { color: var(--color-nav-current-text); }
   [data-slot="tabs-list"][data-orientation="horizontal"] > [data-slot="tabs-tab"][data-disabled] { opacity: 0.58; cursor: not-allowed; }
-  [data-slot="tabs-list"][data-orientation="horizontal"] > [data-slot="tabs-indicator"] { position: absolute; z-index: -1; top: var(--active-tab-top); left: var(--active-tab-left); width: var(--active-tab-width); height: var(--active-tab-height); border-radius: var(--radius-inline); background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
+  [data-slot="tabs-list"][data-orientation="horizontal"] > [data-slot="tabs-indicator"] { position: absolute; z-index: -1; top: var(--active-tab-top); left: var(--active-tab-left); width: var(--active-tab-width); height: var(--active-tab-height); border-radius: var(--radius-inline); background: var(--color-nav-current); pointer-events: none; }
   [data-slot="tabs"][data-orientation="horizontal"] > [data-slot="tabs-panel"] { padding-top: var(--space-3); }
   /* A clipped edge fades over 24px. The list's own scroll position drives the two fade widths, so a list that
      does not scroll has no fade. The tokens.css base stops every animation under reduced motion, which would

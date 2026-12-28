@@ -26,7 +26,7 @@
   .navlist a.is-hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; }
   @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
   /* The Foundations specimens share the current-page and location rules, forced colors included. */
-  .navlist a[aria-current="page"], .nav-current-sample { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
+  .navlist a[aria-current="page"], .nav-current-sample { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"], .pip-sample { color: var(--color-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"]::before, .pip-sample::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-accent); }
   @supports (text-box: trim-both cap alphabetic) {
@@ -119,10 +119,10 @@
   .tab { --tab-pad: 0.625rem; position: relative; flex: none; display: inline-flex; align-items: center; min-height: var(--tab-item, var(--control-md)); padding: 0 var(--tab-pad); border: 0; border-radius: var(--radius-inline); background: transparent; color: var(--color-muted); font: var(--weight-medium) var(--text-md) / 1 var(--font-ui); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
   .tab.is-hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); }
   @media (hover: hover) { .tab:hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); } }
-  /* The selected tab takes the navigation row's lifted fill: one selected state for both. The fill is a
+  /* The selected tab takes the navigation row's fill, the same shape as its hover: one selected state for both. The fill is a
      ::before layer behind the label; in the catalogue it glides between tabs. */
   .tab[aria-selected="true"] { background: transparent; color: var(--color-nav-current-text); }
-  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
+  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); pointer-events: none; }
   /* Inset: the tab list scrolls sideways, which would clip an outer ring. */
   .tab:is(:focus-visible, .is-focus) { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
 
@@ -167,7 +167,7 @@
   :is(.toolbar, .sidebar) .segmented { max-width: 100%; overflow-x: auto; white-space: nowrap; }
   :is(.toolbar, .sidebar) .segmented button { flex: none; }
   @media (forced-colors: active) {
-    /* The lifted fill drops, so the selected tab takes a system border; the padding absorbs it. */
+    /* The fill drops, so the selected tab takes a system border; the padding absorbs it. */
     .tab[aria-selected="true"] { border: 2px solid Highlight; padding-inline: calc(var(--tab-pad) - 2px); }
     .tab[aria-selected="true"]::before { content: none; }
     .segmented button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
@@ -204,7 +204,7 @@
     .row:hover:where(:not(:disabled)) { background: var(--color-row-hover); }
   }
   /* The selected row takes the navigation row's current recipe; it comes after hover, so hover keeps the fill. */
-  .row[aria-selected="true"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); font-weight: var(--weight-medium); }
+  .row[aria-selected="true"] { background: var(--color-nav-current); font-weight: var(--weight-medium); }
   .row[aria-selected="true"] .title { color: var(--color-nav-current-text); }
   @media (forced-colors: active) { .row[aria-selected="true"] { border-inline-start: 2px solid Highlight; } }
   .row .id { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-muted); }
@@ -644,7 +644,7 @@
             <li class="swatch" data-token="--color-field-bg"><i class="chip" aria-hidden="true"></i><code>--color-field-bg</code><span class="value"></span><span class="use">Field fill: <code>--color-surface-raised</code> in light, the sunk <code>--color-well</code> well in dark. It stays the same on focus</span></li>
             <li class="swatch" data-token="--color-field-edge"><i class="chip" aria-hidden="true"></i><code>--color-field-edge</code><span class="value"></span><span class="use">Field border at rest: <code>--color-border-subtle</code> in both themes. Focus turns it <code>--color-accent</code></span></li>
             <li class="swatch" data-token="--color-control-thumb"><i class="chip" aria-hidden="true"></i><code>--color-control-thumb</code><span class="value"></span><span class="use">Secondary buttons and segmented thumbs</span></li>
-            <li class="swatch" data-token="--color-nav-current"><i class="chip" aria-hidden="true"></i><code>--color-nav-current</code><span class="value"></span><span class="use">Current navigation row and selected tab, with <code>--shadow-nav-current</code></span></li>
+            <li class="swatch" data-token="--color-nav-current"><i class="chip" aria-hidden="true"></i><code>--color-nav-current</code><span class="value"></span><span class="use">Current navigation row and selected tab</span></li>
             <li class="swatch" data-token="--color-nav-current-text"><i class="chip" aria-hidden="true"></i><code>--color-nav-current-text</code><span class="value"></span><span class="use">Text on the current row and selected tab: the first of <code>--color-accent</code>, <code>--color-text</code>, black, and white that reaches 4.5:1 on the tinted fill</span></li>
             <li class="swatch" data-token="--color-segmented-current-text"><i class="chip" aria-hidden="true"></i><code>--color-segmented-current-text</code><span class="value"></span><span class="use">The selected segmented label: the first of <code>--color-accent</code>, <code>--color-text</code>, black, and white that reaches 4.5:1 on the thumb (3:1 for an icon)</span></li>
             <li class="swatch" data-token="--color-row-hover"><i class="chip" aria-hidden="true"></i><code>--color-row-hover</code><span class="value"></span><span class="use">Hover on navigation rows, tabs, ghost buttons, and listbox options</span></li>
@@ -787,7 +787,7 @@
             <li class="spec"><div class="spec-meta"><code>1px --color-border-subtle</code><span class="use">Figures, dividers, and the rule above a section heading</span></div><i class="line-subtle"></i></li>
             <li class="spec"><div class="spec-meta"><code>1px --color-border</code><span class="use">Unchecked checkbox and radio edges</span></div><div class="cluster" inert><label class="check"><input type="checkbox">Unchecked</label><label class="check"><input type="radio" name="border-radio">Radio</label></div></li>
             <li class="spec"><div class="spec-meta"><code>1px --color-text</code><span class="use">Solid rule below the shared site header</span></div><i class="header-rule"></i></li>
-            <li class="spec"><div class="spec-meta"><code>--color-nav-current, --shadow-nav-current</code><span class="use">Current page, a section rail's current section, selected tab, and selected list row: a lifted fill with a faint accent tint, <code>--color-nav-current-text</code>, and no border or underline</span></div><div inert><div class="tablist" role="tablist" aria-label="Selected tab sample"><button class="tab" type="button" role="tab" aria-selected="true">Overview</button><button class="tab" type="button" role="tab" aria-selected="false">Settings</button></div></div></li>
+            <li class="spec"><div class="spec-meta"><code>--color-nav-current</code><span class="use">Current page, a section rail's current section, selected tab, and selected list row: a fill with a faint accent tint, <code>--color-nav-current-text</code>, and no border, shadow, or underline</span></div><div inert><div class="tablist" role="tablist" aria-label="Selected tab sample"><button class="tab" type="button" role="tab" aria-selected="true">Overview</button><button class="tab" type="button" role="tab" aria-selected="false">Settings</button></div></div></li>
             <li class="spec"><div class="spec-meta"><code>3×14 --color-accent pip</code><span class="use">Current location in a strip or contents list, with medium weight and no fill</span></div><span class="pip-sample">Thresholds</span></li>
             <li class="spec"><div class="spec-meta"><code>1px transparent</code><span class="use">Borderless controls retain a border for forced colors; pressed segmented thumbs raise without a ring</span></div><div inert><div class="segmented" role="group" aria-label="Raised thumb sample"><button type="button" aria-pressed="true">List</button><button type="button" aria-pressed="false">Board</button></div></div></li>
             <li class="spec"><div class="spec-meta"><code>tint without a visible border</code><span class="use">Alerts keep a transparent 1px border for forced colors</span></div><div class="alert warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p>No data for 42 minutes.</p></div></li>
@@ -804,9 +804,9 @@
             <li class="spec" data-token="--shadow-field"><div class="spec-meta"><code>--shadow-field</code><span class="value"></span><span class="use">Fields at rest: none in light, where the white fill and edge carry the shape; <code>--shadow-sink</code> in dark. Disabled fields drop it</span></div><div class="elevation"><div class="field-sample"><strong>Field</strong><span class="muted">--color-field-bg</span></div></div></li>
             <li class="spec" data-token="--shadow-field-focus"><div class="spec-meta"><code>--shadow-field-focus</code><span class="value"></span><span class="use">A focused field's 2px inset line: the accent at 18%, inside its <code>--color-accent</code> edge</span></div><div class="elevation"><div class="field-sample focus-sample"><strong>Focused field</strong><span class="muted">--color-accent edge</span></div></div></li>
             <li class="spec" data-token="--shadow-field-focus-invalid"><div class="spec-meta"><code>--shadow-field-focus-invalid</code><span class="value"></span><span class="use">A focused invalid field's inset line: <code>--color-error</code> at 18%, inside its <code>--color-error</code> edge</span></div><div class="elevation"><div class="field-sample focus-invalid-sample"><strong>Focused invalid field</strong><span class="muted">--color-error edge</span></div></div></li>
-            <li class="spec" data-token="--shadow-nav-current"><div class="spec-meta"><code>--shadow-nav-current</code><span class="value"></span><span class="use">The lift under the current navigation row and the selected tab</span></div><div class="elevation"><span class="nav-current-sample">Monitors</span></div></li>
+            <li class="spec" data-token="--shadow-nav-current"><div class="spec-meta"><code>--shadow-nav-current</code><span class="value"></span><span class="use">The lift under an open list row inside your own message, whose fill is close to its own</span></div><div class="elevation"><span class="nav-current-sample">Monitors</span></div></li>
             <li class="spec" data-token="--shadow-dialog"><div class="spec-meta"><code>--shadow-dialog</code><span class="value"></span><span class="use">Menus, popovers, pickers, and dialogs</span></div><div class="elevation"><div class="floating"><strong>Floating layer</strong><span class="muted">Raised surface, dialog shadow</span></div></div></li>
-            <li class="spec" data-token="--shadow-nav-current-dark"><div class="spec-meta"><code>--shadow-nav-current-dark</code><span class="value"></span><span class="use">The selected tab's lift in a terminal capture header, which stays dark in both appearances</span></div></li>
+            <li class="spec" data-token="--shadow-nav-current-dark"><div class="spec-meta"><code>--shadow-nav-current-dark</code><span class="value"></span><span class="use">The open list row's lift on a surface that stays dark in both appearances</span></div></li>
           </ul>
         </section>
 

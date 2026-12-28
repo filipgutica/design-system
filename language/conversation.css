@@ -302,8 +302,9 @@ a.link-card[aria-current="true"] .link-card-detail { color: var(--color-text); }
 .rows { display: grid; margin: 0; padding: 0; list-style: none; }
 .rows > li { position: relative; display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--row); padding: var(--space-1) var(--space-2); border-radius: var(--radius-inline); font-size: var(--text-sm); transition: background-color var(--duration-fast) var(--ease-out); }
 @media (hover: hover) { .rows > li:hover { background: var(--color-row-hover); } }
+.rows > li[aria-current="true"] { background: var(--color-nav-current); }
 /* On your own message, the shadow lifts the row off a fill close to its own, and muted text is too faint in dark mode. */
-.rows > li[aria-current="true"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); }
+.turn.own .rows > li[aria-current="true"] { box-shadow: var(--shadow-nav-current); }
 .rows > li[aria-current="true"] > .row-meta { color: var(--color-text); }
 .row-text { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text); text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .row-text.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }

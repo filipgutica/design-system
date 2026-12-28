@@ -361,6 +361,18 @@ test.describe('desktop', () => {
   })
 })
 
+test('selected tabs, rows, and links draw nothing outside the box that hover fills', async ({ page }) => {
+  await page.goto(url)
+  const shadows = await page.evaluate(() => [
+    ['tab', '#tabs .tab[aria-selected="true"]', '::before'],
+    ['navigation row', '.navlist a[aria-current="page"]'],
+    ['table row', '.table tbody tr[aria-selected="true"]'],
+    ['list option', '.rows [role="option"][aria-selected="true"]'],
+    ['open list row', '.rows > li[aria-current="true"]:not(.own *)'],
+  ].map(([name, selector, pseudo]) => [name, getComputedStyle(document.querySelector(selector!)!, pseudo).boxShadow]))
+  expect(shadows).toEqual([['tab', 'none'], ['navigation row', 'none'], ['table row', 'none'], ['list option', 'none'], ['open list row', 'none']])
+})
+
 // At 801px the catalogue's five header links overflow the strip, which fades the edges it clips. A link
 // reached with Tab scrolls fully into view, and clear of any fade still showing.
 test('a header link reached with Tab scrolls clear of the strip’s faded edges', async ({ page }) => {
