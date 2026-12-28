@@ -963,7 +963,7 @@ const concentricShapes = [
   { radius: 'calc(var(--radius-control) - var(--space-1))', container: 'body', selectors: ['.msg-tools .quiet-action'] },
   // A chip is as tall as a segmented option and takes its corner, so it does not read as a pill.
   { radius: 'calc(var(--radius-control) - 2px)', container: 'body', selectors: ['.chip'] },
-  { radius: 'calc(var(--radius-panel) - var(--space-3))', container: 'body', selectors: ['.radio-card .choice-preview'] },
+  { radius: 'calc(var(--radius-panel) - 13px)', container: 'body', selectors: ['.radio-card .choice-preview'] },
   // Icon-only: round options in a pill track. A px radius keeps the thumb a pill, not an ellipse, while it glides.
   { radius: 'calc(var(--radius-pill) - var(--inset))', container: '.segmented[data-icon-only]', selectors: ['.segmented[data-icon-only] button', '.segmented[data-icon-only] button::before'] },
 ]

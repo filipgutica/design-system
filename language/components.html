@@ -281,7 +281,7 @@
   /* A preview repeats in a picture what the description says. The card reserves room for the indicator beside
      its text; the preview sits below both, so it takes that room back. A longer description keeps the previews level. */
   .radio-card:has(> .choice-preview) { grid-template-rows: auto 1fr; }
-  .radio-card .choice-preview { display: block; width: calc(100% + var(--space-8) - var(--space-3)); aspect-ratio: 5 / 2; margin-top: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: calc(var(--radius-panel) - var(--space-3)); background: var(--color-surface); color: var(--color-muted); }
+  .radio-card .choice-preview { --inset: calc(var(--space-3) + 1px); display: block; width: calc(100% + var(--space-8) - var(--space-3)); aspect-ratio: 5 / 2; margin-top: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: calc(var(--radius-panel) - var(--inset)); background: var(--color-surface); color: var(--color-muted); }
   .radio-card input { appearance: none; position: absolute; top: var(--space-3); right: var(--space-3); width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-border); border-radius: 50%; corner-shape: round; background: var(--color-surface-raised); color: var(--color-accent-text); cursor: inherit; }
   .radio-card input:checked { border-color: var(--color-accent); background: var(--color-accent); }
   .radio-card input:checked::after { content: ""; position: absolute; inset: 2px 4px 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
