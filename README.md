@@ -3,8 +3,7 @@
 Filip's design language for any framework: the spec, the tokens, the component catalogue, and the editor themes. It ships as the npm package `@filipgutica/design-system`.
 
 - **Agents** get the `design-system` plugin for Claude and Codex. Its skill reads `language/`; see [Install for agents](#install-for-agents).
-- **Vue apps** can use [`@filipgutica/ui`](https://github.com/filipgutica/ui), a Vue component library built on this design system.
-- **React apps** can use [`@filipgutica/react-ui`](https://github.com/filipgutica/react-ui), its React counterpart, with [docs for each component](https://filipgutica.github.io/react-ui/).
+- **React apps** can use [`@filipgutica/react-ui`](https://github.com/filipgutica/react-ui), a React component library built on this design system, with [docs for each component](https://filipgutica.github.io/react-ui/).
 - **Site:** <https://filipgutica.github.io/design-system/> has the Overview, Foundations, and Components pages, with `index.json` and `llms.txt` for agents.
 
 ## Contents

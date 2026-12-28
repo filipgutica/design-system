@@ -8,7 +8,7 @@
 // - The language pages and files the site links to, the fonts, and the theme files are copied as they ship.
 //
 // The version is the latest ds-v* release tag, since package.json keeps 0.0.0-development and
-// semantic-release tags each release. The header's project menu lists the family's projects from ui's
+// semantic-release tags each release. The header's project menu lists the family's projects from react-ui's
 // published list (PROJECTS_URL), so the build needs the network. The site tests build from a fixture
 // instead, so they never reach it:
 //

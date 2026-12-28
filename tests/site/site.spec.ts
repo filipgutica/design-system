@@ -15,9 +15,9 @@ const PAGES = [
 const SITE_URL = 'https://filipgutica.github.io/design-system/'
 
 // The test build renders every page's project menu from the fixture (see test:site in package.json), and
-// each page's refresh is served the same fixture, so no test reaches ui's published list. Any other request
+// each page's refresh is served the same fixture, so no test reaches react-ui's published list. Any other request
 // that leaves the local server is aborted and fails the test.
-const PROJECTS_URL = 'https://filipgutica.github.io/ui/projects.json'
+const PROJECTS_URL = 'https://filipgutica.github.io/react-ui/projects.json'
 type Project = { id: string, label: string, href: string, repository: string }
 const PROJECTS: Project[] = FIXTURE_PROJECTS
 let external: string[] = []

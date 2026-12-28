@@ -13,7 +13,7 @@ import { readRenameTable } from '../scripts/rename-tokens.mjs'
 import { readTokens } from '../scripts/build-tokens.mjs'
 import { fileURLToPath } from 'node:url'
 import { read } from './css.mjs'
-// A small, made-up project list. The real list is ui's published projects.json, which this repository does not copy.
+// A small, made-up project list. The real list is react-ui's published projects.json, which this repository does not copy.
 import PROJECTS from './fixtures/projects.json' with { type: 'json' }
 import { createServer } from 'node:http'
 
