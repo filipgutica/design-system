@@ -34,7 +34,8 @@ const specimen = ({ name, value, plate }) => {
   const v = esc(value)
   if (name.startsWith('color-')) return `<i class="swatch" style="background:${v}" aria-hidden="true"></i>`
   if (name.startsWith('shadow-')) return `<i class="tile" style="--plate:${esc(plate)};box-shadow:${v}" aria-hidden="true"></i>`
-  if (name.startsWith('radius-')) return `<i class="corner" style="border-top-left-radius:min(${v}, 24px)" aria-hidden="true"></i>`
+  // The value is the plain round corner, so the specimen is one too, whatever shape the page's own corners take.
+  if (name.startsWith('radius-')) return `<i class="corner" style="border-top-left-radius:min(${v}, 24px);corner-shape:round" aria-hidden="true"></i>`
   if (name.startsWith('space-')) return `<i class="bar" style="width:${v}" aria-hidden="true"></i>`
   if (/^(control-|row$)/.test(name)) return `<i class="height" style="height:${v}" aria-hidden="true"></i>`
   if (name.startsWith('font-')) return `<span class="sample" style="font-family:${v}" aria-hidden="true">Aa</span>`

@@ -83,7 +83,7 @@ test('a theme radius sets every corner that follows it, and leaves the pill and 
   const { core } = await import('../theme-mapper/core.js')
   const { light } = resolveData(applyTheme(core, { hue: { light: '#2b59d6', dark: '#8aa8ff' }, radius: '6px' }))
   assert.deepEqual(['radius-base', 'radius-inline', 'radius-control', 'radius-field', 'radius-mark', 'radius-panel', 'radius-pill', 'radius-circle'].map((name) => light[name]),
-    ['6px', '6px', '6px', '6px', 'calc(6px * 0.5)', 'calc(6px * 1.5)', '999px', '999px'])
+    ['6px', 'calc(6px * 1)', 'calc(6px * 1)', 'calc(6px * 1)', 'calc(6px * 0.5 * 1)', 'calc(6px * 1.5 * 1)', '999px', '999px'])
 })
 
 test('a theme file may set the text on the hue per mode, as srgb colours', () => {

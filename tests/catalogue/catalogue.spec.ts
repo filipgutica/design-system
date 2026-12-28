@@ -942,17 +942,17 @@ const below = (measured: { name: string; ratio: number; unmeasured?: string }[],
 // The slider track and the select picker are engine pseudo-elements that computed styles cannot reach;
 // the node literal-radius guard covers them.
 const shapeRoles: Record<string, string[]> = {
-  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.chip'],
+  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.msg-tools'],
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]', '.account-trigger > .avatar', '.app-sidebar-foot .face'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
-  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar:not(.account-trigger > .avatar)', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
+  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.radio-card .choice-preview', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.msg-tools', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -960,9 +960,23 @@ const shapeRoles: Record<string, string[]> = {
 const concentricShapes = [
   { radius: 'calc(var(--radius-panel) - var(--space-1))', container: 'body', selectors: ['.select option', '.picker li', '.projects .navlist a', '.menu-list [role="menuitem"]', '.account-action', '.code:not(.example > .code) > pre'] },
   { radius: 'calc(var(--radius-control) - var(--inset))', container: '.segmented:not([data-icon-only])', selectors: ['.segmented:not([data-icon-only]) button', '.segmented:not([data-icon-only]) button::before'] },
+  { radius: 'calc(var(--radius-control) - var(--space-1))', container: 'body', selectors: ['.msg-tools .quiet-action'] },
+  // A chip is as tall as a segmented option and takes its corner, so it does not read as a pill.
+  { radius: 'calc(var(--radius-control) - 2px)', container: 'body', selectors: ['.chip'] },
+  { radius: 'calc(var(--radius-panel) - 13px)', container: 'body', selectors: ['.radio-card .choice-preview'] },
   // Icon-only: round options in a pill track. A px radius keeps the thumb a pill, not an ellipse, while it glides.
   { radius: 'calc(var(--radius-pill) - var(--inset))', container: '.segmented[data-icon-only]', selectors: ['.segmented[data-icon-only] button', '.segmented[data-icon-only] button::before'] },
 ]
+// Every rounded rectangle is a squircle, and a pill, a circle, or a 50% corner is truly round. The base corner's
+// specimen in reference.html is the plain round corner the token names.
+const cornerShapeProblems = (page: Page) => page.evaluate(() => [...document.querySelectorAll('body *')].flatMap((node) => [null, '::before', '::after'].flatMap((pseudo) => {
+  const style = getComputedStyle(node, pseudo)
+  if ((pseudo && style.content === 'none') || node.matches('[data-token="--radius-base"] > .shape-box')) return []
+  const names = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const
+  const corners = names.map((name) => [style[`border${name}Radius`], style.getPropertyValue(`corner-${name.replace(/(?!^)[A-Z]/, '-$&').toLowerCase()}-shape`)])
+  const wrong = corners.filter(([radius, shape]) => radius !== '0px' && shape !== (radius.endsWith('%') || Number.parseFloat(radius) > 900 ? 'superellipse(1)' : 'superellipse(1.6)'))
+  return wrong.length === 0 ? [] : [`${node.tagName.toLowerCase()}${[...node.classList].map((name) => `.${name}`).join('')}${pseudo ?? ''}: ${wrong[0].join(' ')}`]
+})))
 const shapeProblems = (page: Page) => page.evaluate(({ roles, concentric }) => {
   const corners = (style: CSSStyleDeclaration) => [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].join(' ')
   const problems = new Set<string>()
@@ -1108,25 +1122,46 @@ test.describe('rendered recipes', () => {
     expect(table.map(([token]) => token).sort()).toEqual(Object.keys(shapeRoles).sort())
     await page.goto(url)
     // Resolved as a length on a probe: a role token can be a calc() of --radius-base.
-    const values = await page.evaluate((tokens) => tokens.map((token) => {
+    const resolved = () => page.evaluate((tokens) => tokens.map((token) => {
       const probe = document.body.appendChild(document.createElement('i'))
       probe.style.borderRadius = `var(${token})`
       const value = getComputedStyle(probe).borderTopLeftRadius
       probe.remove()
       return value
     }), table.map(([token]) => token))
-    expect(values).toEqual(table.map(([, shape]) => (shape === 'Pill' || shape === 'Circle' ? '999px' : shape)))
+    // The table gives the plain round corners; where the browser draws squircles, --corner-scale lengthens each one.
+    const scaled = (shape: string, scale: number) => (shape === 'Pill' || shape === 'Circle' ? '999px' : `${Number.parseFloat(shape) * scale}px`)
+    expect(await resolved()).toEqual(table.map(([, shape]) => scaled(shape, 1.4)))
+    await page.addStyleTag({ content: ':root { --corner-scale: 1; }' })
+    expect(await resolved()).toEqual(table.map(([, shape]) => scaled(shape, 1)))
+  })
+
+  for (const name of ['components.html', 'reference.html', 'guide.html', 'docs.html', 'product.html', 'visualizations/dashboard.html']) {
+    test(`${name}: a rounded rectangle is a squircle, and a pill, a circle, and a 50% mark are round`, async ({ page }) => {
+      await page.goto(new URL(name, url).href)
+      expect(await cornerShapeProblems(page)).toEqual([])
+    })
+  }
+
+  test('the select picker is a squircle, and the corner shape check catches a squircle pill and a round rectangle', async ({ page }) => {
+    await page.goto(url)
+    expect(await page.locator('.select').first().evaluate((node) => getComputedStyle(node, '::picker(select)').getPropertyValue('corner-top-left-shape'))).toBe('superellipse(1.6)')
+    await page.addStyleTag({ content: '.badge, .check input[type="radio"] { corner-shape: superellipse(1.6) } .card { corner-shape: round }' })
+    const problems = await cornerShapeProblems(page)
+    expect(problems).toContain('span.badge: 999px superellipse(1.6)')
+    expect(problems).toContain('input: 50% superellipse(1.6)')
+    expect(problems.some((line) => /\.card: 21px superellipse\(1\)$/.test(line))).toBe(true)
   })
 
 
   test('the shape check catches a role override, a corner longhand, and a radius with no role', async ({ page }) => {
     await page.goto(url)
-    // Control, inline, and field are all 8px, so the planted override takes a token of another value.
+    // Control, inline, and field share one corner, so the planted override takes a token of another value.
     await page.addStyleTag({ content: '.tab{border-radius:var(--radius-panel)} .key { border-top-left-radius: var(--radius-pill) } .purpose { border-radius: var(--radius-control) }' })
     const problems = await shapeProblems(page)
-    expect(problems).toContain('.tab: 12px 12px 12px 12px, not 8px')
-    expect(problems).toContain('.key: 999px 4px 4px 4px, not 4px')
-    expect(problems).toContain('p.purpose: 8px 8px 8px 8px, with no role')
+    expect(problems).toContain('.tab: 21px 21px 21px 21px, not 14px')
+    expect(problems).toContain('.key: 999px 7px 7px 7px, not 7px')
+    expect(problems).toContain('p.purpose: 14px 14px 14px 14px, with no role')
   })
 })
 
@@ -1340,7 +1375,7 @@ test.describe('live record fields', () => {
 
 // The code block is a frame that holds the header, with the source in a panel --space-1 inside it on the
 // other sides. A live example's source is flush with its frame and is left out.
-test('the code block source is an 8px panel 4px inside a 12px frame', async ({ page }) => {
+test('the code block source panel is 4px inside its frame, with concentric corners', async ({ page }) => {
   await page.goto(url)
   const blocks = await page.locator('.code:not(.example > .code)').evaluateAll((frames) => frames.map((frame) => {
     const pre = frame.querySelector(':scope > pre')!
@@ -1362,7 +1397,7 @@ test('the code block source is an 8px panel 4px inside a 12px frame', async ({ p
   expect(blocks.filter(({ head }) => head).length).toBeGreaterThanOrEqual(2)
   expect(blocks.filter(({ head }) => !head).length).toBeGreaterThanOrEqual(3)
   // Under a header the panel meets the header; without one it sits 4px below the frame's edge.
-  for (const block of blocks) expect(block).toEqual({ head: block.head, frame: '12px', panel: '8px', top: block.head ? 0 : 4, left: 4, bottom: 4, right: 4 })
+  for (const block of blocks) expect(block).toEqual({ head: block.head, frame: '21px', panel: '17px', top: block.head ? 0 : 4, left: 4, bottom: 4, right: 4 })
 })
 
 // A segmented control lines up with the buttons beside it: at each size its track is a same-size button's height,

@@ -27,7 +27,7 @@
   [data-slot="button"][data-size="sm"] { min-height: var(--control-sm); gap: 0.375rem; padding: 0 var(--space-2); font-size: var(--text-sm); }
   [data-slot="button"][data-size="lg"] { min-height: var(--control-lg); padding: 0 var(--space-3); font-size: var(--text-lg); }
   /* An icon-only button is a circle: one 16px icon and no text, on a square box of the size's control height. */
-  [data-slot="button"][data-icon-only] { --size: var(--control-md); flex: none; width: var(--size); height: var(--size); min-height: var(--size); padding: 0; border-radius: var(--radius-circle); }
+  [data-slot="button"][data-icon-only] { --size: var(--control-md); flex: none; width: var(--size); height: var(--size); min-height: var(--size); padding: 0; border-radius: var(--radius-circle); corner-shape: round; }
   [data-slot="button"][data-icon-only][data-size="sm"] { --size: var(--control-sm); }
   [data-slot="button"][data-icon-only][data-size="lg"] { --size: var(--control-lg); }
   [data-slot="button"][data-variant="secondary"] { background: var(--color-control-thumb); color: var(--color-text); }
@@ -51,7 +51,7 @@
      but not data-disabled. Busy is disabled in the spec, so it dims and takes no hover or press too. */
   [data-slot="button"]:is([data-disabled], [data-pending]) { --depth: none; opacity: 0.58; cursor: not-allowed; }
   [data-slot="button"][aria-busy="true"] { cursor: wait; }
-  [data-slot="button"][aria-busy="true"]::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ui-sdk-spin 700ms linear infinite; }
+  [data-slot="button"][aria-busy="true"]::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; corner-shape: round; animation: ui-sdk-spin 700ms linear infinite; }
   /* An icon-only button has no room for both, so the spinner replaces its icon; the aria-label names it still. */
   [data-slot="button"][data-icon-only][aria-busy="true"] > * { display: none; }
   @keyframes ui-sdk-spin { to { transform: rotate(360deg); } }
@@ -85,7 +85,7 @@
   :is([data-slot="checkbox"], [data-slot="radio"]) { display: grid; place-items: center; flex: none; width: 18px; height: 18px; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface-raised); color: var(--color-accent-text); cursor: inherit; }
   [data-slot="label"][data-size="sm"] > :is([data-slot="checkbox"], [data-slot="radio"]) { width: 16px; height: 16px; }
   [data-slot="label"][data-size="lg"] > :is([data-slot="checkbox"], [data-slot="radio"]) { width: 20px; height: 20px; }
-  [data-slot="radio"] { border-radius: 50%; }
+  [data-slot="radio"] { border-radius: 50%; corner-shape: round; }
   [data-slot="checkbox"][data-checked] { border-color: var(--color-accent); background: var(--color-accent); }
   [data-slot="radio"][data-checked] { border-width: 5px; border-color: var(--color-accent); background: var(--color-surface-raised); }
   [data-slot="checkbox-indicator"] { display: grid; place-items: center; }
@@ -119,8 +119,8 @@
   :is([data-slot="switch"], [data-slot="toggle"]:not([data-orientation]):has(> [data-slot="toggle-icon"]:empty)) { --w: 2.75rem; --h: 1.375rem; --inset: 0.125rem; }
   :is([data-slot="label"][data-size="sm"] > [data-slot="switch"], [data-slot="toggle"][data-size="sm"]:not([data-orientation]):has(> [data-slot="toggle-icon"]:empty)) { --w: 2.2rem; --h: 1.1rem; --inset: 0.1rem; }
   :is([data-slot="label"][data-size="lg"] > [data-slot="switch"], [data-slot="toggle"][data-size="lg"]:not([data-orientation]):has(> [data-slot="toggle-icon"]:empty)) { --w: 3.3rem; --h: 1.65rem; --inset: 0.15rem; }
-  :is([data-slot="switch"], [data-slot="toggle"]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child) { --depth: var(--shadow-sink); position: relative; flex: none; width: var(--w); height: var(--h); margin: 0; padding: 0; border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-border) 90%, var(--color-well)); box-shadow: var(--depth); cursor: inherit; transition: background-color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out); }
-  [data-slot="switch-thumb"], [data-slot="toggle"]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child::after { content: ""; position: absolute; top: calc(var(--inset) - 1px); left: calc(var(--inset) - 1px); width: calc(var(--h) - 2 * var(--inset)); height: calc(var(--h) - 2 * var(--inset)); border-radius: var(--radius-pill); background: var(--color-surface-raised); box-shadow: var(--shadow-raise); transition: transform var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out); }
+  :is([data-slot="switch"], [data-slot="toggle"]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child) { --depth: var(--shadow-sink); position: relative; flex: none; width: var(--w); height: var(--h); margin: 0; padding: 0; border: 1px solid transparent; border-radius: var(--radius-pill); corner-shape: round; background: color-mix(in srgb, var(--color-border) 90%, var(--color-well)); box-shadow: var(--depth); cursor: inherit; transition: background-color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out); }
+  [data-slot="switch-thumb"], [data-slot="toggle"]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child::after { content: ""; position: absolute; top: calc(var(--inset) - 1px); left: calc(var(--inset) - 1px); width: calc(var(--h) - 2 * var(--inset)); height: calc(var(--h) - 2 * var(--inset)); border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-raised); box-shadow: var(--shadow-raise); transition: transform var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out); }
   :is([data-slot="switch"][data-checked], [data-slot="toggle"][data-pressed]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child) { border-color: var(--color-accent); background: var(--color-accent); }
   [data-slot="switch-thumb"][data-checked], [data-slot="toggle"][data-pressed]:not([data-orientation]) > [data-slot="toggle-icon"]:empty:first-child::after { background: var(--color-accent-text); transform: translateX(calc(var(--w) - var(--h))); }
 
@@ -207,10 +207,10 @@
   [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-item"] { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: calc(var(--item) - 2 * var(--inset)); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-control) - var(--inset)); background: transparent; color: var(--color-muted); font: inherit; line-height: normal; cursor: pointer; }
   [data-slot="segmented-control"][data-orientation="horizontal"][data-icon-only] > [data-slot="segmented-control-item"] { width: calc(var(--item) - 2 * var(--inset)); padding: 0; }
   /* Icon-only: a pill track with round options and thumb, concentric with it. A px radius keeps the thumb a pill while it moves. */
-  [data-slot="segmented-control"][data-orientation="horizontal"][data-icon-only] { border-radius: var(--radius-pill); }
-  [data-slot="segmented-control"][data-orientation="horizontal"][data-icon-only] > :is([data-slot="segmented-control-item"], [data-slot="segmented-control-indicator"]) { border-radius: calc(var(--radius-pill) - var(--inset)); }
+  [data-slot="segmented-control"][data-orientation="horizontal"][data-icon-only] { border-radius: var(--radius-pill); corner-shape: round; }
+  [data-slot="segmented-control"][data-orientation="horizontal"][data-icon-only] > :is([data-slot="segmented-control-item"], [data-slot="segmented-control-indicator"]) { border-radius: calc(var(--radius-pill) - var(--inset)); corner-shape: round; }
   /* The hover thumb sits behind the label and under the indicator, inside the control's stacking context. */
-  [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-item"]::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; }
+  [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-item"]::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
   @media (hover: hover) {
     [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-item"]:hover:not([data-disabled], [data-checked]) { color: var(--color-text); }
     [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-item"]:hover:not([data-disabled], [data-checked])::before { background: color-mix(in srgb, var(--color-control-thumb) 45%, transparent); }
@@ -256,9 +256,9 @@
   [data-slot="slider"][data-orientation="horizontal"] > [data-slot="slider-control"] { display: flex; flex: 1; align-items: center; min-width: 0; height: var(--control-md); padding-inline: calc(var(--thumb) / 2); cursor: pointer; }
   [data-slot="slider"][data-orientation="horizontal"][data-size="sm"] > [data-slot="slider-control"] { height: var(--control-sm); }
   [data-slot="slider"][data-orientation="horizontal"][data-size="lg"] > [data-slot="slider-control"] { height: var(--control-lg); }
-  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-track"] { flex: 1; height: 6px; border-radius: var(--radius-pill); background: var(--color-surface-muted); }
-  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-indicator"] { border-radius: inherit; background: var(--color-accent); }
-  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-thumb"] { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-surface-raised); }
+  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-track"] { flex: 1; height: 6px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-muted); }
+  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-indicator"] { border-radius: inherit; corner-shape: inherit; background: var(--color-accent); }
+  [data-slot="slider"][data-orientation="horizontal"] [data-slot="slider-thumb"] { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--color-accent); border-radius: 50%; corner-shape: round; background: var(--color-surface-raised); }
   [data-slot="slider"][data-orientation="horizontal"][data-dragging] :is([data-slot="slider-control"], [data-slot="slider-thumb"]) { cursor: grabbing; }
   [data-slot="slider"][data-orientation="horizontal"][data-disabled] { opacity: 0.58; }
   [data-slot="slider"][data-orientation="horizontal"][data-disabled] :is([data-slot="slider-control"], [data-slot="slider-thumb"]) { cursor: not-allowed; }
@@ -268,8 +268,8 @@
      width. An indeterminate progress (no value) is unsupported. */
   [data-slot="progress"]:not([data-indeterminate]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); }
   [data-slot="progress"]:not([data-indeterminate]) > [data-slot="progress-value"] { color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
-  [data-slot="progress"]:not([data-indeterminate]) > [data-slot="progress-track"] { grid-column: 1 / -1; height: 9px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); background: var(--color-surface-muted); }
-  [data-slot="progress"]:not([data-indeterminate]) [data-slot="progress-indicator"] { height: 100%; border-radius: inherit; background: var(--color-accent); transition: width var(--duration-fast) var(--ease-out); }
+  [data-slot="progress"]:not([data-indeterminate]) > [data-slot="progress-track"] { grid-column: 1 / -1; height: 9px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-muted); }
+  [data-slot="progress"]:not([data-indeterminate]) [data-slot="progress-indicator"] { height: 100%; border-radius: inherit; corner-shape: inherit; background: var(--color-accent); transition: width var(--duration-fast) var(--ease-out); }
 
   /* ---------- Drawer ---------- */
   /* A full-height floating layer with square corners on the left or right edge; ui-sdk places and slides it.

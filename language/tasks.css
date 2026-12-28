@@ -19,7 +19,7 @@
 .task-row { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: 0; }
 .task-check { display: grid; flex: none; align-self: stretch; place-items: center; width: var(--task-target); min-height: var(--task-target); cursor: pointer; }
 /* The mark is round, so ticking a task does not look like picking an option. The label around it takes the tap. */
-.task-check input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--color-border); border-radius: 50%; background: var(--color-surface-raised); cursor: inherit; }
+.task-check input { appearance: none; display: grid; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--color-border); border-radius: 50%; corner-shape: round; background: var(--color-surface-raised); cursor: inherit; }
 .task-check input:checked { border-color: var(--color-accent); background: var(--color-accent); }
 .task-check input:checked::before { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .task-check input:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }

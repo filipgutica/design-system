@@ -137,7 +137,7 @@ const CSS = `
   .swatches { display: inline-flex; }
   .swatches .swatch:not(:first-child) { margin-inline-start: -0.375rem; }
   .theme-pick { max-width: 20rem; }
-  .swatch::after { content: ""; grid-area: 1 / 1; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
+  .swatch::after { content: ""; grid-area: 1 / 1; border-radius: inherit; corner-shape: inherit; box-shadow: inset 0 0 0 1px var(--color-border-subtle); }
   .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-4); }
   .theme-frame { display: grid; gap: var(--space-4); align-content: start; margin: 0; padding: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); color: var(--color-text); font-family: var(--font-ui); }
   .frame-label { display: flex; flex-wrap: wrap; gap: var(--space-2); font: var(--weight-regular) var(--text-xs) / 1.3 var(--font-mono); color: var(--color-muted); }

@@ -30,6 +30,8 @@ for (const { theme, colorScheme } of cases) {
         for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value)
       }, { appearance: mapped.appearance, variables: themeVariables(mapped) })
 
+      // The engine resolves the plain round corners, so the page takes the scale of a browser without squircles.
+      await page.addStyleTag({ content: ':root { --corner-scale: 1; }' })
       const computed = await page.evaluate((names) => {
         const style = getComputedStyle(document.documentElement)
         return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(`--${name}`).trim()]))

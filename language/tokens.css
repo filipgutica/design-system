@@ -42,7 +42,7 @@
   --color-project-dark: #a5a1ff;
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --radius-base: 8px;
+  --radius-base: 10px;
 
   /* Core roles: only the identity lines above feed them. Neutral paper and graphite surfaces. */
   --color-bg: #f4f5f6;
@@ -184,11 +184,12 @@
   --sidebar-width: 224px;
 
   /* Shape */
-  --radius-inline: var(--radius-base);
-  --radius-control: var(--radius-base);
-  --radius-panel: calc(var(--radius-base) * 1.5);
-  --radius-field: var(--radius-base);
-  --radius-mark: calc(var(--radius-base) * 0.5);
+  --corner-scale: 1;
+  --radius-inline: calc(var(--radius-base) * var(--corner-scale));
+  --radius-control: calc(var(--radius-base) * var(--corner-scale));
+  --radius-panel: calc(var(--radius-base) * 1.5 * var(--corner-scale));
+  --radius-field: calc(var(--radius-base) * var(--corner-scale));
+  --radius-mark: calc(var(--radius-base) * 0.5 * var(--corner-scale));
   --radius-pill: 999px;
   --radius-circle: 999px;
 
@@ -414,6 +415,12 @@
   --shadow-field-focus-invalid: inset 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
 }
 
+/* Squircles: superellipse(1.6), a curve between a circle's arc and CSS's own squircle keyword. At the same radius it
+   comes about 0.7 as far in from the corner as an arc, so where the browser draws it, every rounded rectangle takes a longer radius and looks about as round as --radius-base says. */
+@supports (corner-shape: superellipse(1.6)) {
+  :root { --corner-scale: 1.4; }
+}
+
 /* Touch: at tablet width, controls of every size grow to --control-touch (components.md, Rules for every
    control), so a component sized from --control-sm, --control-md, or --control-lg needs no touch rule of its own.
    A size specimen that must keep its size sets the three back on itself. */
@@ -430,6 +437,12 @@
 body { background: var(--color-bg); color: var(--color-text); }
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
+  /* Every rounded rectangle is a squircle. corner-shape does not inherit, so a pill, a circle, or a 50% corner sets
+     corner-shape: round beside its radius, and a fill that inherits its host's radius sets corner-shape: inherit.
+     Each pseudo-element has its own rule, because a browser that does not know one drops the whole list. */
+  *, *::before, *::after { corner-shape: superellipse(1.6); }
+  ::file-selector-button { corner-shape: superellipse(1.6); }
+  ::picker(select) { corner-shape: superellipse(1.6); }
   [hidden] { display: none !important; }
   /* A subtree theme takes its mode's text colour, as the body does; the page paints its background. */
   :where(:root.dark, :root [data-theme="dark"], :root [data-theme="light"], :root .dark) { color: var(--color-text); }
