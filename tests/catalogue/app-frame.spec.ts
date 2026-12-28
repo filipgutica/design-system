@@ -70,7 +70,7 @@ test('the catalogue rail spaces its groups --space-6 apart', async ({ page }) =>
   expect((await box(groups.nth(1))).top - (await box(groups.nth(0))).bottom).toBeCloseTo(24, 1)
 })
 
-for (const fontSize of ['16px', '24px']) test(`in the application example, a group label starts where its rows’ text starts, after their icons, at a ${fontSize} root`, async ({ page }) => {
+for (const fontSize of ['16px', '24px']) test(`in the application example, a group label over rows with icons is quiet and starts where the icons do, at a ${fontSize} root`, async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(new URL('../../language/reference.html', import.meta.url).href)
   await page.evaluate((size) => { document.documentElement.style.fontSize = size }, fontSize)
@@ -81,9 +81,11 @@ for (const fontSize of ['16px', '24px']) test(`in the application example, a gro
       range.selectNodeContents(node)
       return range.getBoundingClientRect().left
     }
-    return { label: textStart(group.querySelector('.group-label')!), row: textStart(group.querySelector('a')!) }
+    const label = group.querySelector('.group-label')!, row = group.querySelector('a')!
+    return { label: textStart(label), icon: row.querySelector('.icon')!.getBoundingClientRect().left, smaller: parseFloat(getComputedStyle(label).fontSize) < parseFloat(getComputedStyle(row).fontSize) }
   })
-  expect(starts.label).toBeCloseTo(starts.row, 0)
+  expect(starts.label).toBeCloseTo(starts.icon, 0)
+  expect(starts.smaller).toBe(true)
 })
 
 test.describe('account panel', () => {

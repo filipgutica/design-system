@@ -82,10 +82,15 @@ test('the sidebar has one icon column and one name column, which stay put when i
   expect(Math.max(...open) - Math.min(...open)).toBeLessThanOrEqual(0.5)
   const start = (await text(sidebar.getByText('Reports'))).left
   expect((await text(sidebar.locator('.face + span'))).left).toBeCloseTo(start, 0)
-  expect((await text(sidebar.locator('.group-label'))).left).toBeCloseTo(start, 0)
+  expect((await text(sidebar.locator('.app-identity'))).left).toBeCloseTo(start, 0)
+  expect(start - (await box(sidebar.locator('.face'))).right).toBeCloseTo(8, 0)
+  expect((await text(sidebar.locator('.group-label'))).left).toBeCloseTo((await box(sidebar.locator('nav .icon').first())).left, 0)
   await sidebar.locator('[data-fold]').click()
   await expect.poll(() => sidebar.evaluate((el) => el.getBoundingClientRect().width)).toBe(56)
   for (const [index, centre] of (await centres()).entries()) expect(centre).toBeCloseTo(open[index]!, 0)
+  // The stacked actions keep the rows' rhythm.
+  const steps = (locator: Locator) => locator.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top)).then(([first, second]) => second! - first!)
+  expect(await steps(sidebar.locator('.app-sidebar-head .icon'))).toBeCloseTo(await steps(sidebar.locator('nav .icon')), 0)
 })
 
 test('column names are quieter than the row’s name, and forced colors keep the lines and the selected row', async ({ page }) => {
