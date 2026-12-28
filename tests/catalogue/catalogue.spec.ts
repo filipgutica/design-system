@@ -1633,6 +1633,8 @@ test.describe('conversation keyboard', () => {
   for (const width of [320, 390, 800]) {
     test(`at ${width}px Tab reaches Reply, Copy, and More, which show below the message`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 })
+      // Showing the toolbar scrolls the page, and a smooth scroll would still be moving while the boxes are read.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(url)
       const rows = page.locator('#message-row .state:not([inert]) .msg')
       const bar = rows.first().locator('.msg-tools')
