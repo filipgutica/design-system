@@ -223,7 +223,7 @@
   [data-slot="segmented-control"][data-orientation="horizontal"] > [data-slot="segmented-control-indicator"] { position: absolute; z-index: -1; top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left); width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height); border-radius: calc(var(--radius-control) - var(--inset)); background: var(--color-control-thumb); box-shadow: var(--shadow-raise); pointer-events: none; }
 
   /* ---------- Tabs ---------- */
-  /* The list scrolls, so it clips on every side: the padding keeps the selected tab's shadow whole. The indicator
+  /* The list scrolls, so it clips on every side: the padding keeps the selected tab's fill off the edge. The indicator
      is the selected tab's fill, from the position ui-sdk measures. Horizontal only. */
   /* The fill takes its left edge and width: ui-sdk measures --active-tab-right from the end of the scrolled content. */
   [data-slot="tabs-list"][data-orientation="horizontal"] { position: relative; display: flex; width: max-content; max-width: 100%; overflow-x: auto; padding: var(--space-1); isolation: isolate; }

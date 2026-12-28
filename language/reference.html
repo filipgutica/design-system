@@ -22,11 +22,11 @@
   .navlist .group-label { padding: 0 var(--space-3); color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
   .navlist:has(> .group-label) { gap: var(--space-1); }
   .navlist ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
-  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
+  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
   .navlist a.is-hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; }
   @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
   /* The Foundations specimens share the current-page and location rules, forced colors included. */
-  .navlist a[aria-current="page"], .nav-current-sample { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
+  .navlist a[aria-current="page"] { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"], .pip-sample { color: var(--color-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"]::before, .pip-sample::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-accent); }
   @supports (text-box: trim-both cap alphabetic) {
@@ -38,7 +38,7 @@
   /* Fills and shadows drop. The current page takes a system border; the in-page location keeps
      its pip, redrawn in the system highlight, so the two still differ. */
   @media (forced-colors: active) {
-    .navlist a[aria-current="page"], .nav-current-sample { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-3) - 2px); }
+    .navlist a[aria-current="page"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-3) - 2px); }
     .navlist a[aria-current="location"]::before, .pip-sample::before { forced-color-adjust: none; background: Highlight; }
   }
   .sidebar .navlist a { gap: var(--space-3); }
@@ -417,9 +417,10 @@
   .line-border { display: block; height: 0; border-top: 1px solid var(--color-border); }
   /* The pip and current-row samples take their state from the navigation row rules above. */
   .pip-sample { position: relative; display: inline-flex; align-items: center; min-height: var(--row); padding: 0 var(--space-3); font-size: var(--text-sm); }
-  .nav-current-sample { display: inline-flex; align-items: center; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); font-size: var(--text-sm); }
+  /* An open list row in the bubble of your own message. */
+  .own-sample { padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-muted); }
+  .nav-current-sample { display: flex; align-items: center; min-height: var(--row); padding: 0 var(--space-2); border-radius: var(--radius-inline); background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-text); font-size: var(--text-sm); }
   /* The sample's padding above resets the forced-colors trade made with the row rules, so it is made again here. */
-  @media (forced-colors: active) { .nav-current-sample { padding-inline-start: calc(var(--space-3) - 2px); } }
   .header-rule { display: block; height: 0; border-top: 1px solid var(--color-text); }
   .elevation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius-panel); background: var(--color-bg); }
   .elevation > div { display: grid; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-panel); background: var(--color-surface-raised); font-size: var(--text-sm); }
@@ -804,7 +805,7 @@
             <li class="spec" data-token="--shadow-field"><div class="spec-meta"><code>--shadow-field</code><span class="value"></span><span class="use">Fields at rest: none in light, where the white fill and edge carry the shape; <code>--shadow-sink</code> in dark. Disabled fields drop it</span></div><div class="elevation"><div class="field-sample"><strong>Field</strong><span class="muted">--color-field-bg</span></div></div></li>
             <li class="spec" data-token="--shadow-field-focus"><div class="spec-meta"><code>--shadow-field-focus</code><span class="value"></span><span class="use">A focused field's 2px inset line: the accent at 18%, inside its <code>--color-accent</code> edge</span></div><div class="elevation"><div class="field-sample focus-sample"><strong>Focused field</strong><span class="muted">--color-accent edge</span></div></div></li>
             <li class="spec" data-token="--shadow-field-focus-invalid"><div class="spec-meta"><code>--shadow-field-focus-invalid</code><span class="value"></span><span class="use">A focused invalid field's inset line: <code>--color-error</code> at 18%, inside its <code>--color-error</code> edge</span></div><div class="elevation"><div class="field-sample focus-invalid-sample"><strong>Focused invalid field</strong><span class="muted">--color-error edge</span></div></div></li>
-            <li class="spec" data-token="--shadow-nav-current"><div class="spec-meta"><code>--shadow-nav-current</code><span class="value"></span><span class="use">The lift under an open list row inside your own message, whose fill is close to its own</span></div><div class="elevation"><span class="nav-current-sample">Monitors</span></div></li>
+            <li class="spec" data-token="--shadow-nav-current"><div class="spec-meta"><code>--shadow-nav-current</code><span class="value"></span><span class="use">The lift under an open list row inside your own message, whose fill is close to its own</span></div><div class="elevation"><div class="own-sample"><span class="nav-current-sample">monitors.md</span></div></div></li>
             <li class="spec" data-token="--shadow-dialog"><div class="spec-meta"><code>--shadow-dialog</code><span class="value"></span><span class="use">Menus, popovers, pickers, and dialogs</span></div><div class="elevation"><div class="floating"><strong>Floating layer</strong><span class="muted">Raised surface, dialog shadow</span></div></div></li>
             <li class="spec" data-token="--shadow-nav-current-dark"><div class="spec-meta"><code>--shadow-nav-current-dark</code><span class="value"></span><span class="use">The open list row's lift on a surface that stays dark in both appearances</span></div></li>
           </ul>

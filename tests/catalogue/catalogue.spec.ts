@@ -369,7 +369,11 @@ test('selected tabs, rows, and links draw nothing outside the box that hover fil
     ['table row', '.table tbody tr[aria-selected="true"]'],
     ['list option', '.rows [role="option"][aria-selected="true"]'],
     ['open list row', '.rows > li[aria-current="true"]:not(.own *)'],
+    ['open list row in your own message', '.own .rows > li[aria-current="true"]'],
   ].map(([name, selector, pseudo]) => [name, getComputedStyle(document.querySelector(selector!)!, pseudo).boxShadow]))
+  // Only the last one lifts, because its fill is close to the bubble's.
+  const lifted = shadows.pop()!
+  expect(lifted[1]).not.toBe('none')
   expect(shadows).toEqual([['tab', 'none'], ['navigation row', 'none'], ['table row', 'none'], ['list option', 'none'], ['open list row', 'none']])
 })
 

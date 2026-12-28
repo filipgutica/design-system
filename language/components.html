@@ -438,8 +438,8 @@
   .tablist[data-clip="start end"] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
   /* A tab's box is the button's: the control height, the button's inline padding (--tab-pad), and line height 1. */
   .tab { --tab-pad: 0.625rem; position: relative; flex: none; display: inline-flex; align-items: center; min-height: var(--tab-item, var(--control-md)); padding: 0 var(--tab-pad); border: 0; border-radius: var(--radius-inline); background: transparent; color: var(--color-muted); font: var(--weight-medium) var(--text-md) / 1 var(--font-ui); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
-  /* A pinned example shrinks to its list, so its whole width is there to show and nothing scrolls. */
-  .state[inert] > .tablist { max-width: none; }
+  /* A pinned example shrinks to its list. The outset would make it 8px narrower than the list and clip the last tab. */
+  .state[inert] > .tablist { margin-inline: 0; }
   .tablist[data-size="sm"] .tab { --tab-item: var(--control-sm); --tab-pad: var(--space-2); font-size: var(--text-sm); }
   .tab.is-hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); }
   @media (hover: hover) { .tab:hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); } }
@@ -586,7 +586,7 @@
   .navlist:has(> .group-label) { gap: var(--space-1); }
   .navlist[role="group"] + .navlist[role="group"] { margin-top: var(--space-6); }
   .navlist ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
-  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
+  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
   .navlist a.is-hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; }
   @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
   .navlist a[aria-current="page"] { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
@@ -624,7 +624,7 @@
   .rail-summary::-webkit-details-marker { display: none; }
   .rail-summary::after { content: ""; width: 6px; height: 6px; margin-left: var(--space-1); border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
   details.rail-details[open] > .navlist { margin-top: var(--space-2); }
-  /* Horizontal strip: the same rows in one line that scrolls sideways. The padding keeps the current row's shadow whole.
+  /* Horizontal strip: the same rows in one line that scrolls sideways. The padding keeps the current row's fill off the edge.
      A clipped edge fades over 24px, as tabs do; the script names the clipped ends in data-clip, and scrolls a
      focused row clear of the fades (scroll-padding). The fade shows the overflow, so no scrollbar shows. */
   .navlist.strip { display: flex; width: auto; max-width: 100%; overflow-x: auto; scroll-padding-inline: 24px; scrollbar-width: none; padding: 0.125rem; }
@@ -643,7 +643,7 @@
   .navlist.strip[data-clip="start end"] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 
   /* Section rail: sticky and full height. The find field and the footer stay put while the list scrolls,
-     and the list's padding keeps the current row's shadow whole. */
+     and the list's padding keeps the current row's fill off the edge. */
   /* The rail's first item, Find (an md field), centres on the line of main's breadcrumb trail, which starts at
      main's --space-8 top padding and is one --text-sm line tall. */
   .rail { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: var(--space-3); height: 100dvh; padding-block: calc(var(--space-8) + (var(--text-sm) * var(--leading) - var(--control-md)) / 2) var(--space-4); }
