@@ -415,10 +415,10 @@
   --shadow-field-focus-invalid: inset 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
 }
 
-/* Squircles: a squircle of the same radius cuts off about half as much as a circle's arc, so where the browser
-   draws them, every rounded rectangle takes a longer radius and looks about as round as --radius-base says. */
-@supports (corner-shape: squircle) {
-  :root { --corner-scale: 1.8; }
+/* Squircles: superellipse(1.6), a curve between a circle's arc and CSS's own squircle keyword. At the same radius it
+   comes about 0.7 as far in from the corner as an arc, so where the browser draws it, every rounded rectangle takes a longer radius and looks about as round as --radius-base says. */
+@supports (corner-shape: superellipse(1.6)) {
+  :root { --corner-scale: 1.4; }
 }
 
 /* Touch: at tablet width, controls of every size grow to --control-touch (components.md, Rules for every
@@ -440,9 +440,9 @@ body { background: var(--color-bg); color: var(--color-text); }
   /* Every rounded rectangle is a squircle. corner-shape does not inherit, so a pill, a circle, or a 50% corner sets
      corner-shape: round beside its radius, and a fill that inherits its host's radius sets corner-shape: inherit.
      Each pseudo-element has its own rule, because a browser that does not know one drops the whole list. */
-  *, *::before, *::after { corner-shape: squircle; }
-  ::file-selector-button { corner-shape: squircle; }
-  ::picker(select) { corner-shape: squircle; }
+  *, *::before, *::after { corner-shape: superellipse(1.6); }
+  ::file-selector-button { corner-shape: superellipse(1.6); }
+  ::picker(select) { corner-shape: superellipse(1.6); }
   [hidden] { display: none !important; }
   /* A subtree theme takes its mode's text colour, as the body does; the page paints its background. */
   :where(:root.dark, :root [data-theme="dark"], :root [data-theme="light"], :root .dark) { color: var(--color-text); }

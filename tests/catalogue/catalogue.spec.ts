@@ -974,7 +974,7 @@ const cornerShapeProblems = (page: Page) => page.evaluate(() => [...document.que
   if ((pseudo && style.content === 'none') || node.matches('[data-token="--radius-base"] > .shape-box')) return []
   const names = ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'] as const
   const corners = names.map((name) => [style[`border${name}Radius`], style.getPropertyValue(`corner-${name.replace(/(?!^)[A-Z]/, '-$&').toLowerCase()}-shape`)])
-  const wrong = corners.filter(([radius, shape]) => radius !== '0px' && shape !== (radius.endsWith('%') || Number.parseFloat(radius) > 900 ? 'superellipse(1)' : 'superellipse(2)'))
+  const wrong = corners.filter(([radius, shape]) => radius !== '0px' && shape !== (radius.endsWith('%') || Number.parseFloat(radius) > 900 ? 'superellipse(1)' : 'superellipse(1.6)'))
   return wrong.length === 0 ? [] : [`${node.tagName.toLowerCase()}${[...node.classList].map((name) => `.${name}`).join('')}${pseudo ?? ''}: ${wrong[0].join(' ')}`]
 })))
 const shapeProblems = (page: Page) => page.evaluate(({ roles, concentric }) => {
@@ -1131,7 +1131,7 @@ test.describe('rendered recipes', () => {
     }), table.map(([token]) => token))
     // The table gives the plain round corners; where the browser draws squircles, --corner-scale lengthens each one.
     const scaled = (shape: string, scale: number) => (shape === 'Pill' || shape === 'Circle' ? '999px' : `${Number.parseFloat(shape) * scale}px`)
-    expect(await resolved()).toEqual(table.map(([, shape]) => scaled(shape, 1.8)))
+    expect(await resolved()).toEqual(table.map(([, shape]) => scaled(shape, 1.4)))
     await page.addStyleTag({ content: ':root { --corner-scale: 1; }' })
     expect(await resolved()).toEqual(table.map(([, shape]) => scaled(shape, 1)))
   })
@@ -1145,12 +1145,12 @@ test.describe('rendered recipes', () => {
 
   test('the select picker is a squircle, and the corner shape check catches a squircle pill and a round rectangle', async ({ page }) => {
     await page.goto(url)
-    expect(await page.locator('.select').first().evaluate((node) => getComputedStyle(node, '::picker(select)').getPropertyValue('corner-top-left-shape'))).toBe('superellipse(2)')
-    await page.addStyleTag({ content: '.badge, .check input[type="radio"] { corner-shape: squircle } .card { corner-shape: round }' })
+    expect(await page.locator('.select').first().evaluate((node) => getComputedStyle(node, '::picker(select)').getPropertyValue('corner-top-left-shape'))).toBe('superellipse(1.6)')
+    await page.addStyleTag({ content: '.badge, .check input[type="radio"] { corner-shape: superellipse(1.6) } .card { corner-shape: round }' })
     const problems = await cornerShapeProblems(page)
-    expect(problems).toContain('span.badge: 999px superellipse(2)')
-    expect(problems).toContain('input: 50% superellipse(2)')
-    expect(problems.some((line) => /\.card: 27px superellipse\(1\)$/.test(line))).toBe(true)
+    expect(problems).toContain('span.badge: 999px superellipse(1.6)')
+    expect(problems).toContain('input: 50% superellipse(1.6)')
+    expect(problems.some((line) => /\.card: 21px superellipse\(1\)$/.test(line))).toBe(true)
   })
 
 
@@ -1159,9 +1159,9 @@ test.describe('rendered recipes', () => {
     // Control, inline, and field share one corner, so the planted override takes a token of another value.
     await page.addStyleTag({ content: '.tab{border-radius:var(--radius-panel)} .key { border-top-left-radius: var(--radius-pill) } .purpose { border-radius: var(--radius-control) }' })
     const problems = await shapeProblems(page)
-    expect(problems).toContain('.tab: 27px 27px 27px 27px, not 18px')
-    expect(problems).toContain('.key: 999px 9px 9px 9px, not 9px')
-    expect(problems).toContain('p.purpose: 18px 18px 18px 18px, with no role')
+    expect(problems).toContain('.tab: 21px 21px 21px 21px, not 14px')
+    expect(problems).toContain('.key: 999px 7px 7px 7px, not 7px')
+    expect(problems).toContain('p.purpose: 14px 14px 14px 14px, with no role')
   })
 })
 
@@ -1397,7 +1397,7 @@ test('the code block source panel is 4px inside its frame, with concentric corne
   expect(blocks.filter(({ head }) => head).length).toBeGreaterThanOrEqual(2)
   expect(blocks.filter(({ head }) => !head).length).toBeGreaterThanOrEqual(3)
   // Under a header the panel meets the header; without one it sits 4px below the frame's edge.
-  for (const block of blocks) expect(block).toEqual({ head: block.head, frame: '27px', panel: '23px', top: block.head ? 0 : 4, left: 4, bottom: 4, right: 4 })
+  for (const block of blocks) expect(block).toEqual({ head: block.head, frame: '21px', panel: '17px', top: block.head ? 0 : 4, left: 4, bottom: 4, right: 4 })
 })
 
 // A segmented control lines up with the buttons beside it: at each size its track is a same-size button's height,

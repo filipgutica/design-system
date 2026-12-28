@@ -426,7 +426,7 @@
       "note": "One radius per role, from small marks to floating panels. Every corner but the pill and the circle follows `--radius-base` and is drawn as a squircle where the browser can.",
       "comment": "Shape",
       "roles": {
-        "corner-scale": "What a rounded rectangle's radius is multiplied by: 1 for a plain round corner, and 1.8 where the browser draws squircles, which cut off about half as much at the same radius. Not a theme input",
+        "corner-scale": "What a rounded rectangle's radius is multiplied by: 1 for a plain round corner, and 1.4 where the browser draws squircles, whose curve comes about 0.7 as far in from the corner at the same radius. Not a theme input",
         "radius-inline": "Places and picked rows: navigation rows, tabs, list rows, menu rows, and breadcrumb links",
         "radius-control": "Rounded rectangles that act, or set a value in place with every option shown: buttons with a text label other than the labelled contents trigger, quiet actions other than the project-menu trigger, icon-only ones included, text segmented controls, and the hover toolbar; a segmented option and a chip, 24px tall, take this radius minus 2px",
         "radius-panel": "Containers: wells, plates, panels, radio cards, alerts, and floating layers; a container whose rows sit 4px inside it, such as a menu, takes it around rows at this radius minus the gap",
