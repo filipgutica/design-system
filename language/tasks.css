@@ -46,18 +46,19 @@
    uncovers Archive, which takes its own tap. The page's script sets data-swipe and --task-swipe-x while a row is moved.
    Vertical panning and pinch zoom stay with the browser. */
 .task-swipe { position: relative; touch-action: pan-y pinch-zoom; }
-/* Clipped only while it is moved, so the row never cuts off its own menu. */
-.task-swipe[data-swipe] { overflow: clip; }
+/* Clipped only while it is moved, so the row never cuts off its own menu. The clip rounds the hint's outer corners, which run past the row's edge. */
+.task-swipe[data-swipe] { overflow: clip; border-radius: var(--radius-control); }
 .task-swipe[data-swipe] > * { translate: var(--task-swipe-x, 0px); transition: translate var(--duration-fast) var(--ease-out); }
 /* Under the finger, the row moves with it. */
 .task-swipe.is-swiping > * { transition: none; }
-.task-swipe > :is(.task-swipe-hint, .task-archive) { position: absolute; top: 0; bottom: 0; display: none; align-items: center; gap: var(--space-2); border: 1px solid transparent; background: var(--color-surface-muted); color: var(--color-text); font: var(--weight-medium) var(--text-sm) / 1.35 var(--font-ui); }
+.task-swipe > :is(.task-swipe-hint, .task-archive) { position: absolute; top: 0; bottom: 0; display: none; align-items: center; gap: var(--space-2); border: 1px solid transparent; border-radius: var(--radius-control); background: var(--color-surface-muted); color: var(--color-text); font: var(--weight-medium) var(--text-sm) / 1.35 var(--font-ui); }
 .task-swipe[data-swipe="complete"] > .task-swipe-hint, .task-swipe[data-swipe="archive"] > .task-archive { display: flex; }
-.task-swipe > .task-swipe-hint { right: 100%; justify-content: flex-end; width: 100%; padding-inline: var(--space-4); }
+.task-swipe > .task-swipe-hint { right: calc(100% + var(--space-1)); justify-content: flex-end; width: 100%; padding-inline: var(--space-4); }
 .task-swipe > .task-swipe-hint > svg { flex: none; width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Far enough: letting go now does it. */
 .task-swipe[data-armed] > .task-swipe-hint { background: var(--color-accent); color: var(--color-accent-text); }
-.task-swipe > .task-archive { left: 100%; justify-content: center; width: 6rem; padding: 0 var(--space-2); cursor: pointer; }
+/* The gap comes out of the 6rem the row moves by. */
+.task-swipe > .task-archive { left: calc(100% + var(--space-1)); justify-content: center; width: calc(6rem - var(--space-1)); padding: 0 var(--space-2); cursor: pointer; }
 .task-swipe > .task-archive:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
 /* A long press opens the row's menu, so it does not also select the title. A mouse still selects as it did. */
 @media (pointer: coarse) { .task-swipe > .task-open { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }

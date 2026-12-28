@@ -942,7 +942,7 @@ const below = (measured: { name: string; ratio: number; unmeasured?: string }[],
 // The slider track and the select picker are engine pseudo-elements that computed styles cannot reach;
 // the node literal-radius guard covers them.
 const shapeRoles: Record<string, string[]> = {
-  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.msg-tools'],
+  '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.msg-tools', '.task-swipe[data-swipe]', '.task-swipe-hint', '.task-archive'],
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]', '.account-trigger > .avatar', '.app-sidebar-foot .face'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],

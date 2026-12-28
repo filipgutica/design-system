@@ -159,7 +159,7 @@ A page looks settled when its parts start in the same places. Check these edges 
 
   | Role | Shape | Token | Members |
   | --- | --- | --- | --- |
-  | Acts, or sets a value in place with every option shown, on one line | 10px | `--radius-control` | Buttons with a text label other than the labelled contents trigger and its no-JavaScript summary, quiet actions other than the project-menu trigger, icon-only ones included, text segmented controls, and the hover toolbar. A segmented option is concentric with its track, and a chip, the same 24px tall, takes the same corner |
+  | Acts, or sets a value in place with every option shown, on one line | 10px | `--radius-control` | Buttons with a text label other than the labelled contents trigger and its no-JavaScript summary, quiet actions other than the project-menu trigger, icon-only ones included, text segmented controls, the hover toolbar, and a row's swipe actions. A segmented option is concentric with its track, and a chip, the same 24px tall, takes the same corner |
   | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included, and the reader's own initials in an account trigger |
   | Small state mark | Pill | `--radius-pill` | Status badges, switch tracks and knobs, slider and progress tracks, score pips, the in-page location pip, and the icon-only segmented track |
   | A place, or a row you pick | 10px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, a task row's edit target, menu rows, message rows, the account trigger, and an app's identity mark |
