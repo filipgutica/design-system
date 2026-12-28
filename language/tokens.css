@@ -57,7 +57,7 @@
   --color-field-edge: var(--color-border-subtle);
   --shadow-field: none;
   --color-control-thumb: var(--color-surface-raised);
-  /* Selected rows lift and take a faint accent tint, so the selection reads on near-white panels too. */
+  /* Selected rows take a faint accent tint, so the selection reads on near-white panels too. */
   --color-nav-current: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-raised));
   /* Text on the current nav row, selected tab, and selected list row: the first of --color-accent, --color-text, black, and white
      that reaches 4.5:1 over --color-nav-current, on the page and on a surface. */
@@ -105,7 +105,7 @@
   --color-terminal-border: #2a3036;
   --color-terminal-caption: #13171a;
   --color-terminal-caption-text: #c9d0d6;
-  /* The terminal capture's header stays dark in both appearances, so its selected tab keeps the dark lift. */
+  /* The dark value of the open list row's lift, for a surface that stays dark in both appearances. */
   --shadow-nav-current-dark: 0 1px 2px rgb(0 0 0 / 25%);
   --color-terminal-ansi-0: #2b2b31;
   --color-terminal-ansi-1: #f0776c;

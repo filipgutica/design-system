@@ -399,7 +399,7 @@
   .table tbody tr { position: relative; transition: background-color var(--duration-fast) var(--ease-out); }
   .table tbody tr.is-hover { background-color: var(--color-row-hover); }
   @media (hover: hover) { .table tbody tr:hover { background-color: var(--color-row-hover); } }
-  .table tbody tr[aria-selected="true"] { background-color: var(--color-nav-current); box-shadow: var(--shadow-nav-current); font-weight: var(--weight-medium); }
+  .table tbody tr[aria-selected="true"] { background-color: var(--color-nav-current); font-weight: var(--weight-medium); }
   .table tbody tr[aria-selected="true"] th a { color: var(--color-nav-current-text); }
   /* No line beside a filled row. */
   .table tbody tr:is(.is-hover, [aria-selected="true"], :has(+ :is(.is-hover, [aria-selected="true"]))) { --table-line: transparent; }
@@ -421,14 +421,16 @@
     .table tbody tr.table-group.table-group { padding-block: 0; background-image: none; }
   }
   .table tbody tr.table-group.table-group th { background: var(--color-surface-muted); }
+  /* The first group's band is the edge under the column names, so they draw no line above it. */
+  .table:has(> tbody:first-of-type > .table-group:first-child) thead th { background-image: none; }
   .table-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
   .table-count { color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
   .page-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); width: 100%; }
   .page-demo-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 
   /* Tabs */
-  /* The list scrolls, so it clips on every side: the padding keeps the selected tab's shadow whole
-     and its fill off the frame edge. The padding sits outside the content, so the first fill starts on the text edge. */
+  /* The list scrolls, so it clips on every side: the padding keeps the
+     selected tab's fill off the frame edge. The padding sits outside the content, so the first fill starts on the text edge. */
   .tablist { --glide-lead: 260ms; --glide-trail: 300ms; display: flex; width: max-content; max-width: calc(100% + 2 * var(--space-1)); margin-inline: calc(-1 * var(--space-1)); overflow-x: auto; padding: var(--space-1); isolation: isolate; }
   /* A clipped edge fades over 24px. The script names the clipped ends in data-clip as the list scrolls or resizes. */
   .tablist[data-clip="start"] { mask-image: linear-gradient(to right, transparent, #000 24px); }
@@ -436,13 +438,16 @@
   .tablist[data-clip="start end"] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
   /* A tab's box is the button's: the control height, the button's inline padding (--tab-pad), and line height 1. */
   .tab { --tab-pad: 0.625rem; position: relative; flex: none; display: inline-flex; align-items: center; min-height: var(--tab-item, var(--control-md)); padding: 0 var(--tab-pad); border: 0; border-radius: var(--radius-inline); background: transparent; color: var(--color-muted); font: var(--weight-medium) var(--text-md) / 1 var(--font-ui); white-space: nowrap; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+  /* A pinned example shrinks to its list. The outset would make it 8px narrower than the list and clip the last tab,
+     and an inert list cannot scroll, so its tabs wrap when they run out of room. */
+  .state[inert] > .tablist { flex-wrap: wrap; margin-inline: 0; }
   .tablist[data-size="sm"] .tab { --tab-item: var(--control-sm); --tab-pad: var(--space-2); font-size: var(--text-sm); }
   .tab.is-hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); }
   @media (hover: hover) { .tab:hover:where(:not(:disabled)) { background: var(--color-row-hover); color: var(--color-text); } }
-  /* The selected tab takes the navigation row's lifted fill: one selected state for both. The fill is a
+  /* The selected tab takes the navigation row's fill, the same shape as its hover: one selected state for both. The fill is a
      ::before layer behind the label, so it can glide between tabs as the segmented thumb does. */
   .tab[aria-selected="true"] { background: transparent; color: var(--color-nav-current-text); }
-  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
+  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); pointer-events: none; }
   /* A change of tab starts the new fill at the old one's edges; the script marks it with data-slide. */
   @media (prefers-reduced-motion: no-preference) {
     .tablist[data-slide] .tab { transition: color var(--glide-lead) ease; }
@@ -582,10 +587,10 @@
   .navlist:has(> .group-label) { gap: var(--space-1); }
   .navlist[role="group"] + .navlist[role="group"] { margin-top: var(--space-6); }
   .navlist ul { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style: none; }
-  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
+  .navlist a { position: relative; display: flex; align-items: center; min-height: var(--row); padding-inline: var(--space-3); border-radius: var(--radius-inline); color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
   .navlist a.is-hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; }
   @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
-  .navlist a[aria-current="page"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
+  .navlist a[aria-current="page"] { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"] { color: var(--color-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"]::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-accent); }
   /* Optical centring: a line box keeps room for descenders, so a label in a flex row sits about 1px above
@@ -620,7 +625,7 @@
   .rail-summary::-webkit-details-marker { display: none; }
   .rail-summary::after { content: ""; width: 6px; height: 6px; margin-left: var(--space-1); border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
   details.rail-details[open] > .navlist { margin-top: var(--space-2); }
-  /* Horizontal strip: the same rows in one line that scrolls sideways. The padding keeps the current row's shadow whole.
+  /* Horizontal strip: the same rows in one line that scrolls sideways. The padding keeps the current row's fill off the edge.
      A clipped edge fades over 24px, as tabs do; the script names the clipped ends in data-clip, and scrolls a
      focused row clear of the fades (scroll-padding). The fade shows the overflow, so no scrollbar shows. */
   .navlist.strip { display: flex; width: auto; max-width: 100%; overflow-x: auto; scroll-padding-inline: 24px; scrollbar-width: none; padding: 0.125rem; }
@@ -639,7 +644,7 @@
   .navlist.strip[data-clip="start end"] { mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 
   /* Section rail: sticky and full height. The find field and the footer stay put while the list scrolls,
-     and the list's padding keeps the current row's shadow whole. */
+     and the list's padding keeps the current row's fill off the edge. */
   /* The rail's first item, Find (an md field), centres on the line of main's breadcrumb trail, which starts at
      main's --space-8 top padding and is one --text-sm line tall. */
   .rail { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: var(--space-3); height: 100dvh; padding-block: calc(var(--space-8) + (var(--text-sm) * var(--leading) - var(--control-md)) / 2) var(--space-4); }
@@ -648,7 +653,7 @@
   .rail-foot { padding-top: var(--space-3); border-top: 1px solid var(--color-border-subtle); color: var(--color-muted); font-size: var(--text-sm); }
   .rail-foot .switch-row label { color: var(--color-muted); }
   /* In a rail the current section takes the current-page look, with no pip. Strips and contents lists keep the pip. */
-  :is(.rail, .rail-specimen) a[aria-current="location"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); }
+  :is(.rail, .rail-specimen) a[aria-current="location"] { background: var(--color-nav-current); color: var(--color-nav-current-text); }
   :is(.rail, .rail-specimen) a[aria-current="location"]::before { content: none; }
   /* Tablet and phone: the labelled trigger below the header. A long label wraps inside the button. */
   .section-trigger { width: max-content; max-width: 100%; white-space: normal; text-align: start; }
@@ -718,7 +723,7 @@
   .rows [role="option"].is-hover { background: var(--color-row-hover); }
   @media (hover: hover) { .rows [role="option"]:hover { background: var(--color-row-hover); } }
   /* The selected row takes the navigation row's current recipe; it comes after hover, so hover keeps the fill. */
-  .rows [role="option"][aria-selected="true"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
+  .rows [role="option"][aria-selected="true"] { background: var(--color-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   @media (forced-colors: active) { .rows [role="option"][aria-selected="true"] { border-inline-start: 2px solid Highlight; } }
 
   /* ---------- Conversation ---------- */
@@ -906,7 +911,6 @@
      both page appearances, so the capture scopes its own tab, text, and focus colours. */
   .capture {
     --color-nav-current: color-mix(in srgb, var(--color-project-dark) 20%, transparent);
-    --shadow-nav-current: var(--shadow-nav-current-dark);
     --color-row-hover: color-mix(in srgb, var(--color-terminal-text) 4%, transparent);
     --color-nav-current-text: var(--color-project-dark);
     --color-text: var(--color-terminal-text);
@@ -1036,7 +1040,7 @@
   @media (forced-colors: active) {
     /* The inset accent line drops, so a focused field draws the system ring just inside its edge. */
     :is(.input, .select, .textarea):is(:focus-visible, .is-focus), .search:is(:has(input:focus-visible), .is-focus), .number-field:is(:has(input:focus-visible), .is-focus), .composer-box.is-focus { outline: var(--focus-width) solid Highlight; outline-offset: -1px; }
-    /* The lifted fill drops, so the selected tab takes a system border; the padding absorbs it. */
+    /* The fill drops, so the selected tab takes a system border; the padding absorbs it. */
     .tab[aria-selected="true"] { border: 2px solid Highlight; padding-inline: calc(var(--tab-pad) - 2px); }
     .tab[aria-selected="true"]::before { content: none; }
     .check input:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; }

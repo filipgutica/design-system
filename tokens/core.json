@@ -29,7 +29,7 @@
       "notes": {
         "color-well": "The well: segmented and switch tracks, pressed buttons, selected radio cards, and disabled fields.",
         "color-field-bg": "Fields (input, select, textarea, search): a white fill with a faint edge in light, the sunk well in dark.\nDark fields stay sunk in the well. It sits within about 1.01:1 of the canvas, so the edge carries the shape.",
-        "color-nav-current": "Selected rows lift and take a faint accent tint, so the selection reads on near-white panels too.",
+        "color-nav-current": "Selected rows take a faint accent tint, so the selection reads on near-white panels too.",
         "color-nav-current-text": "Text on the current nav row, selected tab, and selected list row: the first of --color-accent, --color-text, black, and white\nthat reaches 4.5:1 over --color-nav-current, on the page and on a surface.",
         "color-segmented-current-text": "The selected segmented label: the first of --color-accent, --color-text, black, and white that reaches\n4.5:1 on the thumb. An icon-only option needs 3:1."
       },
@@ -43,7 +43,7 @@
         "color-field-edge": "Field border at rest: `--color-border-subtle` in both themes. Focus turns it `--color-accent`",
         "shadow-field": "Fields at rest: none in light, where the white fill and edge carry the shape; `--shadow-sink` in dark. Disabled fields drop it",
         "color-control-thumb": "Secondary buttons and segmented thumbs",
-        "color-nav-current": "Current navigation row and selected tab, with `--shadow-nav-current`",
+        "color-nav-current": "Current navigation row and selected tab",
         "color-nav-current-text": "Text on the current row and selected tab: the first of `--color-accent`, `--color-text`, black, and white that reaches 4.5:1 on the tinted fill",
         "color-segmented-current-text": "The selected segmented label: the first of `--color-accent`, `--color-text`, black, and white that reaches 4.5:1 on the thumb (3:1 for an icon)",
         "color-row-hover": "Hover on navigation rows, tabs, ghost buttons, and listbox options",
@@ -211,7 +211,7 @@
       "note": "Terminal captures of the terminal folio identity and the 16 ANSI colours their output uses, plus command tokens kept for compatibility with the code well.",
       "comment": "Identity layer: neutral terminal captures in both appearances, with the ANSI colours their output uses.\nCommand tokens stay as compatibility aliases for the code well and its edge.",
       "notes": {
-        "shadow-nav-current-dark": "The terminal capture's header stays dark in both appearances, so its selected tab keeps the dark lift."
+        "shadow-nav-current-dark": "The dark value of the open list row's lift, for a surface that stays dark in both appearances."
       },
       "roles": {
         "color-command-bg": "Kept for compatibility: equals the code well (`--color-code`) in both appearances",
@@ -221,7 +221,7 @@
         "color-terminal-border": "Terminal plate edge",
         "color-terminal-caption": "Status-line caption under a terminal capture",
         "color-terminal-caption-text": "The status-line caption under a terminal capture",
-        "shadow-nav-current-dark": "The selected tab's lift in a terminal capture header, which stays dark in both appearances",
+        "shadow-nav-current-dark": "The open list row's lift on a surface that stays dark in both appearances",
         "color-terminal-ansi-0": "ANSI colour 0, black, in a terminal capture; too dark for text on the plate, so captures use it as a background",
         "color-terminal-ansi-1": "ANSI colour 1, red, in a terminal capture",
         "color-terminal-ansi-2": "ANSI colour 2, green, in a terminal capture",
@@ -459,7 +459,7 @@
         "shadow-surface": "Containers: panels, cards, source code, command plates, and terminal captures",
         "shadow-sink": "Wells: tracks, pressed buttons, selected radio cards, and dark fields",
         "shadow-dialog": "Menus, popovers, pickers, and dialogs",
-        "shadow-nav-current": "The lift under the current navigation row and the selected tab",
+        "shadow-nav-current": "The lift under an open list row inside your own message, whose fill is close to its own",
         "shadow-field-focus": "A focused field's 2px inset line: the accent at 18%, inside its `--color-accent` edge",
         "shadow-field-focus-invalid": "A focused invalid field's inset line: `--color-error` at 18%, inside its `--color-error` edge"
       },

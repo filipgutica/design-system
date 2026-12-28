@@ -98,7 +98,7 @@ Controls use quiet depth and familiar shapes: borderless surfaces with one tight
 - Use neutral `--color-bg`, `--color-surface`, and `--color-surface-raised` (paper in light, graphite in dark) to separate regions. Use `--color-text` and `--color-muted` for the main hierarchy.
 - Each project sets one hue, and `--color-accent` follows it. The hue fills the one primary action in each decision group, and marks identity and selection: current items, the selected tab's text, and checked or selected controls. It is never a fill for secondary buttons, cards, or wells. Check it at 3:1 for marks and bars, and at 4.5:1 wherever it colours text, on every surface it sits on. `--color-accent-text` on an `--color-accent` fill must reach 4.5:1 for each hue; a hue that misses does not colour text or carry a label there.
 - `--color-link` identifies links; underline prose links. `--color-focus` is the accent (`--color-accent`) and outlines keyboard focus on every role but fields, which turn their edge the accent instead (see [focus](components.md#rules-for-every-control)). Where color marks a checked or selected state, use `--color-accent` as a fill, tint, or mark; `--color-link` never marks one, and a focus ring marks only focus, never selection.
-- Navigation and selection: the current page, the selected tab, and a selected list row take the same quiet lifted fill, tinted with the accent, with accent text where it reaches 4.5:1 on that fill (another readable colour otherwise), and no underline or bar. An in-page location takes a short accent pip without a fill in strips and contents lists; in a section rail it takes the current page's fill instead. Keep raised-control hover and keyboard focus separate from these states. [Component specs](components.md#navigation-list) give the values.
+- Navigation and selection: the current page, the selected tab, and a selected list row take the same quiet fill, tinted with the accent, with accent text where it reaches 4.5:1 on that fill (another readable colour otherwise), and no underline, bar, or shadow, so a selected item is exactly as tall as a hovered one. An in-page location takes a short accent pip without a fill in strips and contents lists; in a section rail it takes the current page's fill instead. Keep raised-control hover and keyboard focus separate from these states. [Component specs](components.md#navigation-list) give the values.
 - Status colors mean state and have a text or icon label. Status surfaces are soft tints of their status color (the `--color-*-surface` tokens). Outside badges, the danger button label, and field error text, status foreground colors go on icons; numbers and labels beside them stay in `--color-text` or `--color-muted`. Keep restrained syntax colors separate from the action palette.
 - Verify light and dark appearance where supported, regardless of whether a switch is visible. Check text contrast rather than assuming a muted token is accessible at every size.
 
@@ -184,7 +184,7 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
 | Control | `--shadow-raise` | Idle buttons, unselected radio cards, switch knobs, and segmented thumbs |
 | Container | `--shadow-surface` | Panels, cards, source code (not inside an example frame), command plates, and terminal captures |
 | Pressed or well | `--shadow-sink` | Tracks, pressed buttons, selected radio cards, and fields in dark (through `--shadow-field`; light fields take none) |
-| Selected row | `--shadow-nav-current` | The current navigation row, the selected tab, and a selected list row |
+| Selected row | `--shadow-nav-current` | An open list row inside your own message, whose fill is close to its own |
 | Floating | `--shadow-dialog` | Menus, popovers, pickers, and dialogs |
 
 - Idle controls and containers take no outer light highlight and no blur wider than 2px. In dark mode, controls take a faint inset top edge and containers a faint 1px ring, so no halo shows.
@@ -249,8 +249,8 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
   | Level | Answers | Component | Marker |
   | --- | --- | --- | --- |
   | Global | Which site? | Site header and project switcher | `aria-current="page"` on the registry row |
-  | Local | Which page of this site? | Section rail, or a navigation strip of 6 links or fewer | `aria-current="page"`: the lifted fill |
-  | In-page | Where am I on this page? | Section rail rows, or a contents list's rows, that point to `#id` | `aria-current="location"`: the lifted fill in a rail, a pip in strips and contents lists |
+  | Local | Which page of this site? | Section rail, or a navigation strip of 6 links or fewer | `aria-current="page"`: the current-page fill |
+  | In-page | Where am I on this page? | Section rail rows, or a contents list's rows, that point to `#id` | `aria-current="location"`: the current-page fill in a rail, a pip in strips and contents lists |
   | Sequential | What comes next? | Pager | `rel="prev"` and `rel="next"` |
   | Path | How do I get back up? | Breadcrumbs above the page title, on every page below the site's home page; never in the header | The current page as text with `aria-current="page"` |
   | Find | Where is X? | Find field that filters the rail | A live match count |
