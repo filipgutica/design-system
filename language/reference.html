@@ -28,7 +28,7 @@
   /* The Foundations specimens share the current-page and location rules, forced colors included. */
   .navlist a[aria-current="page"], .nav-current-sample { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"], .pip-sample { color: var(--color-text); font-weight: var(--weight-medium); }
-  .navlist a[aria-current="location"]::before, .pip-sample::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); background: var(--color-accent); }
+  .navlist a[aria-current="location"]::before, .pip-sample::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-accent); }
   @supports (text-box: trim-both cap alphabetic) {
     .navlist a:not(:has(> *)) { display: block; align-content: center; padding-block: var(--space-2); text-box: trim-both cap alphabetic; }
     .navlist a:not(:has(> *))[aria-current="location"]::before { inset-block: 0; margin-block: auto; }
@@ -122,7 +122,7 @@
   /* The selected tab takes the navigation row's lifted fill: one selected state for both. The fill is a
      ::before layer behind the label; in the catalogue it glides between tabs. */
   .tab[aria-selected="true"] { background: transparent; color: var(--color-nav-current-text); }
-  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
+  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
   /* Inset: the tab list scrolls sideways, which would clip an outer ring. */
   .tab:is(:focus-visible, .is-focus) { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
 
@@ -138,12 +138,12 @@
   .segmented button { --depth: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: calc(var(--item) - 2 * var(--inset)); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-control) - var(--inset)); background: transparent; color: var(--color-muted); font: inherit; line-height: normal; cursor: pointer; }
   .segmented[data-icon-only] button { width: calc(var(--item) - 2 * var(--inset)); padding: 0; }
   /* Icon-only: a pill track with round options, concentric with it. A px radius keeps the thumb a pill while it glides. */
-  .segmented[data-icon-only] { border-radius: var(--radius-pill); }
-  .segmented[data-icon-only] button { border-radius: calc(var(--radius-pill) - var(--inset)); }
+  .segmented[data-icon-only] { border-radius: var(--radius-pill); corner-shape: round; }
+  .segmented[data-icon-only] button { border-radius: calc(var(--radius-pill) - var(--inset)); corner-shape: round; }
   /* The track insets its options 2px from its outer edge (the 1px border and 1px of padding), with 2px between
      them, so each option is its thumb and the track is the control's height. The option's corner is the
      track radius minus that 2px, concentric from the outer edge. */
-  .segmented button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; }
+  .segmented button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
   .segmented button.is-hover:not(:disabled, [aria-pressed="true"]) { color: var(--color-text); }
   @media (hover: hover) { .segmented button:hover:not(:disabled, [aria-pressed="true"]) { color: var(--color-text); } }
   .segmented button.is-hover:not(:disabled, [aria-pressed="true"])::before { background: color-mix(in srgb, var(--color-control-thumb) 45%, transparent); }
@@ -181,7 +181,7 @@
   /* Unchecked choices for the Borders specimen: components.html#checkbox-and-radio, unchanged. */
   .check { display: inline-flex; align-items: center; gap: 0.5625rem; min-height: var(--control-md); cursor: pointer; }
   .check input { --depth: none; appearance: none; display: grid; place-items: center; flex: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface-raised); cursor: inherit; }
-  .check input[type="radio"] { border-radius: 50%; }
+  .check input[type="radio"] { border-radius: 50%; corner-shape: round; }
 
   /* Control focus is the base ring (tokens.css) and the .is-focus pin above.
      Inside a segmented control, the ring hugs the thumb instead of crossing into the next option. */
@@ -246,9 +246,9 @@
   .chart .area { fill: color-mix(in srgb, var(--color-accent) 10%, transparent); stroke: none; }
 
   /* Badge: components.html#badge, unchanged. The same tone supplies a 22% tint, readable text, and a 6px dot. */
-  .badge { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; padding: 0.125rem 0.375rem; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface-muted); color: var(--color-muted); font: var(--weight-medium) var(--text-xs) / 1.25 var(--font-ui); white-space: nowrap; }
+  .badge { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; padding: 0.125rem 0.375rem; border: 1px solid transparent; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-muted); color: var(--color-muted); font: var(--weight-medium) var(--text-xs) / 1.25 var(--font-ui); white-space: nowrap; }
   .badge:is(.success, .warning, .danger, .info) { background: color-mix(in srgb, var(--tone) 22%, var(--color-surface-raised)); color: light-dark(color-mix(in srgb, var(--tone) 75%, var(--color-status-ink)), color-mix(in srgb, var(--tone) 85%, var(--color-status-ink))); }
-  .badge:is(.success, .warning, .danger, .info)::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge:is(.success, .warning, .danger, .info)::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: currentColor; }
   .badge.success { --tone: var(--color-success); }
   .badge.warning { --tone: var(--color-warning); }
   .badge.danger { --tone: var(--color-error); }
@@ -404,7 +404,7 @@
   .swatch { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: repeat(4, min-content) 1fr; gap: 0.125rem var(--space-3); align-items: start; font-size: var(--text-xs); }
   .swatch > :not(.chip) { grid-column: 2; }
   .swatch code { color: var(--color-text); }
-  .chip { grid-row: 1 / -1; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border-subtle); border-radius: 50%; font: var(--weight-semibold) var(--text-md) / 1 var(--font-ui); font-style: normal; }
+  .chip { grid-row: 1 / -1; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border-subtle); border-radius: 50%; corner-shape: round; font: var(--weight-semibold) var(--text-md) / 1 var(--font-ui); font-style: normal; }
   .chip b { width: 16px; height: 16px; border-radius: var(--radius-inline); background: currentColor; }
   .ratio { color: var(--color-muted); }
 
@@ -766,16 +766,17 @@
 
         <section class="foundation" id="shape" aria-labelledby="shape-title">
           <h3 id="shape-title">Shape</h3>
-          <p class="note">One 8px corner for rows, buttons, and fields, 12px for containers, 4px for small marks, and pills for state marks. Cards never take a pill.</p>
+          <p class="note">One 10px corner for rows, buttons, and fields, 15px for containers, 5px for small marks, and pills for state marks. Where the browser draws squircles, each rounded rectangle is one, with a radius 1.8 times as long, so it looks about as round. Cards never take a pill.</p>
           <ul class="specs">
-            <li class="spec" data-token="--radius-base"><div class="spec-meta"><code>--radius-base</code><span class="value"></span><span class="use">The base corner: rows, actions, and fields take it, small marks half of it, and containers one and a half times it</span></div><i class="shape-box" style="border-radius:var(--radius-base)"></i></li>
+            <li class="spec" data-token="--radius-base"><div class="spec-meta"><code>--radius-base</code><span class="value"></span><span class="use">The base corner, as a plain round corner: rows, actions, and fields take it, small marks half of it, and containers one and a half times it. Where the browser draws squircles, each is multiplied by --corner-scale</span></div><i class="shape-box" style="border-radius:var(--radius-base);corner-shape:round"></i></li>
+            <li class="spec" data-token="--corner-scale"><div class="spec-meta"><code>--corner-scale</code><span class="value"></span><span class="use">What a rounded rectangle's radius is multiplied by: 1 for a plain round corner, and 1.8 where the browser draws squircles, which cut off about half as much at the same radius. Not a theme input</span></div></li>
             <li class="spec" data-token="--radius-inline"><div class="spec-meta"><code>--radius-inline</code><span class="value"></span><span class="use">Places and picked rows: navigation rows, tabs, list rows, menu rows, and breadcrumb links</span></div><i class="shape-box" style="border-radius:var(--radius-inline)"></i></li>
             <li class="spec" data-token="--radius-field"><div class="spec-meta"><code>--radius-field</code><span class="value"></span><span class="use">Typed fields, controls whose label wraps, and one-line controls that are not actions: inputs, selects, textareas, toggle cards, pager links, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link</span></div><i class="shape-box" style="border-radius:var(--radius-field)"></i></li>
-            <li class="spec" data-token="--radius-control"><div class="spec-meta"><code>--radius-control</code><span class="value"></span><span class="use">Rounded rectangles that act, or set a value in place with every option shown: buttons with a text label other than the labelled contents trigger, quiet actions other than the project-menu trigger, icon-only ones included, and text segmented controls; a segmented option takes this radius minus the track's 2px inset</span></div><i class="shape-box" style="border-radius:var(--radius-control)"></i></li>
-            <li class="spec" data-token="--radius-panel"><div class="spec-meta"><code>--radius-panel</code><span class="value"></span><span class="use">Containers: wells, plates, panels, radio cards, alerts, and floating layers; a container whose rows sit 4px inside it, such as a menu, takes it around rows at --radius-inline</span></div><i class="shape-box" style="border-radius:var(--radius-panel)"></i></li>
+            <li class="spec" data-token="--radius-control"><div class="spec-meta"><code>--radius-control</code><span class="value"></span><span class="use">Rounded rectangles that act, or set a value in place with every option shown: buttons with a text label other than the labelled contents trigger, quiet actions other than the project-menu trigger, icon-only ones included, text segmented controls, and the hover toolbar; a segmented option and a chip, 24px tall, take this radius minus 2px</span></div><i class="shape-box" style="border-radius:var(--radius-control)"></i></li>
+            <li class="spec" data-token="--radius-panel"><div class="spec-meta"><code>--radius-panel</code><span class="value"></span><span class="use">Containers: wells, plates, panels, radio cards, alerts, and floating layers; a container whose rows sit 4px inside it, such as a menu, takes it around rows at this radius minus the gap</span></div><i class="shape-box" style="border-radius:var(--radius-panel)"></i></li>
             <li class="spec" data-token="--radius-mark"><div class="spec-meta"><code>--radius-mark</code><span class="value"></span><span class="use">Small marks inside text or a row: checkboxes, keyboard keys, and mentions</span></div><i class="shape-box" style="border-radius:var(--radius-mark)"></i></li>
-            <li class="spec" data-token="--radius-pill"><div class="spec-meta"><code>--radius-pill</code><span class="value"></span><span class="use">Small state marks: status badges, switch tracks, slider and progress tracks, and score pips; and the icon-only segmented track</span></div><i class="shape-box" style="border-radius:var(--radius-pill)"></i></li>
-            <li class="spec" data-token="--radius-circle"><div class="spec-meta"><code>--radius-circle</code><span class="value"></span><span class="use">A lone icon that acts on its own fill: icon-only buttons (primary, secondary, and danger), on a square box</span></div><i class="shape-box" data-square style="border-radius:var(--radius-circle)"></i></li>
+            <li class="spec" data-token="--radius-pill"><div class="spec-meta"><code>--radius-pill</code><span class="value"></span><span class="use">Small state marks: status badges, switch tracks, slider and progress tracks, and score pips; and the icon-only segmented track</span></div><i class="shape-box" style="border-radius:var(--radius-pill);corner-shape:round"></i></li>
+            <li class="spec" data-token="--radius-circle"><div class="spec-meta"><code>--radius-circle</code><span class="value"></span><span class="use">A lone icon that acts on its own fill: icon-only buttons (primary, secondary, and danger), on a square box</span></div><i class="shape-box" data-square style="border-radius:var(--radius-circle);corner-shape:round"></i></li>
           </ul>
         </section>
 

@@ -273,13 +273,13 @@ test('Foundations gives one value column to the six groups whose values hold in 
   const count = (html, text) => html.split(text).length - 1
   const main = page(values)
   assert.equal(count(main, '>Both modes</th>'), 6)
-  assert.equal(count(main, '<td data-label="Value">'), 52)
+  assert.equal(count(main, '<td data-label="Value">'), 53)
   assert.equal(count(main, '<td data-label="Light">'), count(main, '<td data-label="Dark">'))
   assert.equal(count(main, '<td data-label="Value">') + count(main, '<td data-label="Light">'), Object.keys(values.light).length)
   // One value that differs brings back both columns for its whole table.
   const differs = page({ ...values, dark: { ...values.dark, 'space-1': '5px' } })
   assert.equal(count(differs, '>Both modes</th>'), 5)
-  assert.equal(count(differs, '<td data-label="Value">'), 41)
+  assert.equal(count(differs, '<td data-label="Value">'), 42)
 })
 
 test('the theme contrast reader mixes as the browser does and refuses a colour it cannot read', () => {

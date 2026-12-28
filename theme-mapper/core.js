@@ -9,7 +9,7 @@ export const core = {
         "color-project-dark": null,
         "font-ui": "\"Inter\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", system-ui, sans-serif",
         "font-mono": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, monospace",
-        "radius-base": "8px"
+        "radius-base": "10px"
       }
     },
     {
@@ -247,11 +247,12 @@ export const core = {
     },
     {
       "tokens": {
-        "radius-inline": "{radius-base}",
-        "radius-control": "{radius-base}",
-        "radius-panel": "calc({radius-base} * 1.5)",
-        "radius-field": "{radius-base}",
-        "radius-mark": "calc({radius-base} * 0.5)",
+        "corner-scale": "1",
+        "radius-inline": "calc({radius-base} * {corner-scale})",
+        "radius-control": "calc({radius-base} * {corner-scale})",
+        "radius-panel": "calc({radius-base} * 1.5 * {corner-scale})",
+        "radius-field": "calc({radius-base} * {corner-scale})",
+        "radius-mark": "calc({radius-base} * 0.5 * {corner-scale})",
         "radius-pill": "999px",
         "radius-circle": "999px"
       }

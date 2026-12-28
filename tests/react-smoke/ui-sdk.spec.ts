@@ -4,7 +4,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 // the same styles as its components.html specimen, state by state, in light and dark.
 const catalogue = new URL('../../language/components.html', import.meta.url).href
 
-const box = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'box-shadow', 'height', 'opacity']
+const box = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'corner-top-left-shape', 'box-shadow', 'height', 'opacity']
 const text = ['color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-decoration-line']
 const control = [...box, ...text, 'min-height', 'padding-left', 'padding-top']
 const ring = ['outline-style', 'outline-width', 'outline-offset', 'outline-color', 'border-top-color', 'box-shadow']
@@ -17,15 +17,15 @@ const mark = ['width', 'height', 'margin-top', 'border-right-width', 'border-bot
 
 const card = [...box.filter((prop) => prop !== 'height'), 'padding-top', 'padding-right', 'cursor']
 const badgeMark = ['width', 'height', 'border-right-width', 'border-bottom-width', 'border-right-color', 'transform']
-const track = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'box-shadow', 'width', 'height']
-const knob = ['width', 'height', 'top', 'left', 'background-color', 'box-shadow', 'border-top-left-radius', 'transform']
+const track = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'corner-top-left-shape', 'box-shadow', 'width', 'height']
+const knob = ['width', 'height', 'top', 'left', 'background-color', 'box-shadow', 'border-top-left-radius', 'corner-top-left-shape', 'transform']
 const chevron = ['width', 'height', 'right', 'border-right-width', 'border-right-color', 'transform']
-const popup = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'box-shadow', 'padding-top', 'color', 'font-size']
+const popup = ['background-color', 'border-top-width', 'border-top-color', 'border-top-left-radius', 'corner-top-left-shape', 'box-shadow', 'padding-top', 'color', 'font-size']
 // A native select reports its own min-height, so the select compares its height instead.
 const selectBox = [...control.filter((prop) => prop !== 'min-height'), 'padding-right']
-const option = ['min-height', 'padding-left', 'padding-top', 'border-top-left-radius', 'background-color']
+const option = ['min-height', 'padding-left', 'padding-top', 'border-top-left-radius', 'corner-top-left-shape', 'background-color']
 const section = ['padding-top', 'padding-left', 'gap', 'justify-content', 'background-color', 'border-top-width', 'border-top-color', 'border-bottom-width', 'border-bottom-color']
-const thumb = ['background-color', 'box-shadow', 'border-top-left-radius']
+const thumb = ['background-color', 'box-shadow', 'border-top-left-radius', 'corner-top-left-shape']
 // The live specimens sit outside the inert, pinned states.
 const liveSegmented = '#segmented-control .segmented[data-live]:not([data-icon-only])'
 const restTab = ':not([aria-selected="true"], .is-hover, .is-focus)'
@@ -75,7 +75,7 @@ const pairs: Pair[] = [
   { name: 'large button', specimen: '#button .btn[data-size="lg"]:not(.secondary)', part: 'primary-lg', props: control },
   { name: 'disabled button', specimen: `#button .btn${notVariant}[disabled]:not([aria-busy])`, part: 'disabled', props: control },
   { name: 'busy button', specimen: `#button .btn${notVariant}[aria-busy="true"]`, part: 'pending', props: [...control, 'cursor'], state: 'click' },
-  { name: 'busy button spinner', specimen: `#button .btn${notVariant}[aria-busy="true"]`, part: 'pending', props: ['width', 'height', 'border-top-width', 'border-right-color', 'border-top-left-radius'], state: 'click', pseudo: '::before' },
+  { name: 'busy button spinner', specimen: `#button .btn${notVariant}[aria-busy="true"]`, part: 'pending', props: ['width', 'height', 'border-top-width', 'border-right-color', 'border-top-left-radius', 'corner-top-left-shape'], state: 'click', pseudo: '::before' },
   // An icon-only button is a circle: a square box with the circle radius.
   { name: 'icon-only primary button', specimen: `#button .btn${restButton}[data-icon-only]:not([aria-busy])`, part: 'icon-primary', props: [...control, 'width'] },
   { name: 'icon-only secondary button', specimen: '#button .btn.secondary[data-icon-only]:not(.is-hover, .is-focus, .is-active, [data-size])', part: 'icon-secondary', props: [...control, 'width'] },
@@ -171,7 +171,7 @@ const pairs: Pair[] = [
   // The static dialog takes the catalogue page's .row rules, such as .row h4, so the live dialog is the specimen.
   { name: 'dialog title', specimen: '#live-dialog-title', part: 'dialog-title', props: text, open: 'dialog-trigger' },
   { name: 'dialog description', specimen: '#live-dialog-desc', part: 'dialog-description', props: [...text, 'margin-top'], open: 'dialog-trigger' },
-  { name: 'dialog close button', specimen: '#live-dialog .close', part: 'dialog-close', props: ['width', 'min-height', 'color', 'background-color', 'border-top-left-radius', 'border-top-width'], open: 'dialog-trigger' },
+  { name: 'dialog close button', specimen: '#live-dialog .close', part: 'dialog-close', props: ['width', 'min-height', 'color', 'background-color', 'border-top-left-radius', 'corner-top-left-shape', 'border-top-width'], open: 'dialog-trigger' },
   { name: 'segmented control', specimen: `${liveSegmented}`, part: 'segmented', props: [...box.filter((prop) => prop !== 'height'), 'padding-left'] },
   { name: 'segmented option', specimen: `${liveSegmented} button[aria-pressed="false"]`, part: 'seg-grid', props: control },
   { name: 'segmented option on hover', specimen: '#segmented-control .segmented button.is-hover', part: 'seg-grid', props: ['color'], state: 'hover' },
@@ -189,7 +189,7 @@ const pairs: Pair[] = [
   { name: 'small segmented option', specimen: '#segmented-control .segmented[data-size="sm"] button[aria-pressed="true"]', part: 'seg-sm-item', props: control },
   { name: 'large segmented option', specimen: '#segmented-control .segmented[data-size="lg"] button[aria-pressed="true"]', part: 'seg-lg-item', props: control },
   { name: 'tab list', specimen: '#tabs .tablist', part: 'tabs-list', props: ['display', 'padding-top', 'padding-left', 'overflow-x', 'isolation'] },
-  { name: 'tab', specimen: `#tabs .tab${restTab}`, part: 'tab-history', props: [...control, 'border-top-left-radius'] },
+  { name: 'tab', specimen: `#tabs .tab${restTab}`, part: 'tab-history', props: [...control, 'border-top-left-radius', 'corner-top-left-shape'] },
   { name: 'small tab', specimen: '#tabs .tablist[data-size="sm"] .tab[aria-selected="true"]', part: 'tab-sm-overview', props: control },
   { name: 'tab on hover', specimen: '#tabs .tab.is-hover', part: 'tab-history', props: control, state: 'hover' },
   { name: 'selected tab', specimen: '#tabs .tab[aria-selected="true"]:not(.is-focus)', part: 'tab-overview', props: control },
@@ -197,12 +197,12 @@ const pairs: Pair[] = [
   { name: 'tab focused', specimen: '#tabs .tab.is-focus', part: 'tab-overview', props: ring, state: 'focus' },
   { name: 'tab panel', specimen: '#tabs .tabpanel', part: 'tabs-panel', props: ['padding-top'] },
   { name: 'progress track', specimen: '#progress .progress[aria-valuenow="40"]', part: 'progress-track', props: [...box, 'overflow-x'] },
-  { name: 'progress indicator', specimen: '#progress .progress[aria-valuenow="40"] > span', part: 'progress-indicator', props: ['background-color', 'border-top-left-radius', 'height'] },
+  { name: 'progress indicator', specimen: '#progress .progress[aria-valuenow="40"] > span', part: 'progress-indicator', props: ['background-color', 'border-top-left-radius', 'corner-top-left-shape', 'height'] },
   { name: 'drawer', specimen: '#live-drawer', part: 'drawer', props: [...box.filter((prop) => prop !== 'height'), 'color'], open: 'drawer-trigger' },
   { name: 'drawer header', specimen: '#live-drawer .drawer-head', part: 'drawer-header', props: section, open: 'drawer-trigger' },
   { name: 'drawer body', specimen: '#live-drawer .drawer-body', part: 'drawer-body', props: ['padding-top', 'padding-left', 'overflow-y', 'overscroll-behavior-y'], open: 'drawer-trigger' },
   { name: 'drawer title', specimen: '#live-drawer-title', part: 'drawer-title', props: text, open: 'drawer-trigger' },
-  { name: 'drawer close button', specimen: '#live-drawer .close', part: 'drawer-close', props: ['width', 'min-height', 'color', 'background-color', 'border-top-left-radius', 'border-top-width'], open: 'drawer-trigger' },
+  { name: 'drawer close button', specimen: '#live-drawer .close', part: 'drawer-close', props: ['width', 'min-height', 'color', 'background-color', 'border-top-left-radius', 'corner-top-left-shape', 'border-top-width'], open: 'drawer-trigger' },
 ]
 
 const read = (page: Page, selector: string, props: string[], pseudo?: string) =>
@@ -433,8 +433,8 @@ test('the slider draws the spec track, range, thumb, and value', async ({ page }
   const control = await tokens(page, 'height: var(--control-md)')
   expect(await style('slider-track', ['height', 'background-color'])).toEqual({ height: '6px', 'background-color': muted.background })
   expect(await style('slider-indicator', ['background-color'])).toEqual({ 'background-color': accent.background })
-  expect(await style('slider-thumb', ['width', 'height', 'border-top-width', 'border-top-color', 'background-color', 'border-top-left-radius'])).toEqual({
-    width: '18px', height: '18px', 'border-top-width': '2px', 'border-top-color': accent.color, 'background-color': raised.background, 'border-top-left-radius': '50%',
+  expect(await style('slider-thumb', ['width', 'height', 'border-top-width', 'border-top-color', 'background-color', 'border-top-left-radius', 'corner-top-left-shape'])).toEqual({
+    width: '18px', height: '18px', 'border-top-width': '2px', 'border-top-color': accent.color, 'background-color': raised.background, 'border-top-left-radius': '50%', 'corner-top-left-shape': 'superellipse(1)',
   })
   expect(await style('slider-control', ['height'])).toEqual({ height: control.height })
   expect((await style('slider-value', ['font-variant-numeric']))['font-variant-numeric']).toBe('tabular-nums')

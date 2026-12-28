@@ -106,7 +106,13 @@ const standaloneHeader = `/*
  */
 `
 
-const standaloneBase = `/* Touch: at tablet width, controls of every size grow to --control-touch (components.md, Rules for every
+const standaloneBase = `/* Squircles: a squircle of the same radius cuts off about half as much as a circle's arc, so where the browser
+   draws them, every rounded rectangle takes a longer radius and looks about as round as --radius-base says. */
+@supports (corner-shape: squircle) {
+  :root { --corner-scale: 1.8; }
+}
+
+/* Touch: at tablet width, controls of every size grow to --control-touch (components.md, Rules for every
    control), so a component sized from --control-sm, --control-md, or --control-lg needs no touch rule of its own.
    A size specimen that must keep its size sets the three back on itself. */
 @media (max-width: 800px) {
@@ -122,6 +128,12 @@ const standaloneBase = `/* Touch: at tablet width, controls of every size grow t
 body { background: var(--color-bg); color: var(--color-text); }
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
+  /* Every rounded rectangle is a squircle. corner-shape does not inherit, so a pill, a circle, or a 50% corner sets
+     corner-shape: round beside its radius, and a fill that inherits its host's radius sets corner-shape: inherit.
+     Each pseudo-element has its own rule, because a browser that does not know one drops the whole list. */
+  *, *::before, *::after { corner-shape: squircle; }
+  ::file-selector-button { corner-shape: squircle; }
+  ::picker(select) { corner-shape: squircle; }
   [hidden] { display: none !important; }
   /* A subtree theme takes its mode's text colour, as the body does; the page paints its background. */
   :where(:root.dark, :root [data-theme="dark"], :root [data-theme="light"], :root .dark) { color: var(--color-text); }
@@ -217,7 +229,7 @@ export const renderThemeInputs = ({ data }) => {
   }, null, 2)}\n`
 }
 
-// Standalone token values of every theme with every reference substituted, as getComputedStyle reports them.
+// Standalone token values of every theme with every reference substituted, as getComputedStyle reports them in a browser without squircles (--corner-scale 1).
 export const resolvedTokens = (themes) => ({ themes: Object.fromEntries(themes.map(({ id, data }) => [id, resolveData(data)])) })
 
 const generatedNote = 'Generated from tokens/core.json and tokens/themes/ by scripts/build-tokens.mjs. Do not edit.'
@@ -239,7 +251,7 @@ export const renderTokensDts = ({ data }, themes) => [
   '',
   `export type ThemeName = ${themes.map(({ id }) => `'${id}'`).join(' | ')}`,
   '',
-  '/** Resolved values, as getComputedStyle reports them on the root element. */',
+  '/** Resolved values, as getComputedStyle reports them on the root element of a browser without squircles. */',
   'export declare const tokens: {',
   '  themes: Record<ThemeName, { light: Record<TokenName, string>, dark: Record<TokenName, string> }>',
   '}',

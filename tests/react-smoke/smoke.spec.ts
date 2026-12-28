@@ -9,6 +9,8 @@ for (const mode of ['light', 'dark'] as const) {
     await page.evaluate((value) => { document.documentElement.dataset.theme = value }, mode)
     await expect(page.getByTestId('heading')).toBeVisible()
 
+    // The JSON holds the plain round corners, so the page takes the scale of a browser without squircles.
+    await page.addStyleTag({ content: ':root { --corner-scale: 1; }' })
     const computed = await page.evaluate((names) => {
       const style = getComputedStyle(document.documentElement)
       return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(`--${name}`).trim()]))

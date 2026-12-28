@@ -43,7 +43,7 @@ npm install @filipgutica/design-system
 | `@filipgutica/design-system/themes/*.css` | A theme's inputs (hue pair, and any fonts, base radius, or neutrals): `graphite-indigo` (the default, already in `tokens.css`); the family sites' hues `lagoon` (annoterm), `copper` (devps), `iris` (filip-stack), `lapis` (Workbench), and `fern` (wtree); or the open palettes `catppuccin` and `github`. Load one after `tokens.css`, in its cascade layer or a later one, on `:root`. |
 | `@filipgutica/design-system/themes/*.tokens.json` | Each theme's source as a W3C Design Tokens file (2025.10), for design-token tools such as Style Dictionary and Tokens Studio. |
 | `@filipgutica/design-system/fonts.css` | Inter and JetBrains Mono, the default theme's fonts. |
-| `@filipgutica/design-system` | `tokens` (resolved values per theme and mode, as `getComputedStyle` reports them, so `radius-panel` and `radius-mark` are `calc()` strings of `radius-base`) and `cssVar(name)`, with types. |
+| `@filipgutica/design-system` | `tokens` (resolved values per theme and mode, as `getComputedStyle` reports them in a browser without squircles, so every `radius-*` but the pill and the circle is a `calc()` string of `radius-base` at `corner-scale` 1) and `cssVar(name)`, with types. |
 | `@filipgutica/design-system/tokens.json` | The resolved values as JSON. |
 | `@filipgutica/design-system/theme-inputs.json` | The tokens a theme may set, without their dashes: `names`, and the same names by kind in `groups` (`hue`, `textOnHue`, `fonts`, `radius`, `neutrals`, `syntax`). Every other token is core. A component library's test can read it and fail when one of its themes sets any other token. |
 | `@filipgutica/design-system/language/*` | The spec, catalogue, and example pages. |
@@ -52,6 +52,8 @@ npm install @filipgutica/design-system
 | `@filipgutica/design-system/open-vsx` | Experimental: the API may change in a minor release. `parseVsCodeTheme({ source, fileName })` parses a JSONC theme file and normalises its name. `createOpenVsxThemeService({ fetchImpl })` accepts an optional fetch implementation, searches Open VSX, and imports a verified package, resolving includes into `{ name, type?, colors, tokenColors? }` for `mapVsCodeTheme`. The parser throws `ThemeValidationError` with `malformed-json` or `invalid-shape`; the client returns success or error results. Uses native ZIP decompression and `jsonc-parser`; picker UI, persistence, and applying a theme belong to component libraries. |
 
 To use only the tokens in a React app, import `tokens.css` and `fonts.css` once in the entry and write `var(--color-text)` in styles, or `cssVar('color-text')` in TypeScript. `tests/react-smoke/` is a working example.
+
+`tokens.css` also draws every rounded rectangle as a squircle where the browser supports `corner-shape`. A pill, a circle, or a `50%` corner of your own needs `corner-shape: round` beside its radius, and so does a utility class such as Tailwind's `rounded-full`; the rule sits in the `base` layer, so any later layer or unlayered rule wins.
 
 ## Theme files
 
@@ -65,7 +67,7 @@ A theme file is a W3C Design Tokens file (Format and Color modules 2025.10) that
 | `light` and `dark` neutrals | color | `color-bg`, `color-surface`, `color-surface-raised`, `color-surface-muted`, `color-row-hover`, `color-border-subtle`, `color-border`, `color-text`, and `color-muted`, as a whole set in both modes. Optional |
 | `light` and `dark` text on the hue | color | `color-accent-text` (the primary button label), `color-nav-current-text`, and `color-segmented-current-text`, in either mode, for a hue that cannot carry the default at 4.5:1. Optional; without them the build picks the first readable candidate for the last two, and `checkTheme` from `./theme-mapper` checks the result |
 | `font-ui`, `font-mono` | fontFamily | The two font stacks: a name or a list of names. Optional |
-| `radius-base` | dimension | The base corner, `{ "value": 8, "unit": "px" }`, in px or rem, 0 or more. Every corner but the pill and the circle follows it. Optional |
+| `radius-base` | dimension | The base corner, `{ "value": 10, "unit": "px" }`, in px or rem, 0 or more, as a plain round corner. Every corner but the pill and the circle follows it, multiplied by `--corner-scale` where the browser draws squircles. Optional |
 
 Colours are opaque sRGB, `{ "colorSpace": "srgb", "components": [r, g, b] }` with each channel from 0 to 1, and an optional `hex` that must agree. A token's `$type` is its own, else its group's, else the file's. Any other key is a problem.
 

@@ -35,6 +35,7 @@ const ADDED_SINCE_DS1 = [
   '--control-touch',
   '--radius-circle',
   '--radius-base',
+  '--corner-scale',
 ]
 const withoutAdded = (css) => css.replace(new RegExp(`^\\s*(?:${ADDED_SINCE_DS1.join('|')}):[^;]+;\\n`, 'gm'), '')
 
@@ -85,11 +86,12 @@ const DECIDED_SINCE_DS1 = {
   '--control-md': ['2.25rem', '2rem'],
   '--control-lg': ['2.75rem', '2.25rem'],
   // 2026-11-22: actions became rounded rectangles, not pills, and then took one 8px corner with rows,
-  // and fields, and 12px for containers (radius scale B). 2026-11-24: each follows --radius-base (8px).
-  '--radius-inline': ['6px', 'var(--radius-base)', '8px'],
-  '--radius-control': ['999px', 'var(--radius-base)', '8px'],
-  '--radius-panel': ['16px', 'calc(var(--radius-base) * 1.5)', 'calc(8px * 1.5)'],
-  '--radius-field': ['10px', 'var(--radius-base)', '8px'],
+  // and fields, and 12px for containers (radius scale B). 2026-11-24: each follows --radius-base. 2026-12-28: the base is
+  // 10px, and --corner-scale lengthens each one where the browser draws squircles.
+  '--radius-inline': ['6px', 'calc(var(--radius-base) * var(--corner-scale))', 'calc(10px * 1)'],
+  '--radius-control': ['999px', 'calc(var(--radius-base) * var(--corner-scale))', 'calc(10px * 1)'],
+  '--radius-panel': ['16px', 'calc(var(--radius-base) * 1.5 * var(--corner-scale))', 'calc(10px * 1.5 * 1)'],
+  '--radius-field': ['10px', 'calc(var(--radius-base) * var(--corner-scale))', 'calc(10px * 1)'],
 }
 
 test('tokens.css preserves DS-1 values except the command aliases, which follow the code well in every mode, and the decided shapes and sizes', () => {

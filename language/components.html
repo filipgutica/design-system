@@ -35,7 +35,7 @@
   .btn[data-size="sm"] { min-height: var(--control-sm); gap: 0.375rem; padding: 0 var(--space-2); font-size: var(--text-sm); }
   .btn[data-size="lg"] { min-height: var(--control-lg); padding: 0 var(--space-3); font-size: var(--text-lg); }
   /* An icon-only button is a circle: one 16px icon and no text, on a square box of the size's control height. */
-  .btn[data-icon-only] { --size: var(--control-md); flex: none; width: var(--size); height: var(--size); min-height: var(--size); padding: 0; border-radius: var(--radius-circle); }
+  .btn[data-icon-only] { --size: var(--control-md); flex: none; width: var(--size); height: var(--size); min-height: var(--size); padding: 0; border-radius: var(--radius-circle); corner-shape: round; }
   .btn[data-icon-only][data-size="sm"] { --size: var(--control-sm); }
   .btn[data-icon-only][data-size="lg"] { --size: var(--control-lg); }
   .btn.is-hover:not(:disabled) { background: var(--color-button-hover); }
@@ -63,7 +63,7 @@
   a.btn { text-decoration: none; }
   /* Busy also sets disabled, so it takes no hover or press. */
   .btn[aria-busy="true"] { cursor: wait; }
-  .btn[aria-busy="true"]::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+  .btn[aria-busy="true"]::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; corner-shape: round; animation: spin 700ms linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   /* An icon-only button has no room for both, so the spinner replaces its icon; the aria-label names it still. */
   .btn[data-icon-only][aria-busy="true"] > * { display: none; }
@@ -217,7 +217,7 @@
   .account { position: relative; display: grid; }
   .account-trigger { justify-content: flex-start; gap: var(--space-2); min-width: 0; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); font-size: var(--text-sm); }
   /* The fill and the edge mix the text's own colour, so the avatar still shows on the trigger’s hover and open tint. The text is trimmed to its capitals, which centres them. */
-  .account-trigger > .avatar { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); color: var(--color-text); background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.6875rem; text-box: trim-both cap alphabetic; }
+  .account-trigger > .avatar { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); corner-shape: round; color: var(--color-text); background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.6875rem; text-box: trim-both cap alphabetic; }
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
@@ -251,7 +251,7 @@
 
   /* Chip: a small link or button with a subtle edge, in a wrapping row under an empty composer. */
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.5rem; padding: 0 var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); background: transparent; color: var(--color-text); font: var(--text-sm) / var(--leading-tight) var(--font-ui); text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+  .chip { --inset: 0.125rem; display: inline-flex; align-items: center; gap: 0.375rem; min-height: 1.5rem; padding: 0 var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: calc(var(--radius-control) - var(--inset)); background: transparent; color: var(--color-text); font: var(--text-sm) / var(--leading-tight) var(--font-ui); text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
   .chip .icon { width: 0.875rem; height: 0.875rem; color: var(--color-muted); }
   .chip.is-hover:where(:not(:disabled)) { background: var(--color-row-hover); text-decoration: none; }
   @media (hover: hover) { .chip:hover:where(:not(:disabled)) { background: var(--color-row-hover); text-decoration: none; } }
@@ -264,7 +264,7 @@
   .check[data-size="lg"] { min-height: var(--control-lg); font-size: var(--text-lg); }
   .check[data-size="sm"] input { width: 16px; height: 16px; }
   .check[data-size="lg"] input { width: 20px; height: 20px; }
-  .check input[type="radio"] { border-radius: 50%; }
+  .check input[type="radio"] { border-radius: 50%; corner-shape: round; }
   .check input:checked { border-color: var(--color-accent); background: var(--color-accent); }
   .check input[type="checkbox"]:checked::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid var(--color-accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .check input[type="radio"]:checked { border-width: 5px; background: var(--color-surface-raised); }
@@ -282,7 +282,7 @@
      its text; the preview sits below both, so it takes that room back. A longer description keeps the previews level. */
   .radio-card:has(> .choice-preview) { grid-template-rows: auto 1fr; }
   .radio-card .choice-preview { display: block; width: calc(100% + var(--space-8) - var(--space-3)); aspect-ratio: 5 / 2; margin-top: var(--space-2); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-muted); }
-  .radio-card input { appearance: none; position: absolute; top: var(--space-3); right: var(--space-3); width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface-raised); color: var(--color-accent-text); cursor: inherit; }
+  .radio-card input { appearance: none; position: absolute; top: var(--space-3); right: var(--space-3); width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-border); border-radius: 50%; corner-shape: round; background: var(--color-surface-raised); color: var(--color-accent-text); cursor: inherit; }
   .radio-card input:checked { border-color: var(--color-accent); background: var(--color-accent); }
   .radio-card input:checked::after { content: ""; position: absolute; inset: 2px 4px 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
   /* The card draws the ring, so the radio inside it does not. */
@@ -293,8 +293,8 @@
   .switch { --w: 2.75rem; --h: 1.375rem; --inset: 0.125rem; display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: var(--control-sm); min-height: var(--control-md); padding: 0; border: 0; background: transparent; cursor: pointer; }
   .switch[data-size="sm"] { --w: 2.2rem; --h: 1.1rem; --inset: 0.1rem; min-height: var(--control-sm); }
   .switch[data-size="lg"] { --w: 3.3rem; --h: 1.65rem; --inset: 0.15rem; min-height: var(--control-lg); }
-  .switch-track, .toggle-track { --depth: var(--shadow-sink); position: relative; flex: none; width: var(--w); height: var(--h); border: 1px solid transparent; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-border) 90%, var(--color-well)); box-shadow: var(--depth); transition: background-color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out); }
-  .switch-track::after, .toggle-track::after { content: ""; position: absolute; top: calc(var(--inset) - 1px); left: calc(var(--inset) - 1px); width: calc(var(--h) - 2 * var(--inset)); height: calc(var(--h) - 2 * var(--inset)); border-radius: var(--radius-pill); background: var(--color-surface-raised); box-shadow: var(--shadow-raise); transition: transform var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out); }
+  .switch-track, .toggle-track { --depth: var(--shadow-sink); position: relative; flex: none; width: var(--w); height: var(--h); border: 1px solid transparent; border-radius: var(--radius-pill); corner-shape: round; background: color-mix(in srgb, var(--color-border) 90%, var(--color-well)); box-shadow: var(--depth); transition: background-color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out); }
+  .switch-track::after, .toggle-track::after { content: ""; position: absolute; top: calc(var(--inset) - 1px); left: calc(var(--inset) - 1px); width: calc(var(--h) - 2 * var(--inset)); height: calc(var(--h) - 2 * var(--inset)); border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-raised); box-shadow: var(--shadow-raise); transition: transform var(--duration) var(--ease-out), background-color var(--duration) var(--ease-out); }
   :is(.switch[aria-checked="true"] .switch-track, .toggle[aria-pressed="true"] .toggle-track) { border-color: var(--color-accent); background: var(--color-accent); }
   :is(.switch[aria-checked="true"] .switch-track, .toggle[aria-pressed="true"] .toggle-track)::after { background: var(--color-accent-text); transform: translateX(calc(var(--w) - var(--h))); }
   .switch:disabled, .switch:disabled + label { opacity: 0.58; cursor: not-allowed; }
@@ -324,12 +324,12 @@
   .segmented button { --depth: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: calc(var(--item) - 2 * var(--inset)); padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius-control) - var(--inset)); background: transparent; color: var(--color-muted); font: inherit; line-height: normal; cursor: pointer; }
   .segmented[data-icon-only] button { width: calc(var(--item) - 2 * var(--inset)); padding: 0; }
   /* Icon-only: a pill track with round options, concentric with it. A px radius keeps the thumb a pill while it glides. */
-  .segmented[data-icon-only] { border-radius: var(--radius-pill); }
-  .segmented[data-icon-only] button { border-radius: calc(var(--radius-pill) - var(--inset)); }
+  .segmented[data-icon-only] { border-radius: var(--radius-pill); corner-shape: round; }
+  .segmented[data-icon-only] button { border-radius: calc(var(--radius-pill) - var(--inset)); corner-shape: round; }
   /* The track insets its options 2px from its outer edge (the 1px border and 1px of padding), with 2px between
      them, so each option is its thumb and the track is the control's height. The option's corner is the
      track radius minus that 2px, concentric from the outer edge. */
-  .segmented button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; }
+  .segmented button::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; corner-shape: inherit; pointer-events: none; }
   .segmented button.is-hover:not(:disabled, [aria-pressed="true"]) { color: var(--color-text); }
   @media (hover: hover) { .segmented button:hover:not(:disabled, [aria-pressed="true"]) { color: var(--color-text); } }
   .segmented button.is-hover:not(:disabled, [aria-pressed="true"])::before { background: color-mix(in srgb, var(--color-control-thumb) 45%, transparent); }
@@ -375,11 +375,11 @@
   .range:is(:focus-visible, .is-focus)::-moz-range-thumb { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
   /* Progress and score */
-  .progress { width: 220px; max-width: 100%; height: 9px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); background: var(--color-surface-muted); }
-  .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transition: transform var(--duration-fast) var(--ease-out); }
+  .progress { width: 220px; max-width: 100%; height: 9px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-pill); corner-shape: round; background: var(--color-surface-muted); }
+  .progress > span { display: block; height: 100%; border-radius: inherit; corner-shape: inherit; background: var(--color-accent); transition: transform var(--duration-fast) var(--ease-out); }
   .score { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .score .pips { display: inline-flex; gap: 0.1875rem; }
-  .score .pips i { width: 8px; height: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); }
+  .score .pips i { width: 8px; height: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); corner-shape: round; }
   .score .pips i.on { border-color: var(--color-accent); background: var(--color-accent); }
   .score b { font-weight: var(--weight-medium); }
   .score b span { color: var(--color-muted); font-weight: var(--weight-regular); }
@@ -438,7 +438,7 @@
   /* The selected tab takes the navigation row's lifted fill: one selected state for both. The fill is a
      ::before layer behind the label, so it can glide between tabs as the segmented thumb does. */
   .tab[aria-selected="true"] { background: transparent; color: var(--color-nav-current-text); }
-  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
+  .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); pointer-events: none; }
   /* A change of tab starts the new fill at the old one's edges; the script marks it with data-slide. */
   @media (prefers-reduced-motion: no-preference) {
     .tablist[data-slide] .tab { transition: color var(--glide-lead) ease; }
@@ -583,7 +583,7 @@
   @media (hover: hover) { .navlist a:hover { background: var(--color-row-hover); color: var(--color-text); text-decoration: none; } }
   .navlist a[aria-current="page"] { background: var(--color-nav-current); box-shadow: var(--shadow-nav-current); color: var(--color-nav-current-text); font-weight: var(--weight-medium); }
   .navlist a[aria-current="location"] { color: var(--color-text); font-weight: var(--weight-medium); }
-  .navlist a[aria-current="location"]::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); background: var(--color-accent); }
+  .navlist a[aria-current="location"]::before { content: ""; position: absolute; inset-inline-start: var(--space-1); width: 3px; height: 14px; border-radius: var(--radius-pill); corner-shape: round; background: var(--color-accent); }
   /* Optical centring: a line box keeps room for descenders, so a label in a flex row sits about 1px above
      centre. Where text-box is supported, a text-only row becomes a block that trims its line to the cap
      height and centres it, and the pip centres itself. Block padding gives a wrapped label room above its
@@ -757,7 +757,7 @@
   .app-sidebar-foot { padding: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
   /* The avatar's middle is the icons', and the name starts where theirs do; 1px is the border. */
   .app-sidebar-foot > .quiet-action { justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: var(--row); padding-inline: calc(var(--space-2) - 1px) var(--space-3); }
-  .app-sidebar-foot .face { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); background: color-mix(in srgb, var(--color-text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); color: var(--color-text); font-size: 0.6875rem; font-weight: var(--weight-semibold); text-box: trim-both cap alphabetic; line-height: 1; }
+  .app-sidebar-foot .face { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); corner-shape: round; background: color-mix(in srgb, var(--color-text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); color: var(--color-text); font-size: 0.6875rem; font-weight: var(--weight-semibold); text-box: trim-both cap alphabetic; line-height: 1; }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row.
@@ -1683,7 +1683,7 @@
   <section class="component" id="select" data-layer="Core" data-states="focus disabled invalid" aria-labelledby="select-title">
     <header><h3 id="select-title">Select</h3><span class="badge">Core</span><a href="components.md#select">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="select" aria-label="Copy link to Select" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">Choose from a longer list.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use a select for one choice from more than five options, in a predictable order: alphabetical, numeric, or by frequency of use.</dd><dt>Don’t</dt><dd>A first option that acts as the label, such as “Choose a region”. The label goes above the field.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use a select for one choice from more than five options, in a predictable order: alphabetical, numeric, or by frequency of use. In an app with a component library, use that library’s component for every control that has one, the select included: this native recipe is for pages without one, and a bare <code>&lt;select&gt;</code> has no chevron or padding.</dd><dt>Don’t</dt><dd>A first option that acts as the label, such as “Choose a region”. The label goes above the field.</dd></dl>
     <div class="row"><h4>Closed</h4><div class="states">
       <div class="state"><div class="field"><label class="field-label" for="se-rest">Window</label><select class="select" id="se-rest"><option>Last hour</option><option>Last 24 hours</option><option>Last 7 days</option></select></div><span class="caption">Rest</span></div>
       <div class="state" inert><div class="field"><label class="field-label" for="se-focus">Window</label><select class="select is-focus" id="se-focus"><option>Last hour</option></select></div><span class="caption">Focus visible</span></div>

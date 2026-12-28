@@ -117,6 +117,7 @@ export type TokenName =
   | 'page-max'
   | 'page-wide'
   | 'sidebar-width'
+  | 'corner-scale'
   | 'radius-inline'
   | 'radius-control'
   | 'radius-panel'
@@ -137,7 +138,7 @@ export type TokenName =
 
 export type ThemeName = 'graphite-indigo' | 'catppuccin' | 'copper' | 'fern' | 'github' | 'iris' | 'lagoon' | 'lapis'
 
-/** Resolved values, as getComputedStyle reports them on the root element. */
+/** Resolved values, as getComputedStyle reports them on the root element of a browser without squircles. */
 export declare const tokens: {
   themes: Record<ThemeName, { light: Record<TokenName, string>, dark: Record<TokenName, string> }>
 }

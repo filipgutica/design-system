@@ -11,14 +11,14 @@
         "color-project-dark": "The dark-theme hue, which `--color-accent` takes in dark, and the terminal capture accent",
         "font-ui": "Prose, every heading, labels, and controls",
         "font-mono": "Code, identifiers, keys, and terminal captures, and the identity layer's small marks: the ~/name header, metadata, step numbers, and the footer",
-        "radius-base": "The base corner: rows, actions, and fields take it, small marks half of it, and containers one and a half times it"
+        "radius-base": "The base corner, as a plain round corner: rows, actions, and fields take it, small marks half of it, and containers one and a half times it. Where the browser draws squircles, each is multiplied by --corner-scale"
       },
       "tokens": {
         "color-project": null,
         "color-project-dark": null,
         "font-ui": "\"Inter\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", system-ui, sans-serif",
         "font-mono": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", SFMono-Regular, Menlo, Consolas, monospace",
-        "radius-base": "8px"
+        "radius-base": "10px"
       }
     },
     {
@@ -423,23 +423,25 @@
     {
       "id": "shape",
       "title": "Shape",
-      "note": "One radius per role, from small marks to floating panels. Every corner but the pill and the circle follows `--radius-base`.",
+      "note": "One radius per role, from small marks to floating panels. Every corner but the pill and the circle follows `--radius-base` and is drawn as a squircle where the browser can.",
       "comment": "Shape",
       "roles": {
+        "corner-scale": "What a rounded rectangle's radius is multiplied by: 1 for a plain round corner, and 1.8 where the browser draws squircles, which cut off about half as much at the same radius. Not a theme input",
         "radius-inline": "Places and picked rows: navigation rows, tabs, list rows, menu rows, and breadcrumb links",
-        "radius-control": "Rounded rectangles that act, or set a value in place with every option shown: buttons with a text label other than the labelled contents trigger, quiet actions other than the project-menu trigger, icon-only ones included, and text segmented controls; a segmented option takes this radius minus the track's 2px inset",
-        "radius-panel": "Containers: wells, plates, panels, radio cards, alerts, and floating layers; a container whose rows sit 4px inside it, such as a menu, takes it around rows at --radius-inline",
+        "radius-control": "Rounded rectangles that act, or set a value in place with every option shown: buttons with a text label other than the labelled contents trigger, quiet actions other than the project-menu trigger, icon-only ones included, text segmented controls, and the hover toolbar; a segmented option and a chip, 24px tall, take this radius minus 2px",
+        "radius-panel": "Containers: wells, plates, panels, radio cards, alerts, and floating layers; a container whose rows sit 4px inside it, such as a menu, takes it around rows at this radius minus the gap",
         "radius-field": "Typed fields, controls whose label wraps, and one-line controls that are not actions: inputs, selects, textareas, toggle cards, pager links, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link",
         "radius-mark": "Small marks inside text or a row: checkboxes, keyboard keys, and mentions",
         "radius-pill": "Small state marks: status badges, switch tracks, slider and progress tracks, and score pips; and the icon-only segmented track",
         "radius-circle": "A lone icon that acts on its own fill: icon-only buttons (primary, secondary, and danger), on a square box"
       },
       "tokens": {
-        "radius-inline": "{radius-base}",
-        "radius-control": "{radius-base}",
-        "radius-panel": "calc({radius-base} * 1.5)",
-        "radius-field": "{radius-base}",
-        "radius-mark": "calc({radius-base} * 0.5)",
+        "corner-scale": "1",
+        "radius-inline": "calc({radius-base} * {corner-scale})",
+        "radius-control": "calc({radius-base} * {corner-scale})",
+        "radius-panel": "calc({radius-base} * 1.5 * {corner-scale})",
+        "radius-field": "calc({radius-base} * {corner-scale})",
+        "radius-mark": "calc({radius-base} * 0.5 * {corner-scale})",
         "radius-pill": "999px",
         "radius-circle": "999px"
       }
