@@ -127,6 +127,17 @@ Controls use quiet depth and familiar shapes: borderless surfaces with one tight
 - Where a list and the detail of its selected row no longer fit side by side, show one at a time, not the detail below the list, where a tap seems to do nothing. A first visit opens on the list, and a reload keeps an open detail open. A click, a tap, or Enter on a row puts its detail in the list's place and moves focus to the detail's title; arrow keys only move the selection. The bar then holds only the way back, named for the list. That button and the browser's Back both return to the list, with focus on the same row. `reference.html` does this below its two-column width.
 - Keep main headings, actions, and product evidence visible on load. Scrolling should reveal more content without being required to make existing content appear.
 
+### Shared edges
+
+A page looks settled when its parts start in the same places. Check these edges by measuring them, not by eye: they hold within half a pixel at every width and zoom.
+
+- **The text edge.** On an application page the breadcrumb, the title, each section title, a table's first column, and the first mark or word of every row start at one edge, the page's padding. The last column, the title's action, and a row's last control end at the other.
+- **A resting shape sits on the edge; a passing one reaches past it.** A button, a field, and the selected [tab](components.md#tabs) put their own outline on the edge. A row whose fill shows only on hover or when it is selected keeps its text on the edge, and its fill reaches past by the row's inline padding, as a negative margin. The page's padding is never less than that.
+- **Lines are as wide as the text.** A divider between rows, or between sections, runs from one text edge to the other, and never as far as a fill.
+- **Two columns in a sidebar.** The collapse button, the page icons, and the avatar share one centre line at the leading edge. The app's name, every page name, and the reader's own name start on a second line, `--space-3` after the icons, which leaves the wider avatar `--space-2` clear of its name. A group's label starts at the icons' leading edge. Nothing on either line moves when the sidebar folds.
+- **One line across the frame.** The sidebar's identity row and the page's first row have the same middle, so the frame reads as one bar. Section titles side by side share a line too: give their rows one height, whether or not they hold an action.
+- **Three text levels in a section.** The section's title is semibold `--color-text`. What names a row is medium `--color-text`, and its other values are regular. Column names, terms, times, and counts are `--color-muted`, one step smaller, or both. A column name is never as strong as the title above it.
+
 ### Surfaces
 
 - Start with headings, content, and whitespace. Use a `--color-border-subtle` divider where it clarifies a boundary.
@@ -148,7 +159,7 @@ Controls use quiet depth and familiar shapes: borderless surfaces with one tight
   | Role | Shape | Token | Members |
   | --- | --- | --- | --- |
   | Acts, or sets a value in place with every option shown, on one line | 8px | `--radius-control` | Buttons with a text label other than the labelled contents trigger and its no-JavaScript summary, quiet actions other than the project-menu trigger, icon-only ones included, chips, and text segmented controls. A segmented option is concentric with its track |
-  | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included |
+  | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included, and the reader's own initials in an account trigger |
   | Small state mark | Pill | `--radius-pill` | Status badges, switch tracks and knobs, slider and progress tracks, score pips, the in-page location pip, and the icon-only segmented track |
   | A place, or a row you pick | 8px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, a task row's edit target, menu rows, message rows, the account trigger, and an app's identity mark |
   | Something you type in, a control whose label wraps, or a one-line control that is not an action | 8px | `--radius-field` | Inputs, textareas, search fields, toggle cards, due presets, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |

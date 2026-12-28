@@ -216,8 +216,8 @@
      to the touch size at tablet width. */
   .account { position: relative; display: grid; }
   .account-trigger { justify-content: flex-start; gap: var(--space-2); min-width: 0; min-height: var(--row); padding: 0 var(--space-3); border-radius: var(--radius-inline); color: var(--color-text); font-size: var(--text-sm); }
-  /* Text on a mix of itself, so the initials stay readable and the avatar still shows on the trigger’s hover and open tint. */
-  .account-trigger > .avatar { flex: none; width: 1.5rem; height: 1.5rem; color: var(--color-text); background: color-mix(in srgb, currentColor 16%, transparent); }
+  /* The fill and the edge mix the text's own colour, so the avatar still shows on the trigger’s hover and open tint. The text is trimmed to its capitals, which centres them. */
+  .account-trigger > .avatar { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); color: var(--color-text); background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.6875rem; text-box: trim-both cap alphabetic; }
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
@@ -384,10 +384,48 @@
   .score b { font-weight: var(--weight-medium); }
   .score b span { color: var(--color-muted); font-weight: var(--weight-regular); }
 
+  /* Table */
+  /* The container reaches past the content by the cells' padding, so the text sits on the text edge and a row's fill has room. */
+  .table-scroll { container-type: inline-size; width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); overflow-x: auto; }
+  .table { --table-line: var(--color-border-subtle); width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
+  .table :is(th, td) { height: var(--row); padding: var(--space-1) var(--space-2); text-align: start; }
+  .table thead th { color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
+  .table tbody th { color: var(--color-text); font-weight: var(--weight-medium); }
+  .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+  /* A cell draws the line under it. The first and last stop at the text, so the line is no wider than it. */
+  .table :is(thead, tbody tr:not(:last-child)) :is(th, td) { background: linear-gradient(var(--table-line), var(--table-line)) bottom / 100% 1px no-repeat; }
+  .table :is(thead, tbody tr:not(:last-child)) :is(th, td):first-child { background-position: right bottom; background-size: calc(100% - var(--space-2)) 1px; }
+  .table :is(thead, tbody tr:not(:last-child)) :is(th, td):last-child { background-position: left bottom; background-size: calc(100% - var(--space-2)) 1px; }
+  .table tbody tr { position: relative; transition: background-color var(--duration-fast) var(--ease-out); }
+  .table tbody tr.is-hover { background-color: var(--color-row-hover); }
+  @media (hover: hover) { .table tbody tr:hover { background-color: var(--color-row-hover); } }
+  .table tbody tr[aria-selected="true"] { background-color: var(--color-nav-current); box-shadow: var(--shadow-nav-current); font-weight: var(--weight-medium); }
+  .table tbody tr[aria-selected="true"] th a { color: var(--color-nav-current-text); }
+  /* No line beside a filled row. */
+  .table tbody tr:is(.is-hover, [aria-selected="true"], :has(+ :is(.is-hover, [aria-selected="true"]))) { --table-line: transparent; }
+  @media (hover: hover) { .table tbody tr:is(:hover, :has(+ :hover)) { --table-line: transparent; } }
+  .table a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 0.2em; }
+  @media (hover: hover) { .table a:hover { text-decoration-color: currentColor; } }
+  /* The name's link covers its row, so the row is one target. */
+  .table tbody th a::after { content: ""; position: absolute; inset: 0; }
+  /* Too narrow for columns: each row stacks its values beside their names. */
+  @container (max-width: 36rem) {
+    .table, .table tbody, .table tbody :is(tr, th) { display: block; }
+    .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .table tbody tr { padding-block: var(--space-2); }
+    .table tbody tr:not(:last-child) { background-image: linear-gradient(var(--table-line), var(--table-line)); background-position: bottom; background-size: calc(100% - 2 * var(--space-2)) 1px; background-repeat: no-repeat; }
+    .table tbody tr > :is(th, td) { --table-line: transparent; height: auto; }
+    .table tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); justify-items: start; text-align: start; }
+    .table tbody td::before { content: attr(data-label) / ""; color: var(--color-muted); font-weight: var(--weight-regular); }
+    .table tbody td:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  }
+  .page-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); width: 100%; }
+  .page-demo-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+
   /* Tabs */
   /* The list scrolls, so it clips on every side: the padding keeps the selected tab's shadow whole
-     and its fill off the frame edge. */
-  .tablist { --glide-lead: 260ms; --glide-trail: 300ms; display: flex; width: max-content; max-width: 100%; overflow-x: auto; padding: var(--space-1); isolation: isolate; }
+     and its fill off the frame edge. The padding sits outside the content, so the first fill starts on the text edge. */
+  .tablist { --glide-lead: 260ms; --glide-trail: 300ms; display: flex; width: max-content; max-width: calc(100% + 2 * var(--space-1)); margin-inline: calc(-1 * var(--space-1)); overflow-x: auto; padding: var(--space-1); isolation: isolate; }
   /* A clipped edge fades over 24px. The script names the clipped ends in data-clip as the list scrolls or resizes. */
   .tablist[data-clip="start"] { mask-image: linear-gradient(to right, transparent, #000 24px); }
   .tablist[data-clip="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
@@ -557,6 +595,15 @@
   }
   /* Inset: the rail and the drawer scroll. */
   .navlist a:is(:focus-visible, .is-focus) { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+  /* A count ends every row in one column. A child list hangs under its page: its labels start where the parent's does,
+     and its line runs down the parent's icon column. */
+  .navlist.with-icons a { gap: var(--space-2); }
+  .navlist.with-icons .icon { flex: none; width: 1rem; height: 1rem; }
+  .nav-count { margin-inline-start: auto; color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+  .navlist a[aria-current="page"] .nav-count { color: inherit; }
+  @media (hover: hover) { .navlist a:hover .nav-count { color: inherit; } }
+  .navlist li > ul { margin: 0.125rem 0 0 calc(var(--space-3) + 0.5rem); padding-inline-start: calc(var(--space-2) - 1px); border-inline-start: 1px solid var(--color-border-subtle); }
+  .navlist li > ul a { padding-inline-start: var(--space-2); }
   /* Phone trigger: a secondary button with a three-line menu glyph, because it opens a side drawer. It shows the page’s
      contents and does not act, so it takes the field corner, as its no-JavaScript summary does. */
   .menu-glyph { gap: var(--space-3); border-radius: var(--radius-field); }
@@ -692,23 +739,25 @@
   /* The app sidebar's frame: a window's corner, with the sidebar beside the page. The 56px rail centres the icons where the open
      sidebar has them: 8px of padding, then the row's own 12px. */
   .app-sidebar-demo { display: flex; width: min(100%, 40rem); height: 24rem; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
-  .app-sidebar-demo > p { min-width: 0; margin: 0; padding: var(--space-5); color: var(--color-muted); }
+  /* Its first line is level with the identity row. */
+  .app-sidebar-demo > p { min-width: 0; margin: 0; padding: var(--space-3) var(--space-5); color: var(--color-muted); line-height: 1.25rem; }
   .app-sidebar { display: flex; flex: none; flex-direction: column; width: var(--sidebar-width); overflow: hidden; background: var(--color-surface-muted); transition: width 200ms linear; }
   .app-sidebar.is-folded { width: 3.5rem; }
-  .app-sidebar-head { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-2); }
-  .app-sidebar-head > .quiet-action { width: 2.5rem; color: var(--color-muted); }
+  .app-sidebar-head { display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
+  .app-sidebar-head > .quiet-action { width: 2.5rem; height: var(--row); color: var(--color-muted); }
   .app-sidebar-head > .app-identity { flex: 1; font-weight: var(--weight-semibold); line-height: 1; }
-  .app-sidebar.is-folded > .app-sidebar-head { flex-direction: column; }
+  .app-sidebar.is-folded > .app-sidebar-head { flex-direction: column; gap: 0.125rem; padding-bottom: var(--space-5); }
   .app-sidebar > nav { flex: 1; min-height: 0; padding: var(--space-1) var(--space-2); overflow: hidden auto; }
   .app-sidebar .navlist { width: 100%; }
   .app-sidebar ul.navlist { margin: 0; padding: 0; list-style: none; }
-  .app-sidebar .navlist a { gap: var(--space-2); }
+  .app-sidebar .navlist a { gap: var(--space-3); }
   .app-sidebar .navlist .icon { flex: none; width: 1rem; height: 1rem; }
-  .app-sidebar .navlist .group-label { padding-inline-start: calc(var(--space-3) + 1rem + var(--space-2)); }
+  .app-sidebar .navlist .group-label { color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); }
   .app-sidebar ul.navlist + .navlist { margin-top: var(--space-6); }
   .app-sidebar-foot { padding: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
-  .app-sidebar-foot > .quiet-action { justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: var(--row); padding-inline: var(--space-2); }
-  .app-sidebar-foot .face { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--color-text) 16%, transparent); font-size: var(--text-xs); }
+  /* The avatar's middle is the icons', and the name starts where theirs do; 1px is the border. */
+  .app-sidebar-foot > .quiet-action { justify-content: flex-start; gap: var(--space-2); width: 100%; min-height: var(--row); padding-inline: calc(var(--space-2) - 1px) var(--space-3); }
+  .app-sidebar-foot .face { display: block; flex: none; align-content: center; text-align: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-circle); background: color-mix(in srgb, var(--color-text) 8%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); color: var(--color-text); font-size: 0.6875rem; font-weight: var(--weight-semibold); text-box: trim-both cap alphabetic; line-height: 1; }
   /* Folded, a name is only heard. */
   .app-sidebar.is-folded :is(.app-identity, .group-label, .navlist a > span, .face + span) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* A folded row's name, beside the rail. It is fixed, so the scrolling rail does not clip it, and follows its row.
@@ -864,7 +913,7 @@
     width: 100%; max-width: 640px; min-width: 0; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-terminal); color: var(--color-terminal-text); box-shadow: var(--shadow-surface);
   }
   .capture-head { display: flex; align-items: center; min-width: 0; }
-  .capture .tablist { flex: 1; width: auto; padding-inline: var(--space-2); }
+  .capture .tablist { flex: 1; width: auto; margin-inline: 0; padding-inline: var(--space-2); }
   .capture .tab { font-family: var(--font-mono); font-size: var(--text-sm); }
   /* Full size is a quiet action; this sets its size and place. */
   .full { display: inline-flex; align-items: center; gap: 0.375rem; flex: none; min-height: var(--control-md); padding: 0 var(--space-3); color: var(--color-muted); font-size: var(--text-sm); }
@@ -1009,6 +1058,10 @@
        its pip, redrawn in the system highlight, so the two still differ. */
     /* The padding absorbs each border, so a row keeps its width and its label does not move. */
     .navlist a[aria-current="page"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-3) - 2px); }
+    .navlist li > ul a[aria-current="page"] { padding-inline-start: calc(var(--space-2) - 2px); }
+    .table :is(thead, tbody tr:not(:last-child)) :is(th, td) { border-bottom: 1px solid CanvasText; }
+    @container (max-width: 36rem) { .table tbody tr:not(:last-child) { border-bottom: 1px solid CanvasText; } .table tbody tr:not(:last-child) > :is(th, td) { border-bottom: 0; } }
+    .table tbody tr[aria-selected="true"] th { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-2) - 2px); }
     .navlist a[aria-current="location"]::before { forced-color-adjust: none; background: Highlight; }
     /* A rail's current section has no pip, so it takes the current page's system border. */
     :is(.rail, .rail-specimen) a[aria-current="location"] { border-inline-start: 2px solid Highlight; padding-inline-start: calc(var(--space-3) - 2px); }
@@ -1076,6 +1129,7 @@
   /* The column may shrink below a specimen's content, so a scrolling tab list scrolls instead of widening the page. */
   .state { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; justify-items: start; min-width: 0; max-width: 100%; }
   .state > :first-child { max-width: 100%; }
+  .state > .table-scroll { max-width: none; }
   .state > .menu-glyph { max-width: 100%; overflow-wrap: anywhere; }
   /* Layout only: a segmented control scrolls inside its column at large text sizes, labels on one line. */
   :is(.state, .page-head) > .segmented { max-width: 100%; overflow-x: auto; white-space: nowrap; }
@@ -1313,7 +1367,7 @@
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-data-display">
       <span class="group-label" id="rail-data-display">Data display</span>
-      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#stat-tile" data-terms="stat tile data display a headline count with its label and context. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat tile</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li></ul>
+      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#table" data-terms="table data display records compared by the same fields, one row each. grid columns rows sort list data">Table</a></li><li><a href="#stat-tile" data-terms="stat tile data display a headline count with its label and context. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat tile</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li></ul>
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-navigation">
       <span class="group-label" id="rail-navigation">Navigation</span>
@@ -1361,7 +1415,7 @@
       <div><h3><a href="#group-inputs">Inputs</a></h3><ul><li><a href="#text-input-and-textarea">Text input and textarea</a><span>Type a short value or a longer note.</span></li><li><a href="#select">Select</a><span>Choose from a longer list.</span></li><li><a href="#combobox">Combobox</a><span>Choose one value from a long list by typing to filter it.</span></li><li><a href="#number-field">Number field</a><span>Enter an exact amount, with steps and a unit.</span></li><li><a href="#field-wrapper">Field wrapper</a><span>Label, description, and error text around a field.</span></li><li><a href="#slider">Slider</a><span>Set a value in a range.</span></li></ul></div>
       <div><h3><a href="#group-feedback">Feedback and status</a></h3><ul><li><a href="#progress">Progress</a><span>Show how far a task has got.</span></li><li><a href="#score">Score</a><span>Show a value out of a maximum.</span></li><li><a href="#badge">Badge</a><span>A short status label.</span></li><li><a href="#alert">Alert</a><span>A real caveat or status message in the page.</span></li></ul></div>
       <div><h3><a href="#group-containers">Containers and overlays</a></h3><ul><li><a href="#surface-and-card">Surface and card</a><span>Panels and cards for parallel, comparable content.</span></li><li><a href="#figure">Figure</a><span>An image or diagram with a caption.</span></li><li><a href="#dialog">Dialog</a><span>A modal task that needs an answer before the page continues.</span></li><li><a href="#drawer">Drawer</a><span>Navigation in a panel from the leading edge, such as phone navigation.</span></li><li><a href="#slideout">Slideout</a><span>A modal panel from an edge for filters and secondary detail.</span></li><li><a href="#account-panel">Account panel</a><span>Who is signed in, the theme, and Sign out, in a small panel at the foot of the sidebar.</span></li></ul></div>
-      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#stat-tile">Stat tile</a><span>A headline count with its label and context.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li></ul></div>
+      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#table">Table</a><span>Records compared by the same fields, one row each.</span></li><li><a href="#stat-tile">Stat tile</a><span>A headline count with its label and context.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li></ul></div>
       <div><h3><a href="#group-navigation">Navigation</a></h3><ul><li><a href="#navigation-list">Navigation list</a><span>Rows of links with current page and current location.</span></li><li><a href="#section-rail">Section rail</a><span>A sticky list of sections that moves into a drawer on phones.</span></li><li><a href="#find-field">Find field</a><span>Filter a navigation list as you type.</span></li><li><a href="#breadcrumbs">Breadcrumbs</a><span>The path from the site to this page.</span></li><li><a href="#pager">Pager</a><span>Previous and next pages in a sequence.</span></li><li><a href="#tabs">Tabs</a><span>Switch panels about one object, without leaving the page.</span></li><li><a href="#skip-link">Skip link</a><span>Jump past the header to the content.</span></li><li><a href="#keyboard-key">Keyboard key</a><span>Show a key or shortcut in text.</span></li><li><a href="#app-sidebar">App sidebar</a><span>An application’s pages, beside the work, which fold to a rail of icons.</span></li><li><a href="#app-bar">App bar</a><span>The view’s name and the menu at tablet width, in place of the sidebar.</span></li></ul></div>
       <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#assistant-conversation">Assistant conversation</a><span>One person and an assistant: the reader’s own turns at the end, and the replies flat.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#side-panel">Side panel</a><span>One file or record, open beside the page.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#link-card">Link card</a><span>A file or a record in a message, as one link.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
       <div><h3><a href="#group-tasks">Tasks</a></h3><ul><li><a href="#task-row">Task row</a><span>One task to complete or edit, each with its own target.</span></li><li><a href="#task-entry">Task entry</a><span>Add several tasks in a row without losing the keyboard or the draft.</span></li><li><a href="#due-presets">Due presets</a><span>Pick a due time in one tap, with the exact moment in view.</span></li><li><a href="#undo-bar">Undo bar</a><span>Take back an action that is already saved.</span></li></ul></div>
@@ -1859,6 +1913,19 @@
     </div></div>
   </section>
 
+  <section class="component" id="table" data-layer="Core" data-states="hover selected" aria-labelledby="table-title">
+    <header><h3 id="table-title">Table</h3><span class="badge">Core</span><a href="components.md#table">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="table" aria-label="Copy link to Table" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">Records compared by the same fields, one row each.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Use a table to compare records by the same fields, such as monitors by state and owner. Put what names the record in the first column.</dd><dt>Don’t</dt><dd>A table for the details of one record, which is a description list. A border around the table, lines between its columns, or striped rows.</dd></dl>
+    <div class="row"><h4>Rows</h4><div class="states">
+      <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Monitors"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row"><a href="#table">API latency</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">12</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Consumer lag</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">4</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Nightly export with a name too long for its column</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Sam</td><td role="cell" data-label="Checks" class="num">128</td></tr></tbody></table></div><span class="caption">Rest, live: the name leads its row, and only the state that differs has a badge. In a narrow container each row stacks</span></div>
+      <div class="state wide" inert><div class="table-scroll"><table class="table" role="table" aria-label="Monitors, pinned"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row" class="is-hover"><th role="rowheader" scope="row"><a href="#table">API latency</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">12</td></tr><tr role="row" aria-selected="true"><th role="rowheader" scope="row"><a href="#table">Consumer lag</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">4</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Nightly export</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Sam</td><td role="cell" data-label="Checks" class="num">128</td></tr></tbody></table></div><span class="caption">Hover, and the selected row</span></div>
+    </div></div>
+    <div class="row"><h4>On a page</h4><div class="states">
+      <div class="state wide" inert><div class="page-demo"><p class="page-demo-title">Monitors</p><div class="tablist" role="tablist" aria-label="Monitors, state" data-size="sm"><button class="tab" type="button" role="tab" aria-selected="true">All</button><button class="tab" type="button" role="tab" aria-selected="false">Failing</button><button class="tab" type="button" role="tab" aria-selected="false">Paused</button></div><div class="table-scroll"><table class="table" role="table" aria-label="Monitors, on a page"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row"><a href="#table">API latency</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">12</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Consumer lag</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">4</td></tr></tbody></table></div></div><span class="caption">Shared edges: the title, the selected tab, and the text of the table start in one place</span></div>
+    </div></div>
+  </section>
+
   <section class="component" id="stat-tile" data-layer="Core" data-states="hover focus" aria-labelledby="stat-tile-title">
     <header><h3 id="stat-tile-title">Stat tile</h3><span class="badge">Core</span><a href="components.md#stat-tile">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="stat-tile" aria-label="Copy link to Stat tile" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A headline count with its label and context.</p>
@@ -1909,6 +1976,9 @@
     <div class="row"><h4>Rows</h4><div class="states">
       <div class="state"><nav aria-label="Sample routes"><div class="navlist" role="group" aria-labelledby="nav-guides"><span class="group-label" id="nav-guides">Guides</span><ul><li><a href="components.html" aria-current="page">Install</a></li><li><a href="#navigation-list">Configure</a></li><li><a href="#navigation-list">Release</a></li></ul></div><div class="navlist" role="group" aria-labelledby="nav-reference"><span class="group-label" id="nav-reference">Reference</span><ul><li><a href="#navigation-list">Tokens</a></li><li><a href="#navigation-list">Changelog</a></li></ul></div></nav><span class="caption">Live, in two groups; Install is the current page</span></div>
       <div class="state" inert><nav class="navlist" aria-label="Sample routes, pinned"><a href="#navigation-list" class="is-hover">Hover</a><a href="components.html" aria-current="page" class="is-hover">Current page, hover</a><a href="#navigation-list" aria-current="location">Current location</a><a href="#navigation-list" class="is-focus">Focus visible</a></nav><span class="caption">Hover, current page with hover, current location, and focus visible</span></div>
+    </div></div>
+    <div class="row"><h4>Counts and child rows</h4><div class="states">
+      <div class="state"><nav class="navlist with-icons" aria-label="Sample app"><ul><li><a href="#navigation-list"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Reports</span></a></li><li><a href="#navigation-list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Monitors</span><span class="nav-count">12<span class="sr-only"> open</span></span></a><ul><li><a href="components.html" aria-current="page"><span>Failing</span><span class="nav-count">3<span class="sr-only"> open</span></span></a></li><li><a href="#navigation-list"><span>Waiting for a reply</span><span class="nav-count">9<span class="sr-only"> open</span></span></a></li></ul></li><li><a href="#navigation-list"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>Exports</span></a></li></ul></nav><span class="caption">Live: names share one column, and counts another; Failing is the current page</span></div>
     </div></div>
     <div class="row"><h4>Drawer triggers</h4><div class="states">
       <div class="state" inert><button class="btn secondary menu-glyph" type="button" data-size="lg">Components: By purpose</button><span class="caption">Rest: the rail’s name and the current section; see Section rail</span></div>
@@ -2465,6 +2535,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       <tr data-for="field-wrapper"><th scope="row"><a href="#field-wrapper">Field wrapper</a></th><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td></tr>
       <tr data-for="slider"><th scope="row"><a href="#slider">Slider</a></th><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="account-panel"><th scope="row"><a href="#account-panel">Account panel</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="table"><th scope="row"><a href="#table">Table</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="stat-tile"><th scope="row"><a href="#stat-tile">Stat tile</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="list-row"><th scope="row"><a href="#list-row">List row</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="navigation-list"><th scope="row"><a href="#navigation-list">Navigation list</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>

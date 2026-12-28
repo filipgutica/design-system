@@ -944,9 +944,9 @@ const below = (measured: { name: string; ratio: number; unmeasured?: string }[],
 const shapeRoles: Record<string, string[]> = {
   '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.chip'],
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
-  '--radius-circle': ['.btn[data-icon-only]'],
+  '--radius-circle': ['.btn[data-icon-only]', '.account-trigger > .avatar', '.app-sidebar-foot .face'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
-  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
+  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar:not(.account-trigger > .avatar)', '.msg-tools .quiet-action', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
