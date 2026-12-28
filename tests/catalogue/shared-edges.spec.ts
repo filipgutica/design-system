@@ -15,23 +15,41 @@ const box = (locator: Locator) => locator.evaluate((el) => {
   return { left, right, centre: (left + right) / 2 }
 })
 
-for (const [name, width] of [['a wide screen', 1280], ['a phone', 375], ['a page zoomed to 400%', 320]] as const) {
+for (const [name, width] of [['a wide screen', 1280], ['a phone', 375], ['a 320px viewport', 320]] as const) {
   test.describe(`on ${name}`, () => {
     test.use({ viewport: { width, height: 800 } })
 
-    test('the title, the selected tab, and the text of a table start on one edge, and its lines are no wider', async ({ page }) => {
+    test('the title, the selected tab, and the text of a table start on one edge, which only the fills pass', async ({ page }) => {
       await page.goto(url)
       const demo = page.locator('.page-demo')
       const { left } = await text(demo.locator('.page-demo-title'))
       expect((await box(demo.getByRole('tab').first())).left).toBeCloseTo(left, 0)
-      const heads = demo.locator('thead th')
-      expect((await text(heads.first())).left).toBeCloseTo(left, 0)
-      expect((await text(demo.locator('tbody th').first())).left).toBeCloseTo(left, 0)
-      const scroller = await demo.locator('.table-scroll').evaluate((el) => ({ over: el.scrollWidth - el.clientWidth, left: el.getBoundingClientRect().left }))
-      expect(left - scroller.left).toBeCloseTo(8, 0)
-      const lines = await heads.evaluateAll((cells) => [cells[0]!, cells.at(-1)!].map((cell) => getComputedStyle(cell).backgroundSize))
-      expect(lines).toEqual(['calc(100% - 8px) 1px', 'calc(100% - 8px) 1px'])
+      const row = demo.locator('tbody tr').first()
+      expect((await text(row.locator('th'))).left).toBeCloseTo(left, 0)
+      expect(left - (await box(row)).left).toBeCloseTo(8, 0)
+      // Every table ends its rows 8px past the page's right edge too.
+      const { right } = await box(demo)
+      for (const table of await page.locator('#table tbody').all()) expect((await box(table)).right - right).toBeCloseTo(8, 0)
+      if (width > 640) {
+        expect((await text(demo.locator('thead th').first())).left).toBeCloseTo(left, 0)
+        const lines = await row.locator('> *').evaluateAll((cells) => [cells[0]!, cells.at(-1)!].map((cell) => getComputedStyle(cell).backgroundSize))
+        expect(lines).toEqual(['calc(100% - 8px) 1px', 'calc(100% - 8px) 1px'])
+      } else {
+        const [name, owner] = [await row.locator('th').boundingBox(), await row.locator('td[data-label="Owner"]').boundingBox()]
+        expect(owner!.y).toBeGreaterThanOrEqual(name!.y + name!.height)
+        expect(await row.evaluate((el) => getComputedStyle(el).backgroundSize)).toBe('calc(100% - 16px) 1px')
+        // One line under the row, and none under its values.
+        const shades = await row.evaluate((el) => [el, ...el.children].map((each) => getComputedStyle(each).backgroundImage.includes('rgba(0, 0, 0, 0)') || getComputedStyle(each).backgroundImage === 'none'))
+        expect(shades).toEqual([false, true, true, true, true])
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    })
+
+    test('a click anywhere on a row follows its link', async ({ page }) => {
+      await page.goto(url)
+      const row = page.getByRole('table', { name: 'Monitors', exact: true }).getByRole('row').filter({ hasText: 'Robin' })
+      await row.getByText('Robin').click({ force: true })
+      expect(new URL(page.url()).hash).toBe('#table')
     })
 
     test('names share one column in a navigation list with child rows, and so do the counts', async ({ page }) => {
