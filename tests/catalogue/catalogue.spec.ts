@@ -366,7 +366,7 @@ test('selected tabs, rows, and links draw nothing outside the box that hover fil
   const shadows = await page.evaluate(() => [
     ['tab', '#tabs .tab[aria-selected="true"]', '::before'],
     ['navigation row', '.navlist a[aria-current="page"]'],
-    ['table row', '.table tbody tr[aria-selected="true"]'],
+    ['table row', '.table tbody tr[aria-selected="true"] > th', '::before'],
     ['list option', '.rows [role="option"][aria-selected="true"]'],
     ['open list row', '.rows > li[aria-current="true"]:not(.own *)'],
     ['open list row in your own message', '.own .rows > li[aria-current="true"]'],
@@ -962,7 +962,7 @@ const shapeRoles: Record<string, string[]> = {
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]', '.account-trigger > .avatar', '.app-sidebar-foot .face'],
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
-  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
+  '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.table tbody th[scope="row"]::before', '.table tbody .table-group th', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
