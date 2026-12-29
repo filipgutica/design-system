@@ -387,7 +387,7 @@
   /* Table */
   /* The container reaches past the content by the cells' padding, so the text sits on the text edge and a row's fill has room. */
   .table-scroll { container-type: inline-size; width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); overflow-x: auto; }
-  .table { --table-line: var(--color-border-subtle); width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
+  .table { --table-line: var(--color-border-subtle); isolation: isolate; width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); }
   .table :is(th, td) { height: var(--row); padding: var(--space-1) var(--space-2); text-align: start; }
   .table thead th { color: var(--color-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); white-space: nowrap; }
   .table tbody th { color: var(--color-text); font-weight: var(--weight-medium); }
@@ -396,7 +396,7 @@
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td) { background: linear-gradient(var(--table-line), var(--table-line)) bottom / 100% 1px no-repeat; }
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td):first-child { background-position: right bottom; background-size: calc(100% - var(--space-2)) 1px; }
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td):last-child { background-position: left bottom; background-size: calc(100% - var(--space-2)) 1px; }
-  .table tbody tr { position: relative; isolation: isolate; }
+  .table tbody tr { position: relative; }
   /* The row's name draws the row's fill, because browsers don't round a table row, and a pseudo-element of the row takes up a column. */
   .table tbody th[scope="row"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-inline); transition: background-color var(--duration-fast) var(--ease-out); }
   .table tbody tr.is-hover > th[scope="row"]::before { background-color: var(--color-row-hover); }
