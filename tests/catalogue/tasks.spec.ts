@@ -645,6 +645,40 @@ test.describe('row actions on a phone', { tag: '@webkit' }, () => {
     await expect(check('Call the plumber')).not.toBeChecked()
   })
 
+  test('Complete and Archive centre what they say in the space the swipe uncovers', async ({ page, browserName }) => {
+    const { swipe, touch, row, archive } = await start(page, browserName)
+    // The space on each side of the content, and above and below its capitals, in the part of the action that shows.
+    const offCentre = (action: ReturnType<typeof archive>) => action.evaluate((node) => {
+      const clip = node.parentElement!.getBoundingClientRect()
+      const box = node.getBoundingClientRect()
+      const content = document.createRange()
+      content.selectNodeContents(node)
+      const { left, right } = content.getBoundingClientRect()
+      const label = node.querySelector('span') ?? node.appendChild(document.createElement('span'))
+      if (!label.textContent) label.append(node.firstChild!)
+      const capital = label.appendChild(document.createElement('i'))
+      capital.style.cssText = 'display: inline-block; width: 0; height: 1cap'
+      const { top, bottom } = capital.getBoundingClientRect()
+      return {
+        across: Math.abs((left - Math.max(box.left, clip.left)) - (Math.min(box.right, clip.right) - right)),
+        down: Math.abs((top - box.top) - (box.bottom - bottom)),
+      }
+    })
+    for (const by of [150, 220]) {
+      await swipe('Buy oat milk', by, { lift: false })
+      const { across, down } = await offCentre(row('Buy oat milk').locator('.task-swipe-hint'))
+      expect(across, `Complete across, moved ${by}px`).toBeLessThan(1)
+      expect(down, `Complete down, moved ${by}px`).toBeLessThan(0.75)
+      await touch.cancel()
+      await expect(row('Buy oat milk')).not.toHaveAttribute('data-swipe')
+    }
+    await swipe('Call the plumber', -200, { from: -70 })
+    await expect(archive('Call the plumber')).toBeInViewport({ ratio: 0.9 })
+    const { across, down } = await offCentre(archive('Call the plumber'))
+    expect(across, 'Archive across').toBeLessThan(1)
+    expect(down, 'Archive down').toBeLessThan(0.75)
+  })
+
   test('a swipe that is short, comes back, is cancelled, or starts at the window’s edge does nothing', async ({ page, browserName }) => {
     const { swipe, touch, row, check, bar, sheet } = await start(page, browserName)
     const rests = async () => {
