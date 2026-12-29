@@ -668,7 +668,7 @@ test.describe('row actions on a phone', { tag: '@webkit' }, () => {
       await swipe('Buy oat milk', by, { lift: false })
       const { across, down } = await offCentre(row('Buy oat milk').locator('.task-swipe-hint'))
       expect(across, `Complete across, moved ${by}px`).toBeLessThan(1)
-      expect(down, `Complete down, moved ${by}px`).toBeLessThan(1)
+      expect(down, `Complete down, moved ${by}px`).toBeLessThan(0.75)
       await touch.cancel()
       await expect(row('Buy oat milk')).not.toHaveAttribute('data-swipe')
     }
@@ -676,7 +676,7 @@ test.describe('row actions on a phone', { tag: '@webkit' }, () => {
     await expect(archive('Call the plumber')).toBeInViewport({ ratio: 0.9 })
     const { across, down } = await offCentre(archive('Call the plumber'))
     expect(across, 'Archive across').toBeLessThan(1)
-    expect(down, 'Archive down').toBeLessThan(1)
+    expect(down, 'Archive down').toBeLessThan(0.75)
   })
 
   test('a swipe that is short, comes back, is cancelled, or starts at the window’s edge does nothing', async ({ page, browserName }) => {
