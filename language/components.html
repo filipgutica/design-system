@@ -396,10 +396,13 @@
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td) { background: linear-gradient(var(--table-line), var(--table-line)) bottom / 100% 1px no-repeat; }
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td):first-child { background-position: right bottom; background-size: calc(100% - var(--space-2)) 1px; }
   .table :is(thead, tbody tr:not(:last-child)) :is(th, td):last-child { background-position: left bottom; background-size: calc(100% - var(--space-2)) 1px; }
-  .table tbody tr { position: relative; transition: background-color var(--duration-fast) var(--ease-out); }
-  .table tbody tr.is-hover { background-color: var(--color-row-hover); }
-  @media (hover: hover) { .table tbody tr:hover { background-color: var(--color-row-hover); } }
-  .table tbody tr[aria-selected="true"] { background-color: var(--color-nav-current); font-weight: var(--weight-medium); }
+  .table tbody tr { position: relative; isolation: isolate; }
+  /* The row's name draws the row's fill, because browsers don't round a table row, and a pseudo-element of the row takes up a column. */
+  .table tbody th[scope="row"]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--radius-inline); transition: background-color var(--duration-fast) var(--ease-out); }
+  .table tbody tr.is-hover > th[scope="row"]::before { background-color: var(--color-row-hover); }
+  @media (hover: hover) { .table tbody tr:hover > th[scope="row"]::before { background-color: var(--color-row-hover); } }
+  .table tbody tr[aria-selected="true"] { font-weight: var(--weight-medium); }
+  .table tbody tr[aria-selected="true"] > th[scope="row"]::before { background-color: var(--color-nav-current); }
   .table tbody tr[aria-selected="true"] th a { color: var(--color-nav-current-text); }
   /* No line beside a filled row. */
   .table tbody tr:is(.is-hover, [aria-selected="true"], :has(+ :is(.is-hover, [aria-selected="true"]))) { --table-line: transparent; }
@@ -420,7 +423,7 @@
     .table tbody td:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
     .table tbody tr.table-group.table-group { padding-block: 0; background-image: none; }
   }
-  .table tbody tr.table-group.table-group th { background: var(--color-surface-muted); }
+  .table tbody tr.table-group.table-group th { border-radius: var(--radius-inline); background: var(--color-surface-muted); }
   /* The first group's band is the edge under the column names, so they draw no line above it. */
   .table:has(> tbody:first-of-type > .table-group:first-child) thead th { background-image: none; }
   .table-more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
