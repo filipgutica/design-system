@@ -328,6 +328,19 @@ For a screen where the reader adds, completes, and edits short items, most often
 - **Save first, then hold, then offer the way back.** A ticked task is saved at once, holds its place for 1.5 seconds, and leaves an [undo bar](components.md#undo-bar). It also stays in the completed list.
 - **Nothing the reader typed is lost.** A failed save stays in view with Retry, and a conflict asks in the [edit sheet](components.md#edit-sheet), above the keyboard, with the reader's text in place.
 
+### Monitoring screens
+
+For a screen that watches work the reader did not start by hand, such as builds, jobs, or coding agents. It answers three questions in this order: what needs me, what looks wrong, and what is moving.
+
+- **What needs the reader is the headline.** Count it in the page title, such as "Two things need you". Give each item a raised [card](components.md#surface-and-card) at the top: an icon, the item, why it waits and for how long, and one primary button named for the act, such as "Review pull request". This list is the screen's subject, so it stays on the page even where [notifications](#work-screens) also carry it.
+- **Everything else is one row.** Lead each [list row](components.md#list-row) with a state icon, then the item, a state of one to three words, and the chevron. Every row has its icon here, because the states are mixed and none is the default. Only a failure takes `--color-error`. Order the rows by what looks wrong, then what is moving.
+- **Draw known steps.** When every item passes the same few steps, such as build, review, and test, show them as short segments in one fixed order. On the item's own page, name each segment. Fill what passed, half-fill what is running, outline in `--color-accent` what waits for the reader, and leave the rest `--color-border`. The state's words stay beside the segments, and each segment's name and state are in the accessible text.
+- **Finished work is one line.** "3 finished since 09:12" opens the list in place.
+- **Waiting is not working.** On a timeline, draw work as a bar, waiting as a thin line, and time with no report as a dashed line. Give each person, agent, or machine its own lane, indent the ones another started, and open a lane's exact times from its row.
+- **Silence is unknown.** When a source stops reporting, show its items as unknown and say when it last reported. Never show the last state as current, and never draw silence as idle, passed, or failed.
+- **Nothing needs you is a claim.** Say it only when every source has reported. Otherwise name what is missing.
+- **A screen that only watches says so by its buttons.** Each one opens the place where the reader acts, and its label names that place or act. Leave out Retry, Approve, and Stop when the screen cannot do them.
+
 ### Minimal by default
 
 Every interface built with this language starts minimal: application screens, mockups, artifacts, dashboards, charts, and the interface parts of documentation and product pages. Prose in lessons, documentation, and product pages keeps the [copy rules](#copy-and-density). A word, box, or control stays only when it changes what the reader knows or can do; remove anything that repeats what is already in view. Give the space that frees to the evidence, such as a chart or a key value, not to more items.
