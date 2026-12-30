@@ -28,6 +28,9 @@ const standaloneModes = (css) => {
 // Tokens added after DS-1, each with its own tests. The parity checks leave out only these.
 const ADDED_SINCE_DS1 = [
   '--color-status-ink',
+  '--color-series-1',
+  '--color-series-2',
+  '--color-series-3',
   ...['function', 'type', 'variable', 'operator', 'punctuation', 'tag', 'attribute'].map((role) => `--color-syntax-${role}`),
   ...Array.from({ length: 16 }, (_, slot) => `--color-terminal-ansi-${slot}`),
   '--color-terminal-ansi-4-bg',

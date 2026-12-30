@@ -140,6 +140,19 @@ export const core = {
     },
     {
       "tokens": {
+        "color-series-1": "{color-accent}",
+        "color-series-2": [
+          "#d1478f",
+          "#d6498f"
+        ],
+        "color-series-3": [
+          "#1f8fc4",
+          "#2b8ab8"
+        ]
+      }
+    },
+    {
+      "tokens": {
         "color-command-bg": "{color-code}",
         "color-command-border": "{color-border-subtle}",
         "color-terminal": "#0a0c0e",

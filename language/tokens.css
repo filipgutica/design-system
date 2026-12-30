@@ -96,6 +96,11 @@
   --color-info-surface: #d9e3f2;
   --color-status-ink: black;
 
+  /* Chart series, in order. A chart with one series uses the first, which is the accent. */
+  --color-series-1: var(--color-accent);
+  --color-series-2: #d1478f;
+  --color-series-3: #1f8fc4;
+
   /* Identity layer: neutral terminal captures in both appearances, with the ANSI colours their output uses.
      Command tokens stay as compatibility aliases for the code well and its edge. */
   --color-command-bg: var(--color-code);
@@ -239,6 +244,8 @@
     --color-error-surface: #312020;
     --color-info-surface: #202938;
     --color-status-ink: var(--color-text);
+    --color-series-2: #d6498f;
+    --color-series-3: #2b8ab8;
     --color-syntax-keyword: #d8c2a5;
     --color-syntax-string: #a8bd9c;
     --color-syntax-number: #d5b98c;
@@ -279,6 +286,8 @@
   --color-error-surface: #312020;
   --color-info-surface: #202938;
   --color-status-ink: var(--color-text);
+  --color-series-2: #d6498f;
+  --color-series-3: #2b8ab8;
   --color-syntax-keyword: #d8c2a5;
   --color-syntax-string: #a8bd9c;
   --color-syntax-number: #d5b98c;
@@ -331,6 +340,9 @@
   --color-error-surface: #312020;
   --color-info-surface: #202938;
   --color-status-ink: var(--color-text);
+  --color-series-1: var(--color-accent);
+  --color-series-2: #d6498f;
+  --color-series-3: #2b8ab8;
   --color-command-bg: var(--color-code);
   --color-command-border: var(--color-border-subtle);
   --color-code: var(--color-surface);
@@ -391,6 +403,9 @@
   --color-error-surface: #efe4e4;
   --color-info-surface: #d9e3f2;
   --color-status-ink: black;
+  --color-series-1: var(--color-accent);
+  --color-series-2: #d1478f;
+  --color-series-3: #1f8fc4;
   --color-command-bg: var(--color-code);
   --color-command-border: var(--color-border-subtle);
   --color-code: var(--color-surface);

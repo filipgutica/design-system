@@ -6,7 +6,7 @@ import { esc, inlineCode, stackedTablesCss } from './shell.mjs'
 // Page order, and the rail group each token group sits under, by the source group's id.
 const RAIL = [
   { id: 'start', label: 'Start', groups: ['identity-inputs'] },
-  { id: 'color', label: 'Color', groups: ['surfaces', 'accent', 'status', 'code'] },
+  { id: 'color', label: 'Color', groups: ['surfaces', 'accent', 'status', 'series', 'code'] },
   { id: 'layout', label: 'Type and layout', groups: ['type', 'space', 'size', 'shape'] },
   { id: 'depth', label: 'Depth and motion', groups: ['elevation', 'motion'] },
   { id: 'identity', label: 'Identity layer', groups: ['terminal-plates'] },

@@ -35,15 +35,28 @@ Open the [dashboard example](visualizations/dashboard.html) and switch periods. 
 | --- | --- | --- |
 | Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the signed change or the coverage |
 | Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one muted line from zero |
-| Trend chart | One or two series on one scale, by day | `.dashboard-plot`: hairline grid from zero, a mark on each recorded day, and each name at the end of its line |
-| Exceptions | The days that need a look | A short list by reason, each date a link to its row |
-| Daily evidence | Every value behind the view | A table in a closed disclosure |
+| Trend chart | One or two series on one scale, by day | `.dashboard-plot` in a card: thin lines on three hairlines from zero, a mark at the end of each line, and its name beside it. `LineChart` in `@filipgutica/react-ui` |
+| Exceptions | The days that need a look | One [row](components.md#list-row) for each day, newest first: the date, its reason in `--color-muted`, and a chevron. The whole row opens that day in the table, with no underline |
+| Breakdown list | One figure by source, such as jobs by site | Named rows with a thin bar each, on one scale from zero. A row can filter the chart. `BarList` in `@filipgutica/react-ui` |
+| Coverage strip | Which days each source reported | One bar for each day: full came, short is missing, blank was not due. `CoverageStrip` in `@filipgutica/react-ui` |
+| Daily evidence | Every value behind the view | A table in the chart's card. An icon-only toggle in the card's head swaps it with the plot at the same height, so the page does not move |
 
-Lay them out in that order: one period control beside the title, the tiles, the chart with the exceptions beside it, then the evidence. At tablet width and below the exceptions go under the chart. The period control changes every part at once. Use a [segmented control](components.md#segmented-control) for two to five periods.
+Lay them out in that order: one period control beside the title, the tiles, then the chart, which holds the evidence, with the exceptions beside it. At tablet width and below the exceptions go under the chart. The period control changes every part at once. Use a [segmented control](components.md#segmented-control) for two to five periods.
+
+**Let the reader explore it**
+
+With more than three metrics, or a figure with sources to compare, show one metric at a time in place of a chart for each:
+
+- Make each tile a button. The selected tile's trend, breakdown, and evidence fill one panel under the tiles, so the page stays about one screen tall.
+- Put the breakdown list beside the trend. Selecting a source narrows the trend and the evidence. A first row for all of them clears it.
+- Keep the period, metric, and source in the address, so Back undoes a choice and a link opens the same view.
+- On a phone the panel is below the tiles. Move focus to it on a press, and give it a link back.
+- Name each exception in one line at the top, as a control that opens its days. State only facts about the evidence there, never a score.
+- Give the method and the long tables a place from [Detail has a place](DESIGN.md#minimal-by-default), not a stack of disclosures. Nothing the page used to show may become unreachable.
 
 **Count what was recorded**
 
-- Keep a missing day as `null`, never `0`. A measured zero is `0`. Every part shows the two differently: no mark against a mark on the baseline, and "No data" against "0" in the table.
+- Keep a missing day as `null`, never `0`. A measured zero is `0`. Every part shows the two differently: a break in the line against a line that reaches the baseline, and "No data" against "0" in the table.
 - Check each source’s measured dates. A fresh upload can carry old counts. When only some sources report, label the total partial, leave a gap in the trend, and name the missing sources beside the daily counts.
 - Total only the recorded days, and give the coverage beside a total that is not complete, such as "3 of 7 days recorded".
 - Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends.
@@ -51,7 +64,14 @@ Lay them out in that order: one period control beside the title, the tiles, the 
 
 **Draw it**
 
-- Tell series apart by mark and name as well as colour: a square in `--color-muted` for the first and a dot in `--color-accent` for the second. For more than two, draw one small chart for each on the same scale. When a chart library uses dashed lines, keep gaps wider than the dashes and mark each measured value.
+- **Line.** 1.5px, solid, with round joins, and straight between days. No dot on each day: the line is the shape, and the exact values are in the tooltip and the table. Mark only the latest value, and a recorded day between two missing ones, which a line cannot draw.
+- **Grid.** Three 1px lines in `--color-border-subtle`: zero, the middle, and a round top. No axis line and no tick marks. Labels are `--text-xs` in `--color-muted`: those three values, and the first, middle, and last day.
+- **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. They stay apart for readers with colour blindness in every theme. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
+- **More than colour.** Each series has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
+- **Earlier period.** Draw what the reader compares with, such as the prior week, in `--color-muted` under the current line.
+- **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl` with its change, as in a stat tile. Leave it out when the selected tile already shows it.
+- **Bars.** Narrow, with `--radius-mark` at most and a 1px gap between stacked parts.
+- **Card.** Give each chart a card: `--color-surface-raised`, `--shadow-surface`, `--radius-panel`. Tiles and charts share one `--space-4` grid.
 - Keep axis and series labels in HTML, so they stay readable when the plot narrows.
 - Give the plot `role="img"` and a name with the period, and each series' range and coverage. The table holds the values.
 - Send the first period's view in the HTML, so the page reads the same before its script runs. Show the period control only once the script can answer it.
@@ -63,7 +83,7 @@ Charts follow [Minimal by default](DESIGN.md#minimal-by-default): the data carri
 - **Emphasise the selection.** Every point, line, and label stays at full strength. Only the intervals of the points that are not selected fade, to about 20% opacity; the selected point keeps strong intervals and an accent ring, so colour is not its only cue. Never remove an interval, a provisional mark, or a sample size to quiet the view.
 - **Cells carry a value and an icon.** In a matrix or heatmap, each cell shows its value and a direction or status icon, on a fill or nothing, not a border of its own. The verdict word, such as Better or Worse, shows only on cells with a clear result, the ones that take a status fill; an unclear cell shows the icon alone. Every cell's accessible name holds the full words: the row, the column, the value, and the verdict.
 - **One key line.** Name the icons, line styles, and states on one line under the chart, not in a legend box, as [Mark the exceptions](DESIGN.md#minimal-by-default) asks.
-- **Short captions.** Start with how to read the chart, such as "Up and left is better", in one or two sentences. Method notes and multiple-comparison caveats go in a closed disclosure beside the chart.
+- **Short captions.** Start with how to read the chart, such as "Up and left is better", in one or two sentences. Method notes and multiple-comparison caveats go behind the information icon beside the chart's title.
 - **Direct labels.** Label points and series beside their marks, and move a label that would overlap another.
 - **Bigger, not busier.** Give the space these cuts free to the chart and its key values.
 
