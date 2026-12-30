@@ -206,6 +206,28 @@
       }
     },
     {
+      "id": "series",
+      "title": "Chart series",
+      "note": "Lines, bars, and their marks in a chart, in this order. Never for state, and never the only thing that tells two series apart.",
+      "comment": "Chart series, in order. A chart with one series uses the first, which is the accent.",
+      "roles": {
+        "color-series-1": "The first series, and the only one in a chart of one: the accent",
+        "color-series-2": "The second series",
+        "color-series-3": "The third series. For more, draw one small chart for each"
+      },
+      "tokens": {
+        "color-series-1": "{color-accent}",
+        "color-series-2": [
+          "#d1478f",
+          "#d6498f"
+        ],
+        "color-series-3": [
+          "#1f8fc4",
+          "#2b8ab8"
+        ]
+      }
+    },
+    {
       "id": "terminal-plates",
       "title": "Terminal plates",
       "note": "Terminal captures of the terminal folio identity and the 16 ANSI colours their output uses, plus command tokens kept for compatibility with the code well.",

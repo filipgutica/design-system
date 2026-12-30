@@ -26,7 +26,7 @@ test('the Stat tile links to a dashboard whose period and daily evidence agree',
   await expect(page.getByText('+34 vs prior 14 days')).toBeVisible()
   await expect(page.getByText('10 of 14 days recorded')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Oct 24: no completion data' }).press('Enter')
+  await page.getByRole('link', { name: 'Oct 24 No completion data' }).press('Enter')
   const missing = page.getByRole('row', { name: 'Oct 24 52 No data' })
   await expect(missing).toBeVisible()
   await expect(missing.getByRole('rowheader')).toBeFocused()
@@ -69,7 +69,7 @@ test('the trend breaks at missing days, keeps isolated days, and draws a measure
   expect(marks.map(([, y]) => y === 100)).toEqual([false, true, false])
   // Shape and a visible name tell the series apart, not colour alone.
   const cap = (selector: string) => page.locator(selector).first().evaluate((path) => getComputedStyle(path).strokeLinecap)
-  expect([await cap('.received-marker'), await cap('.completed-marker')]).toEqual(['square', 'round'])
+  expect([await cap('.received-marker'), await cap('.completed-marker')]).toEqual(['round', 'square'])
   await expect(page.locator('.dashboard-plot .end')).toHaveText(['Received', 'Completed'])
 })
 
@@ -90,6 +90,8 @@ test('the page as sent, before scripts run, is the 7-day view', async ({ page, b
   const still = await context.newPage()
   await still.goto(dashboard)
   await expect(still.getByRole('group', { name: 'Period' })).toBeHidden()
+  await expect(still.getByRole('img', { name: /^Jobs per day/ })).toBeVisible()
+  await expect(still.getByRole('table', { name: 'Daily counts' })).toBeVisible()
   await page.goto(dashboard)
   await period(page, '14 days').click()
   expect(await viewHtml(page)).not.toEqual(await viewHtml(still))
@@ -112,8 +114,17 @@ const withData = async (page: Page, { start = '2026-10-01', received, completed 
 }
 const days = (value: number | null) => Array<number | null>(28).fill(value)
 
+test('marks only the latest count and a day no line reaches', async ({ page }) => {
+  await page.goto(dashboard)
+  await period(page, '14 days').click()
+  const marks = (series: string) => page.locator(`.dashboard-plot > svg .${series}-marker`).evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute('d')!.match(/^M([\d.]+)/)![1])))
+  expect(await marks('received')).toEqual([100])
+  // Oct 25 and 27, days 11 and 13 of 14.
+  expect(await marks('completed')).toEqual([76.9, 92.3])
+})
+
 test('the axis fits large, small, and all-zero counts', async ({ page }) => {
-  for (const [value, ticks] of [[5000, ['0', '2K', '4K', '6K']], [3, ['0', '1', '2', '3']], [0, ['0', '1']]] as const) {
+  for (const [value, ticks] of [[5000, ['0', '2.5K', '5K']], [3, ['0', '2', '4']], [0, ['0', '1', '2']]] as const) {
     await withData(page, { received: days(value), completed: days(0) })
     await period(page, '14 days').click()
     await expect(page.locator('.dashboard-plot .tick'), String(value)).toHaveText([...ticks])
@@ -140,9 +151,83 @@ test('a series with no data says so, and a fall and no change are worded', async
 test('a date opens the daily counts and moves focus itself, without the browser following the link', async ({ page }) => {
   await page.goto(dashboard)
   await page.evaluate(() => addEventListener('click', (event) => { if ((event.target as Element).closest('a')) event.preventDefault() }, true))
-  await page.getByRole('link', { name: 'Oct 24: no completion data' }).click()
-  await expect(page.locator('#daily')).toHaveAttribute('open', '')
+  await page.getByRole('link', { name: 'Oct 24 No completion data' }).click()
+  await expect(page.locator('#daily')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Daily counts' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#day-2026-10-24')).toBeFocused()
+})
+
+test('the table takes the plot\'s place without moving the page', async ({ page }) => {
+  await page.goto(dashboard)
+  await period(page, '28 days').click()
+  const card = page.locator('.detail > section').first()
+  const height = (await card.boundingBox())!.height
+  const toggle = page.getByRole('button', { name: 'Daily counts' })
+  await expect(page.getByRole('table', { name: 'Daily counts' })).toBeHidden()
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('table', { name: 'Daily counts' })).toBeVisible()
+  await expect(page.locator('.dashboard-plot')).toBeHidden()
+  expect(Math.abs((await card.boundingBox())!.height - height)).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.dashboard-plot')).toBeVisible()
+})
+
+test('each day to check is one row, and the whole row opens it', async ({ page }) => {
+  await page.goto(dashboard)
+  const rows = page.locator('#check a')
+  await expect(rows).toHaveText(['Oct 28 No completion data', 'Oct 26 No completion data', 'Oct 25 No jobs completed', 'Oct 24 No completion data', 'Oct 23 No completion data'])
+  for (const row of await rows.all()) await expect(row).toHaveCSS('text-decoration-line', 'none')
+  const { width, height } = (await rows.nth(2).boundingBox())!
+  await rows.nth(2).click({ position: { x: width - 4, y: height - 4 } })
+  await expect(page.locator('#day-2026-10-25')).toBeFocused()
+})
+
+test('a day opened from the list or the address is in view below the sticky header', async ({ page }) => {
+  const clear = async (id: string) => {
+    const [row, head] = [(await page.locator(id).boundingBox())!, (await page.locator('.daily thead th').first().boundingBox())!]
+    expect(row.y).toBeGreaterThanOrEqual(head.y + head.height - 1)
+  }
+  // Oct 14 is in the 28-day table only.
+  await page.goto(`${dashboard}#day-2026-10-14`)
+  await expect(page.locator('#day-2026-10-14')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
+  await clear('#day-2026-10-14')
+  await page.goto('about:blank')
+  await page.goto(`${dashboard}#day-2026-10-25`)
+  await expect(page.locator('#day-2026-10-25')).toBeFocused()
+  await expect(period(page, '7 days')).toHaveAttribute('aria-pressed', 'true')
+  // From below: a day above the scrolled part must not stop under the header.
+  await period(page, '28 days').click()
+  await page.locator('.daily').evaluate((table) => { table.scrollTop = table.scrollHeight })
+  await page.evaluate(() => { location.hash = '#day-2026-10-10' })
+  await expect(page.locator('#day-2026-10-10')).toBeFocused()
+  await clear('#day-2026-10-10')
+  // A day the chosen period already holds does not change the period, nor does Back.
+  await page.evaluate(() => { location.hash = '#day-2026-10-25' })
+  await expect(page.locator('#day-2026-10-25')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
+  await page.goBack()
+  await expect(page.locator('#day-2026-10-10')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the names stay above the dates, and a shared stretch shows both lines', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto(dashboard)
+  await withData(page, { received: days(0), completed: days(0) })
+  const bottoms = await page.locator('.dashboard-plot .end').evaluateAll((names) => names.map((name) => name.getBoundingClientRect().bottom))
+  const dates = await page.locator('.dashboard-plot .day').first().evaluate((day) => day.getBoundingClientRect().top)
+  for (const bottom of bottoms) expect(bottom).toBeLessThanOrEqual(dates)
+  await page.goto(dashboard)
+  await withData(page, { received: Array(7).fill(30), completed: [15, 30, 30, 30, 30, 30, 35] })
+  const shared = page.locator('.dashboard-plot .shared')
+  await expect(shared).toHaveAttribute('d', /^(?:M[^ML]+L[^ML]+){4}$/)
+  const width = (selector: string) => page.locator(selector).first().evaluate((path) => parseFloat(getComputedStyle(path).strokeWidth))
+  expect(await width('.dashboard-plot .shared')).toBeGreaterThan(await width('.dashboard-plot .completed'))
+  await page.reload()
+  await page.goto(dashboard)
+  await expect(page.locator('.dashboard-plot .shared')).toHaveCount(0)
 })
 
 test('trend tiles show a gap, a measured zero, and missing data as three different things', async ({ page }) => {
@@ -175,7 +260,7 @@ test('the detail sits beside the trend on a wide page and below it on a narrow o
   await page.setViewportSize({ width: 800, height: 900 })
   const [above, below] = await boxes()
   expect(below.y).toBeGreaterThanOrEqual(above.y + above.height)
-  const targets = await page.locator('#check a, summary, footer a, .segmented').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height))
+  const targets = await page.locator('#check a, .quiet-action, footer a, .segmented').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height))
   expect(targets.length).toBeGreaterThan(5)
   for (const height of targets) expect(height).toBeGreaterThanOrEqual(44)
 })
@@ -194,6 +279,10 @@ test('forced colors keep both series and the tile edges', async ({ page }) => {
   expect(await stroke('.dashboard-plot .completed')).toBe(await system('Highlight'))
   expect(await stroke('.stat-trend path')).toBe(await system('CanvasText'))
   expect(await page.locator('.stat').first().evaluate((tile) => getComputedStyle(tile).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
+  const toggle = page.getByRole('button', { name: 'Daily counts' })
+  expect(await toggle.evaluate((button) => getComputedStyle(button).backgroundColor)).not.toBe(await system('Highlight'))
+  await toggle.click()
+  await expect(toggle).toHaveCSS('background-color', await system('Highlight'))
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -202,8 +291,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const width of [320, 390, 720, 1280]) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(dashboard)
-      await page.getByText('Daily counts', { exact: true }).click()
+      await page.getByRole('button', { name: 'Daily counts' }).click()
       await period(page, '28 days').click()
+      expect((await new AxeBuilder({ page }).analyze()).violations, `${width}px, table`).toEqual([])
+      await page.getByRole('button', { name: 'Daily counts' }).click()
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBe(width)
       expect((await new AxeBuilder({ page }).analyze()).violations, `${width}px`).toEqual([])
     }
@@ -215,9 +306,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       }
       const ratio = (a: string, b: string) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
       const stroke = (selector: string) => getComputedStyle(document.querySelector(selector)!).stroke
-      const page = getComputedStyle(document.body).backgroundColor
+      const card = getComputedStyle(document.querySelector('#trend')!.closest('section')!).backgroundColor
       const tile = getComputedStyle(document.querySelector('.stat')!).backgroundColor
-      return [ratio(stroke('.dashboard-plot .received'), page), ratio(stroke('.dashboard-plot .completed'), page), ratio(stroke('.stat-trend path'), tile)]
+      return [ratio(stroke('.dashboard-plot .received'), card), ratio(stroke('.dashboard-plot .completed'), card), ratio(stroke('.stat-trend path'), tile)]
     })
     for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(3)
   })
@@ -225,10 +316,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('short histories keep the selected calendar, flag missing receipts and distinguish near and equal counts', async ({ page }) => {
   await page.goto(dashboard)
-  await withData(page, { received: [5000, 5000, 5000, 5000, 5000, null, 5000], completed: [5000, 4997, 5003, 4980, 5000, 5000, 5000] })
+  await withData(page, { received: [5000, null, 5000, null, 5000, null, 5000, null, null], completed: [5000, null, 4997, null, 5003, null, 4980, null, 5000] })
   await period(page, '28 days').click()
   expect.soft(await page.locator('#days tr').count()).toBe(28)
-  expect.soft(await page.locator('.dashboard-plot').getAttribute('aria-label')).toContain('6 of 28 days recorded')
+  expect.soft(await page.locator('.dashboard-plot').getAttribute('aria-label')).toContain('4 of 28 days recorded')
   await page.setViewportSize({ width: 320, height: 800 })
   const marks = (series: string) => page.locator(`.dashboard-plot > svg .${series}-marker`).evaluateAll((nodes) =>
     nodes.map((node) => ({ x: node.getBoundingClientRect().x, y: node.getBoundingClientRect().y, size: parseFloat(getComputedStyle(node).strokeWidth) })))
@@ -240,17 +331,20 @@ test('short histories keep the selected calendar, flag missing receipts and dist
     const [above, below] = index === 2 ? [completed[index], received[index]] : [received[index], completed[index]]
     expect.soft(below.y - above.y).toBeGreaterThan((above.size + below.size) / 2)
   }
-  const link = page.getByRole('link', { name: 'Oct 6: no received data' })
+  const link = page.getByRole('link', { name: 'Oct 9 No received data' })
   await expect(link).toBeVisible({ timeout: 1000 })
   await link.press('Enter')
-  await expect(page.locator('#day-2026-10-06')).toBeFocused()
+  await expect(page.locator('#day-2026-10-09')).toBeFocused()
 })
 
 test('close marks stay on the baseline and ceiling, including ties', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto(dashboard)
-  await withData(page, { received: [200, null, 5, null, 0, 200, 0], completed: [199, null, 0, null, 0, 200, 1] })
+  await withData(page, { received: [200, null, 5, null, 0, null, 200, null, 0], completed: [199, null, 0, null, 0, null, 200, null, 1] })
+  await period(page, '14 days').click()
   const plot = page.locator('.dashboard-plot > svg')
+  // elementFromPoint sees only the viewport.
+  await plot.scrollIntoViewIfNeeded()
   const marks = await plot.evaluate((svg) => {
     const box = svg.getBoundingClientRect()
     return ['received', 'completed'].map((key) => Array.from(svg.querySelectorAll('.' + key + '-marker'), (mark) => {

@@ -442,13 +442,13 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** A tile with `--color-surface` fill, a transparent 1px border, `--radius-panel`, and `--space-4` padding, holding, top to bottom: a label in `--text-sm` `--color-muted`; the value in `--text-2xl` semibold `--color-text`, tabular numbers, with an optional unit in `--text-sm` `--color-muted`; and an optional context line in `--text-sm` `--color-muted`, such as "8 below reorder point", or a [badge](#badge). Tiles sit in a grid with `repeat(auto-fit, minmax(12rem, 1fr))` and an `--space-4` gap, outside a card.
+- **Anatomy.** A small panel, as in [Cards](DESIGN.md#surfaces): `--color-surface-raised` fill, `--shadow-surface`, a transparent 1px border, `--radius-panel`, and `--space-4` padding, holding, top to bottom: a label in `--text-sm` `--color-muted`; the value in `--text-2xl` semibold `--color-text`, tabular numbers, with an optional unit in `--text-sm` `--color-muted`; and an optional context line in `--text-sm` `--color-muted`, such as "8 below reorder point", or a [badge](#badge). Tiles sit in a grid with `repeat(auto-fit, minmax(12rem, 1fr))` and an `--space-4` gap, outside a card.
 - **States.** Rest. A tile that opens the records behind its number is a link: hover fills `--color-row-hover`, and focus-visible shows the focus ring.
 - **Do.** Use stat tiles for a few headline counts at the top of an overview, such as items in stock and items below their reorder point, each with a context line that says what the number means. Link a tile to the list of records it counts.
-- **Don't.** A border on each tile or a tile inside a card. Don't colour the value to show good or bad: a badge or the context line says it in words. Don't add a trend arrow or a sparkline without the period it compares.
+- **Don't.** A tile inside a card. Don't colour the value to show good or bad: a badge or the context line says it in words. Don't add a trend arrow or a sparkline without the period it compares.
 - **Keyboard and screen reader.** The label comes before the value in the DOM, so it is read first. A tile without a link is a `<div>` holding a `<dl>` with one `<dt>` and its `<dd>`s. A linked tile is one `<a>` whose name reads the label, the value, and the context line, such as "Below reorder point, 8 items".
 - **Motion.** A linked tile's fill changes over `--duration-fast` with `--ease-out`.
-- **Forced colors.** The fill drops, and the transparent border draws as the system edge, so each tile keeps its outline.
+- **Forced colors.** The fill and shadow drop, and the transparent border draws as the system edge, so each tile keeps its outline.
 
 ### Trend tiles
 
