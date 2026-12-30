@@ -35,7 +35,7 @@ Open the [dashboard example](visualizations/dashboard.html) and switch periods. 
 | --- | --- | --- |
 | Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the signed change or the coverage |
 | Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one muted line from zero |
-| Trend chart | One or two series on one scale, by day | `.dashboard-plot` in a card: thin lines on three hairlines from zero, a mark at the end of each line, and its name beside it. `LineChart` in `@filipgutica/react-ui` |
+| Trend chart | One to three series on one scale, by day | `.dashboard-plot` in a card: thin lines on three hairlines from zero, a mark at the end of each line, and its name beside it. `LineChart` in `@filipgutica/react-ui` |
 | Exceptions | The days that need a look | One [row](components.md#list-row) for each day, newest first: the date, its reason in `--color-muted`, and a chevron. The whole row opens that day in the table, with no underline |
 | Breakdown list | One figure by source, such as jobs by site | Named rows with a thin bar each, on one scale from zero. A row can filter the chart. `BarList` in `@filipgutica/react-ui` |
 | Coverage strip | Which days each source reported | One bar for each day: full came, short is missing, blank was not due. `CoverageStrip` in `@filipgutica/react-ui` |
@@ -64,10 +64,11 @@ With more than three metrics, or a figure with sources to compare, show one metr
 
 **Draw it**
 
-- **Line.** 1.5px, solid, with round joins, and straight between days. No dot on each day: the line is the shape, and the exact values are in the tooltip and the table. Mark only the latest value, and a recorded day between two missing ones, which a line cannot draw.
+- **Line.** 1.5px, solid, with round joins, and straight between days. No dot on each day: the line is the shape, and the exact values are in the table, and in a tooltip when the chart has one. Mark only the latest value, and a recorded day between two missing ones, which a line cannot draw.
 - **Grid.** Three 1px lines in `--color-border-subtle`: zero, the middle, and a round top. No axis line and no tick marks. Labels are `--text-xs` in `--color-muted`: those three values, and the first, middle, and last day.
-- **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. They stay apart for readers with colour blindness in every theme. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
+- **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. In every theme they stay apart in simulations of the two red-green colour blindnesses, protanopia and deuteranopia. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
 - **More than colour.** Each series has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
+- **Shared stretch.** Where two lines run on the same values, the one on top hides the other, which then looks like missing data. In a chart without a tooltip, draw the lower line wider there, so both show.
 - **Earlier period.** Draw what the reader compares with, such as the prior week, in `--color-muted` under the current line.
 - **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl` with its change, as in a stat tile. Leave it out when the selected tile already shows it.
 - **Bars.** Narrow, with `--radius-mark` at most and a 1px gap between stacked parts.

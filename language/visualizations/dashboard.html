@@ -50,6 +50,8 @@ h2 { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--we
 .dashboard-plot .grid { stroke: var(--color-border-subtle); stroke-width: 1; }
 .dashboard-plot :is(.received, .received-marker) { stroke: var(--color-series-1); }
 .dashboard-plot :is(.completed, .completed-marker) { stroke: var(--color-series-2); }
+/* Under a stretch where both lines have the same counts, so neither hides the other. */
+.dashboard-plot .shared { stroke: var(--color-series-1); stroke-width: 5; }
 .dashboard-plot .received-marker { stroke-width: 6; stroke-linecap: round; }
 .dashboard-plot .completed-marker { stroke-width: 5; stroke-linecap: square; }
 /* Separate nearby marks without moving either line. */
@@ -79,7 +81,7 @@ h2 { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--we
 @media (hover: hover) { .exceptions a:hover { background: var(--color-row-hover); } }
 footer a { display: inline-flex; align-items: center; min-height: var(--control-sm); }
 /* The table takes the plot's place at its height, so the page below stays still. */
-.daily { height: 17.8rem; overflow: auto; }
+.daily { height: 17.8rem; scroll-padding-top: var(--row); overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 th, td { height: var(--row); padding: 0 var(--space-3); border-bottom: 1px solid var(--color-border-subtle); text-align: right; }
 th { font-weight: var(--weight-medium); }
@@ -96,7 +98,9 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   .segmented button[aria-pressed="true"]:is(:focus-visible, .is-focus) { outline-color: HighlightText; }
   .stat-trend, .dashboard-plot :is(.received, .received-marker) { stroke: CanvasText; }
   .dashboard-plot :is(.completed, .completed-marker) { stroke: Highlight; }
+  .dashboard-plot .shared { stroke: CanvasText; }
   .dashboard-plot .grid { stroke: GrayText; }
+  .trend-head > button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
 </style>
 </head>
@@ -188,7 +192,13 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
     // Each name sits level with its last recorded value, moved apart where the two would touch.
     const [first, second] = series.map(({ values }) => at(recorded(values).at(-1) ?? 0));
     const push = Math.max(0, 10 - Math.abs(first - second)) / 2;
-    const ends = first >= second ? [first + push, second - push] : [first - push, second + push];
+    // The lower name stops above the dates, and the upper one keeps its distance from it.
+    const low = Math.max(4, Math.min(first, second) - push);
+    const high = Math.max(low + 10, Math.max(first, second) + push);
+    const ends = first >= second ? [high, low] : [low, high];
+    const [one, two] = series.map(({ values }) => plot(values, max));
+    const same = (i) => one[i] && two[i] && days[i].received === days[i].completed;
+    const shared = one.map((point, i) => (i > 0 && same(i - 1) && same(i) ? `M${one[i - 1].join(' ')}L${point.join(' ')}` : '')).join('');
     const marks = (key, values) => {
       const points = plot(values, max);
       const latest = values.findLastIndex((value) => value !== null);
@@ -216,7 +226,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
     }).join(' ');
     return `<div class="dashboard-plot" role="img" aria-label="Jobs per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="${ticks.map((tick) => `M0 ${round(100 - at(tick))}H100`).join('')}"></path>
-${series.map(({ key, values }) => `<path class="${key}" d="${line(plot(values, max))}"></path>${marks(key, values)}`).join('\n')}</svg>
+${shared ? `<path class="shared" d="${shared}"></path>\n` : ''}${series.map(({ key, values }) => `<path class="${key}" d="${line(plot(values, max))}"></path>${marks(key, values)}`).join('\n')}</svg>
 ${ticks.map((tick) => `<span class="tick" style="bottom: ${at(tick)}%">${tick.toLocaleString('en-US', { notation: 'compact' })}</span>`).join('')}
 ${dates.map((i) => `<span class="day" style="left: ${round((i / (days.length - 1)) * 100)}%">${days[i].label}</span>`).join('')}
 ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(ends[i])}%"><svg viewBox="0 0 8 8"><path class="${key}-marker" d="M4 4h0"></path></svg>${name}</span>`).join('')}</div>`;
@@ -247,11 +257,13 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
   render(7);
   const group = document.querySelector('.segmented');
   group.hidden = false;
-  group.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
+  const choose = (button) => {
     for (const other of group.children) other.setAttribute('aria-pressed', String(other === button));
     render(Number(button.dataset.days));
+  };
+  group.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) choose(button);
   });
   // The table and the plot take turns. Without the script both show.
   const toggle = $('show-daily');
@@ -270,6 +282,17 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
     showDaily(true);
     $(link.hash.slice(1)).focus();
   });
+  // An address that names a day opens it, in the shortest period that holds it.
+  const openAddress = () => {
+    const back = DAYS.length - DAYS.findIndex(({ id }) => `#${id}` === location.hash);
+    const button = Array.from(group.children).find(({ dataset }) => back <= Number(dataset.days));
+    if (!button) return;
+    if (!$(location.hash.slice(1))) choose(button);
+    showDaily(true);
+    $(location.hash.slice(1)).focus();
+  };
+  addEventListener('hashchange', openAddress);
+  openAddress();
 })();
 </script>
 </body>

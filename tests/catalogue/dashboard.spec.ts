@@ -183,6 +183,46 @@ test('each day to check is one row, and the whole row opens it', async ({ page }
   await expect(page.locator('#day-2026-10-25')).toBeFocused()
 })
 
+test('a day opened from the list or the address is in view below the sticky header', async ({ page }) => {
+  const clear = async (id: string) => {
+    const [row, head] = [(await page.locator(id).boundingBox())!, (await page.locator('.daily thead th').first().boundingBox())!]
+    expect(row.y).toBeGreaterThanOrEqual(head.y + head.height - 1)
+  }
+  // Oct 14 is in the 28-day table only.
+  await page.goto(`${dashboard}#day-2026-10-14`)
+  await expect(page.locator('#day-2026-10-14')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
+  await clear('#day-2026-10-14')
+  await page.goto('about:blank')
+  await page.goto(`${dashboard}#day-2026-10-25`)
+  await expect(page.locator('#day-2026-10-25')).toBeFocused()
+  await expect(period(page, '7 days')).toHaveAttribute('aria-pressed', 'true')
+  // From below: a day above the scrolled part must not stop under the header.
+  await period(page, '28 days').click()
+  await page.locator('.daily').evaluate((table) => { table.scrollTop = table.scrollHeight })
+  await page.evaluate(() => { location.hash = '#day-2026-10-10' })
+  await expect(page.locator('#day-2026-10-10')).toBeFocused()
+  await clear('#day-2026-10-10')
+})
+
+test('the names stay above the dates, and a shared stretch shows both lines', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto(dashboard)
+  await withData(page, { received: days(0), completed: days(0) })
+  const bottoms = await page.locator('.dashboard-plot .end').evaluateAll((names) => names.map((name) => name.getBoundingClientRect().bottom))
+  const dates = await page.locator('.dashboard-plot .day').first().evaluate((day) => day.getBoundingClientRect().top)
+  for (const bottom of bottoms) expect(bottom).toBeLessThanOrEqual(dates)
+  await page.goto(dashboard)
+  await withData(page, { received: Array(7).fill(30), completed: [15, 30, 30, 30, 30, 30, 35] })
+  const shared = page.locator('.dashboard-plot .shared')
+  await expect(shared).toHaveAttribute('d', /^(?:M[^ML]+L[^ML]+){4}$/)
+  const width = (selector: string) => page.locator(selector).first().evaluate((path) => parseFloat(getComputedStyle(path).strokeWidth))
+  expect(await width('.dashboard-plot .shared')).toBeGreaterThan(await width('.dashboard-plot .completed'))
+  await page.reload()
+  await page.goto(dashboard)
+  await expect(page.locator('.dashboard-plot .shared')).toHaveCount(0)
+})
+
 test('trend tiles show a gap, a measured zero, and missing data as three different things', async ({ page }) => {
   await page.goto(catalogue)
   const tile = (label: string) => page.locator('#stat-tile .trend-tiles .stat', { has: page.getByText(label, { exact: true }) })
@@ -232,6 +272,10 @@ test('forced colors keep both series and the tile edges', async ({ page }) => {
   expect(await stroke('.dashboard-plot .completed')).toBe(await system('Highlight'))
   expect(await stroke('.stat-trend path')).toBe(await system('CanvasText'))
   expect(await page.locator('.stat').first().evaluate((tile) => getComputedStyle(tile).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
+  const toggle = page.getByRole('button', { name: 'Daily counts' })
+  expect(await toggle.evaluate((button) => getComputedStyle(button).backgroundColor)).not.toBe(await system('Highlight'))
+  await toggle.click()
+  await expect(toggle).toHaveCSS('background-color', await system('Highlight'))
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {
