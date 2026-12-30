@@ -64,6 +64,8 @@ With more than three metrics, or a figure with sources to compare, show one metr
 
 **Draw it**
 
+In an app that already uses `@filipgutica/react-ui`, use its charts. When you build a new chart component, draw its SVG with `d3-scale` and `d3-shape`, and keep both out of its props. [Chart drawing](decisions.md) has the reason.
+
 - **Line.** 1.5px, solid, with round joins, and straight between days. No dot on each day: the line is the shape, and the exact values are in the table, and in a tooltip when the chart has one. Mark only the latest value, and a recorded day between two missing ones, which a line cannot draw.
 - **Grid.** Three 1px lines in `--color-border-subtle`: zero, the middle, and a round top. No axis line and no tick marks. Labels are `--text-xs` in `--color-muted`: those three values, and the first, middle, and last day.
 - **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. In every theme they stay apart in simulations of the two red-green colour blindnesses, protanopia and deuteranopia. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
