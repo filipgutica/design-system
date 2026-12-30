@@ -203,6 +203,13 @@ test('a day opened from the list or the address is in view below the sticky head
   await page.evaluate(() => { location.hash = '#day-2026-10-10' })
   await expect(page.locator('#day-2026-10-10')).toBeFocused()
   await clear('#day-2026-10-10')
+  // A day the chosen period already holds does not change the period, nor does Back.
+  await page.evaluate(() => { location.hash = '#day-2026-10-25' })
+  await expect(page.locator('#day-2026-10-25')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
+  await page.goBack()
+  await expect(page.locator('#day-2026-10-10')).toBeFocused()
+  await expect(period(page, '28 days')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('the names stay above the dates, and a shared stretch shows both lines', async ({ page }) => {

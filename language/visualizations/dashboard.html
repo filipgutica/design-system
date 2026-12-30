@@ -282,7 +282,8 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
     showDaily(true);
     $(link.hash.slice(1)).focus();
   });
-  // An address that names a day opens it, in the shortest period that holds it.
+  // An address that names a day opens it. The chosen period stays when it holds that day.
+  // Otherwise the shortest one that does is chosen.
   const openAddress = () => {
     const back = DAYS.length - DAYS.findIndex(({ id }) => `#${id}` === location.hash);
     const button = Array.from(group.children).find(({ dataset }) => back <= Number(dataset.days));
