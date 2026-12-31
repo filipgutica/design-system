@@ -70,12 +70,12 @@ In an app that already uses `@filipgutica/react-ui`, use its charts. When you bu
 - **Fill.** A line on its own, or with only an earlier period beside it, has a fill down to zero in its own colour: 24% at the top, fading to nothing. It stops at a missing day. Two or more coloured lines have none, because fills that overlap make a colour that is in no key.
 - **Grid.** Three 1px lines in `--color-border-subtle`: zero, the middle, and a round top. No axis line and no tick marks. Labels are `--text-xs` in `--color-muted`: those three values, and the first, middle, and last day.
 - **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. In every theme they stay apart in simulations of the two red-green colour blindnesses, protanopia and deuteranopia. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
-- **More than colour.** Each series has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
+- **More than colour.** With two or more coloured lines, each has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
 - **Shared stretch.** Where two lines run on the same values, the one on top hides the other, which then looks like missing data. In a chart without a tooltip, draw the lower line wider there, so both show.
 - **Earlier period.** Draw what the reader compares with, such as the prior week, as a dashed line in `--color-muted` under the current one. Dashes mean only this. Its key shows a dash.
 - **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl`, with its change in a [chip](components.md#trend-tiles) beside it. Leave it out when the selected tile already shows it.
 - **Bars.** Narrow, with `--radius-mark` at most and a 1px gap between stacked parts.
-- **View.** A choice inside the card, such as chart or counts, is a [plain segmented control](components.md#segmented-control).
+- **View.** A choice between views inside the card, such as by day or by model, is a [plain segmented control](components.md#segmented-control). A chart with one view keeps the icon-only toggle for its values.
 - **Card.** Give each chart a card: `--color-surface-raised`, `--shadow-surface`, `--radius-panel`. Tiles and charts share one `--space-4` grid.
 - Keep axis and series labels in HTML, so they stay readable when the plot narrows.
 - Give the plot `role="img"` and a name with the period, and each series' range and coverage. The table holds the values.
