@@ -964,7 +964,7 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
   '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.table tbody th[scope="row"]::before', '.table tbody .table-group th', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
-  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
+  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.stat-change', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],

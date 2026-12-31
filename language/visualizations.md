@@ -34,8 +34,8 @@ Open the [dashboard example](visualizations/dashboard.html) and switch periods. 
 | Part | Use it for | Recipe |
 | --- | --- | --- |
 | Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the signed change or the coverage |
-| Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one muted line from zero |
-| Trend chart | One to three series on one scale, by day | `.dashboard-plot` in a card: thin lines on three hairlines from zero, a mark at the end of each line, and its name beside it. `LineChart` in `@filipgutica/react-ui` |
+| Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one accent line with a fading fill, or bars for a count |
+| Trend chart | One to three series on one scale, by day | `.dashboard-plot` in a card: 2px lines on three hairlines from zero. One line has a fading fill, and two or three have a mark and a name at the end of each. `LineChart` in `@filipgutica/react-ui` |
 | Exceptions | The days that need a look | One [row](components.md#list-row) for each day, newest first: the date, its reason in `--color-muted`, and a chevron. The whole row opens that day in the table, with no underline |
 | Breakdown list | One figure by source, such as jobs by site | Named rows with a thin bar each, on one scale from zero. A row can filter the chart. `BarList` in `@filipgutica/react-ui` |
 | Coverage strip | Which days each source reported | One bar for each day: full came, short is missing, blank was not due. `CoverageStrip` in `@filipgutica/react-ui` |
@@ -66,14 +66,16 @@ With more than three metrics, or a figure with sources to compare, show one metr
 
 In an app that already uses `@filipgutica/react-ui`, use its charts. When you build a new chart component, draw its SVG with `d3-scale` and `d3-shape`, and keep both out of its props. [Chart drawing](decisions.md) has the reason.
 
-- **Line.** 1.5px, solid, with round joins, and straight between days. No dot on each day: the line is the shape, and the exact values are in the table, and in a tooltip when the chart has one. Mark only the latest value, and a recorded day between two missing ones, which a line cannot draw.
+- **Line.** 2px, solid, with round joins, straight between days, and from edge to edge of the plot. No dot on each day: the line is the shape, and the exact values are in the table, and in a tooltip when the chart has one. Mark the latest value only when there are two or more coloured lines, and always a recorded day between two missing ones, which a line cannot draw.
+- **Fill.** A line on its own, or with only an earlier period beside it, has a fill down to zero in its own colour: 24% at the top, fading to nothing. It stops at a missing day. Two or more coloured lines have none, because fills that overlap make a colour that is in no key.
 - **Grid.** Three 1px lines in `--color-border-subtle`: zero, the middle, and a round top. No axis line and no tick marks. Labels are `--text-xs` in `--color-muted`: those three values, and the first, middle, and last day.
 - **Colour.** Use `--color-series-1`, `--color-series-2`, and `--color-series-3` in order, never a status colour. In every theme they stay apart in simulations of the two red-green colour blindnesses, protanopia and deuteranopia. For more than three, draw one small chart for each on the same scale. A series keeps its colour when a filter hides another.
 - **More than colour.** Each series has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
 - **Shared stretch.** Where two lines run on the same values, the one on top hides the other, which then looks like missing data. In a chart without a tooltip, draw the lower line wider there, so both show.
-- **Earlier period.** Draw what the reader compares with, such as the prior week, in `--color-muted` under the current line.
-- **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl` with its change, as in a stat tile. Leave it out when the selected tile already shows it.
+- **Earlier period.** Draw what the reader compares with, such as the prior week, as a dashed line in `--color-muted` under the current one. Dashes mean only this. Its key shows a dash.
+- **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl`, with its change in a [chip](components.md#trend-tiles) beside it. Leave it out when the selected tile already shows it.
 - **Bars.** Narrow, with `--radius-mark` at most and a 1px gap between stacked parts.
+- **View.** A choice inside the card, such as chart or counts, is a [plain segmented control](components.md#segmented-control).
 - **Card.** Give each chart a card: `--color-surface-raised`, `--shadow-surface`, `--radius-panel`. Tiles and charts share one `--space-4` grid.
 - Keep axis and series labels in HTML, so they stay readable when the plot narrows.
 - Give the plot `role="img"` and a name with the period, and each series' range and coverage. The table holds the values.
