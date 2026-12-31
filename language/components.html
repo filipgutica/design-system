@@ -481,6 +481,12 @@
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); }
   .card-head h4 { font-size: var(--text-md); font-weight: var(--weight-medium); line-height: var(--leading); letter-spacing: 0; }
   .card-body { padding: 0 var(--space-4) var(--space-4); font-size: var(--text-sm); color: var(--color-muted); }
+  .section-card { width: 100%; }
+  .section-card > .card-head { min-height: var(--control-lg); margin-inline: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .section-card > .card-head h4 { font-weight: var(--weight-semibold); }
+  .section-card > .card-head h4 > span { margin-inline-start: var(--space-1); color: var(--color-muted); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+  .section-card > .rows { padding: var(--space-1) var(--space-2) var(--space-2); }
+  .section-card > .rows > li + li::before { content: ""; position: absolute; inset: 0 var(--space-2) auto; border-top: 1px solid var(--color-border-subtle); }
   .card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-inline: var(--space-4); padding-block: var(--space-3); border-top: 1px solid var(--color-border-subtle); color: var(--color-muted); font-size: var(--text-sm); }
 
   /* Description list: one record's details as term and value pairs, each pair in a div. Each pair is a subgrid
@@ -1162,7 +1168,7 @@
   .row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-2) var(--space-6); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
   .row:last-child { border-bottom: 0; }
   /* A row's label. :where keeps the rule's specificity, so it stays out of the thread panel's header, which conversation.css draws. */
-  .row h4:not(:where(.pane-head h4)) { padding-top: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: 0; }
+  .row h4:not(:where(.pane-head h4, .card-head h4)) { padding-top: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: 0; }
   .states { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-4) var(--space-6); min-width: 0; }
   /* The column may shrink below a specimen's content, so a scrolling tab list scrolls instead of widening the page. */
   .state { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; justify-items: start; min-width: 0; max-width: 100%; }
@@ -1328,6 +1334,7 @@
   <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></symbol>
   <symbol id="i-wrap" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h9a2 2 0 0 1 0 4H8.5M10 10.5 8.5 12l1.5 1.5M2.5 12h3"/></symbol>
   <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
   <symbol id="i-help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6.6 6.4a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9M8 10.8v.2"/></symbol>
   <symbol id="i-alert" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.8v.2"/></symbol>
   <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.8 8.2l1.5 1.5 2.9-3"/></symbol>
@@ -1864,10 +1871,13 @@
 
   <section class="component" id="surface-and-card" data-layer="Core" aria-labelledby="card-title">
     <header><h3 id="card-title">Surface and card</h3><span class="badge">Core</span><a href="components.md#surface-and-card">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="surface-and-card" aria-label="Copy link to Surface and card" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
-    <p class="purpose">Panels and cards for parallel, comparable content.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use cards for a few parallel, self-contained items that a reader compares, such as plans or projects.</dd><dt>Don’t</dt><dd>A panel inside a panel, or cards around ordinary prose.</dd></dl>
+    <p class="purpose">Panels, section cards, and cards for parallel, comparable content.</p>
+    <dl class="guidance"><dt>Do</dt><dd>On an application screen with several named sections, such as Apps, Files, and Details on a client’s page, use a card for each section, and also for a few parallel, self-contained items that a reader compares, such as plans or projects. Inside a card, a divider separates the rows.</dd><dt>Don’t</dt><dd>A panel inside a panel, cards around ordinary prose, a card around the only table, form, or conversation on a page, or a card in a side panel or dialog, where a divider separates the sections.</dd></dl>
     <div class="row"><h4>Card</h4><div class="states">
       <div class="state wide"><article class="card" aria-labelledby="card-sample-title"><div class="card-head"><h4 id="card-sample-title">API p95 latency</h4><span class="badge danger">Alerting</span></div><div class="card-body">412 ms against a 300 ms threshold for 10 minutes.</div><div class="card-foot"><span>checkout-api</span><span>Updated 2 minutes ago</span></div></article><span class="caption">Header, body, and footer</span></div>
+    </div></div>
+    <div class="row"><h4>Section card</h4><div class="states">
+      <div class="state wide"><article class="card section-card" aria-labelledby="section-card-title"><div class="card-head"><h4 id="section-card-title">Apps <span>2</span></h4><button class="btn secondary" type="button" data-size="sm">Add app</button></div><ul class="rows" aria-labelledby="section-card-title"><li><span class="row-lead"><span class="row-tile"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="row-main"><a class="row-text wrap" href="#surface-and-card">Price lists</a><span class="row-note">Check the intake package</span></span></span><span class="row-end"><span class="badge">Planning</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li><span class="row-lead"><span class="row-tile"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="row-main"><a class="row-text wrap" href="#surface-and-card">Stock count</a><span class="row-note">Nothing to do</span></span></span><span class="row-end"><span class="badge success">Live</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ul></article><span class="caption">One section of a page: the header’s rule, then rows with dividers</span></div>
     </div></div>
     <div class="row"><h4>Surface</h4><div class="states">
       <div class="state"><div class="surface">Default padding</div><span class="caption">Default</span></div>
@@ -2009,7 +2019,7 @@
   <section class="component" id="list-row" data-layer="Core" data-states="hover selected focus" aria-labelledby="list-row-title">
     <header><h3 id="list-row-title">List row</h3><span class="badge">Core</span><a href="components.md#list-row">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="list-row" aria-label="Copy link to List row" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">One line per item in a list to scan, such as todos or work items.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use list rows where the reader scans many items for one to open, such as todos and work items, and keep the conversation in the item’s thread.</dd><dt>Don’t</dt><dd>A message row, an avatar, or a second line of detail in a list that is for scanning; or more than one control in a row. A selected row with an accent bar.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use list rows where the reader scans many items for one to open, such as todos and work items, and keep the conversation in the item’s thread.</dd><dt>Don’t</dt><dd>A message row, an avatar, or a second line of detail in a list that is for scanning, other than an entity row’s; or more than one control in a row. A selected row with an accent bar.</dd></dl>
     <div class="row"><h4>Live</h4><div class="states">
       <div class="state wide"><ul class="rows" aria-label="Todos, live"><li><span class="row-check" aria-hidden="true"></span><span class="row-text">Delete the 7 local thread databases that still hold secret values, and their threads</span><span class="row-meta">Dec 2</span></li><li><span class="row-check" aria-hidden="true"></span><span class="row-text">Close the old todos repo once the board has run for a month</span><span class="row-meta">Nov 30</span></li></ul><p class="row-more"><a href="#list-row">Show 5 resolved</a></p><span class="caption">Todos: the open mark, the text cut short, and the date; resolved items behind a link</span></div>
       <div class="state wide"><ul class="rows" aria-label="Work items, live"><li><a class="row-text" href="#list-row">Add the sandbox exception in devchat setup</a><span class="row-meta">Blocked on you</span></li><li><a class="row-text" href="#list-row">Sync timer every 5 minutes</a><span class="row-meta">PR #318</span></li></ul><span class="caption">Work items: each row links to its thread</span></div>
@@ -2022,6 +2032,7 @@
     <div class="row"><h4>Variants</h4><div class="states">
       <div class="state wide" inert><ul class="rows" aria-label="Guidance records"><li><a class="row-text wrap" href="#list-row">Keep approval prompts rare: run read-only checks inside the sandbox, and give the user the command instead of retrying outside it.</a><span class="row-meta">14 uses · 3 machines</span></li></ul><span class="caption">Wrap: a sentence shows two lines before it ends</span></div>
       <div class="state wide" inert><ul class="rows" aria-label="Nightly changes"><li><span class="row-text"><strong>Merged</strong> two records about approval prompts into one</span><button class="btn ghost" type="button" data-size="sm" aria-label="Undo the merge">Undo</button></li></ul><span class="caption">With one control at the end</span></div>
+      <div class="state wide" inert><ul class="rows" aria-label="Apps"><li><span class="row-lead"><span class="row-tile"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="row-main"><a class="row-text wrap" href="#list-row">Order tracking</a><span class="row-note">The client picks the order statuses</span></span></span><span class="row-end"><span class="badge">In development</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ul><span class="caption">Entity row: what it is, its name, what is next, and its status</span></div>
     </div></div>
   </section>
 

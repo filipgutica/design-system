@@ -79,6 +79,7 @@ const quieter = `<!doctype html><html lang="en"><head>
     <div class="answers"><button data-slot="button" data-variant="secondary" data-size="sm" type="button">Yes</button><button data-slot="button" data-variant="secondary" data-size="sm" type="button">No</button><a class="reply" href="#x">Reply</a></div></div></div></li></ol>
   <details class="answered"><summary>You answered 2</summary></details>
   <ul class="rows" aria-label="Work items"><li><span class="row-check" aria-hidden="true"></span><a class="row-text" href="#x">${'A long work item title '.repeat(20)}</a><span class="row-meta">PR #318</span></li></ul><p class="row-more"><a href="#x">Show 5 resolved</a></p>
+  <ul class="rows" id="entities" aria-label="Apps"><li><span class="row-lead"><span class="row-tile"><svg aria-hidden="true"><use href="#i-menu"/></svg></span><span class="row-main"><a class="row-text wrap" href="#x">${'A long app name '.repeat(20)}</a><span class="row-note">${'What is next '.repeat(20)}</span></span></span><span class="row-end"><span class="badge">In development</span><svg aria-hidden="true"><use href="#i-menu"/></svg></span></li></ul>
   </body></html>`
 
 const openQuieter = async (target: Page) => {
@@ -585,4 +586,27 @@ test('in an application, the page and the side panel scroll on their own, and th
   // On paper there is nothing to scroll.
   await target.emulateMedia({ media: 'print' })
   expect(await extra('.side-panel-frame > main')).toBe(0)
+})
+
+test('with only the package stylesheets, an entity row keeps its parts together and is one target over the whole row', async ({ page: target }) => {
+  await target.setViewportSize({ width: 320, height: 800 })
+  await openQuieter(target)
+  const row = target.locator('#entities > li')
+  const got = await row.evaluate((node) => {
+    const box = (selector: string) => node.querySelector(selector)!.getBoundingClientRect()
+    const cover = getComputedStyle(node.querySelector('a')!, '::after')
+    return {
+      tile: [box('.row-tile').width, box('.row-tile').height], below: box('.row-note').top >= box('.row-text').bottom - 1,
+      beside: box('.row-tile').right <= box('.row-text').left, chevron: box('.row-end svg').top < box('.badge').bottom && box('.row-end svg').bottom > box('.badge').top,
+      short: box('.row-main').height <= 4 * parseFloat(getComputedStyle(node.querySelector('.row-note')!).lineHeight) + 1,
+      cover: [parseFloat(cover.width), parseFloat(cover.height)], row: [node.getBoundingClientRect().width, node.getBoundingClientRect().height],
+      fits: node.scrollWidth <= node.clientWidth,
+    }
+  })
+  expect(got).toMatchObject({ tile: [36, 36], below: true, beside: true, chevron: true, short: true, fits: true })
+  expect(got.cover[0]).toBeCloseTo(got.row[0], 0)
+  expect(got.cover[1]).toBeCloseTo(got.row[1], 0)
+  await target.keyboard.press('Tab')
+  await row.locator('a').focus()
+  expect(await row.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('solid')
 })
