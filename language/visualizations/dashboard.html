@@ -308,7 +308,7 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
     $('check').innerHTML = checks(days);
     $('compare').innerHTML = compare(days, prior);
     // The earlier line's values, while the comparison is drawn.
-    const compared = complete(prior.map(({ received }) => received), length);
+    const compared = [days, prior].every((list) => complete(list.map(({ received }) => received), length));
     $('prior-head').hidden = !compared;
     $('prior-head').textContent = `Received ${length} days before`;
     $('days').innerHTML = days.map((day, i) => `<tr><th scope="row" id="${day.id}" tabindex="-1">${day.label}</th>${cell(day.received)}${cell(day.completed)}${compared ? cell(prior[i].received) : ''}</tr>`).join('\n');

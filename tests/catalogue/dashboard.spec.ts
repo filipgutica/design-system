@@ -262,6 +262,13 @@ test('one figure has a fill and a dashed earlier period, and no comparison witho
   await expect(page.locator('#prior-head')).toBeHidden()
 })
 
+test('a missing day in the current period removes the comparison from the chart and the table', async ({ page }) => {
+  await withData(page, { received: days(20).with(-1, null), completed: days(0) })
+  await expect(page.locator('#compare')).toContainText('Two complete periods are needed to compare.')
+  await expect(page.locator('#prior-head')).toBeHidden()
+  await expect(page.locator('#days tr').first().locator('td')).toHaveCount(2)
+})
+
 test('an earlier period with the same counts still shows beside the current line', async ({ page }) => {
   await withData(page, { received: days(20), completed: days(0) })
   await expect(page.locator('#compare .prior-shared')).toHaveAttribute('d', /^(M[^L]+L[^M]+){6}$/)
