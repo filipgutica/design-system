@@ -186,7 +186,7 @@ const pairs: Pair[] = [
   { name: 'icon-only segmented control', specimen: '#segmented-control .segmented[data-icon-only][data-live]', part: 'segmented-icon', props: [...box, 'padding-left'] },
   { name: 'icon-only segmented thumb', specimen: '#segmented-control .segmented[data-icon-only][data-live] button[aria-pressed="true"]', specimenPseudo: '::before', part: 'segmented-icon-indicator', props: thumb },
   { name: 'icon-only segmented option', specimen: '#segmented-control .segmented[data-icon-only] button[aria-pressed="false"]', part: 'seg-icon-grid', props: [...control, 'width'] },
-  { name: 'small segmented option', specimen: '#segmented-control .segmented[data-size="sm"] button[aria-pressed="true"]', part: 'seg-sm-item', props: control },
+  { name: 'small segmented option', specimen: '#segmented-control .segmented[data-size="sm"]:not([data-variant]) button[aria-pressed="true"]', part: 'seg-sm-item', props: control },
   { name: 'large segmented option', specimen: '#segmented-control .segmented[data-size="lg"] button[aria-pressed="true"]', part: 'seg-lg-item', props: control },
   { name: 'tab list', specimen: '#tabs .tablist', part: 'tabs-list', props: ['display', 'padding-top', 'padding-left', 'overflow-x', 'isolation'] },
   { name: 'tab', specimen: `#tabs .tab${restTab}`, part: 'tab-history', props: control },
