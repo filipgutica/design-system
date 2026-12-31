@@ -24,7 +24,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Inputs | Text input and textarea, select, combobox, number field, field wrapper, slider |
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout, account panel |
-| Data display | Description list, table, stat tile, list row |
+| Data display | Description list, table, stat card, sparkline, list row |
 | Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app sidebar, app bar |
 | Conversation | Message row, message group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer, tool-call disclosure, link card, mention |
 | Tasks | Task row, task entry, due presets, undo bar |
@@ -439,42 +439,49 @@ Layer: Core.
 - **Motion.** The fill changes over `--duration-fast` with `--ease-out`.
 - **Forced colors.** The fills drop. The lines are borders or take `CanvasText`, so they stay.
 
-## Stat tile
+## Stat card
 
 Layer: Core.
 
-- **Anatomy.** A small panel, as in [Cards](DESIGN.md#surfaces): `--color-surface-raised` fill, `--shadow-surface`, a transparent 1px border, `--radius-panel`, and `--space-4` padding, holding, top to bottom: a label in `--text-sm` `--color-muted`; the value in `--text-2xl` medium weight `--color-text`, tabular numbers, with an optional unit in `--text-sm` `--color-muted`; and an optional context line in `--text-sm` `--color-muted`, such as "8 below reorder point", or a [badge](#badge). Tiles sit in a grid with `repeat(auto-fit, minmax(12rem, 1fr))` and an `--space-4` gap, outside a card.
-- **States.** Rest. A tile that opens the records behind its number is a link: hover fills `--color-row-hover`, and focus-visible shows the focus ring.
-- **Do.** Use stat tiles for a few headline counts at the top of an overview, such as items in stock and items below their reorder point, each with a context line that says what the number means. Link a tile to the list of records it counts.
-- **Don't.** A tile inside a card. Don't colour the value to show good or bad: a badge or the context line says it in words. Don't show a change or a sparkline without the period it compares. Don't put a second line of detail in the tile.
-- **Keyboard and screen reader.** The label comes before the value in the DOM, so it is read first. A tile without a link is a `<div>` holding a `<dl>` with one `<dt>` and its `<dd>`s. A linked tile is one `<a>` whose name reads the label, the value, and the context line, such as "Below reorder point, 8 items".
-- **Motion.** A linked tile's fill changes over `--duration-fast` with `--ease-out`.
-- **Forced colors.** The fill and shadow drop, and the transparent border draws as the system edge, so each tile keeps its outline.
+A headline count, on its own or over time. [`dashboard.html`](visualizations/dashboard.html) uses two with sparklines above a chart, and [Dashboards and trends](visualizations.md#dashboards-and-trends) gives the data rules.
 
-### Trend tiles
+- **Anatomy.** A small panel, as in [Cards](DESIGN.md#surfaces): `--color-surface-raised` fill, `--shadow-surface`, a transparent 1px border, `--radius-panel`, and `--space-4` padding, `--space-3` at 800px and below. It holds, top to bottom: a label in `--text-sm` `--color-muted`; the value in `--text-2xl` medium weight `--color-text`, tabular numbers, with an optional unit in `--text-sm` `--color-muted`; an optional context line, with an optional change chip before the period it compares; and an optional [sparkline](#sparkline), with an optional readout. Stat cards sit in a grid (`.stat-cards`) with `repeat(auto-fit, minmax(12rem, 1fr))` and an `--space-4` gap, outside any other card.
+- **States.** Rest. A stat card that opens the records behind its number is a link: hover fills `--color-row-hover`, and focus-visible shows the focus ring.
+- **Do.** Use stat cards for a few headline counts at the top of an overview, such as items in stock and items below their reorder point, each with a context line that says what the number means. Link a card to the list of records it counts. When cards in a row show a change or a sparkline, give them all the same period, and name that period once above them.
+- **Don't.** A stat card inside another card. Don't colour the value to show good or bad: a badge or the context line says it in words. Don't show a change or a sparkline without the period it compares, and don't compare a period that is not complete. Don't put a second line of detail in the card, or a focusable control for the readout: the card can be a link or a button itself.
+- **Change.** A chip (`.stat-change`) under the value: a small triangle, up or down, then the percentage change from the prior period in medium weight, such as "▲ 17%", in `--radius-mark`. From 10% up it is a whole number, and below that it has up to one decimal, such as "8.6%". When the prior value is zero there is no percentage, so the chip gives the plain difference, such as "▲ 21". A change under a tenth of a percent is "<0.1%". A figure that is itself a percentage moves in points, such as "▲ 20 pts", because a percentage of a percentage reads as the difference. Its colour says whether the change is good, not which way it went: `--color-success` on `--color-success-surface` for better, `--color-error` on `--color-error-surface` for worse, and `--color-text` on an 8% tint of itself when it is neither. A lower error rate is better, and more jobs received is neither. Colour is not the only cue: a screen reader hears "up" or "down", and "better" or "worse", and the metric's description says which way is better.
+- **Context line.** One short line (`.stat-context`) in `--text-sm` `--color-muted`, such as "8 below reorder point", or a [badge](#badge). After a chip it names the period compared, such as "vs prior 7d", and the two fit on one line in a card 170px wide, its width when a page puts two cards side by side on a phone. No change has no chip and says "Same as prior 7d". When a day in the period is missing, the line gives the coverage instead, such as "3 of 7d recorded". When only the prior period is incomplete, it says "No full prior 7d". Longer detail belongs in the panel or table that the card opens. At 800px and below the chip's padding and the gap after it are `--space-1`.
+- **Readout.** With a mouse or a pen over the sparkline, or a finger pressed or dragged along it, the card marks the nearest day on the [sparkline](#sparkline), and a small pill (`.stat-readout`) by it shows its value in medium weight, then its date in `--color-muted`, such as "403 Mar 6". It has the look of a chart's tooltip, `--color-surface-raised` with `--shadow-dialog`, in `--text-sm` and `--radius-mark`. On a line, the pill sits on the side away from the marked dot, above a low point and below a high one. A missing day reads "No data Mar 6". The pill never passes the sides of the sparkline and takes no pointer events. Escape or leaving hides it. After a touch it stays until a press elsewhere, and a finger still scrolls the page up and down (`touch-action: pan-y`).
+- **Shared day.** Sparklines in one group of stat cards with the same days read together: Mar 6 on one card shows Mar 6 on all of them.
+- **Zero and no data.** A measured zero is the value "0", with its sparkline on the baseline. With nothing recorded, the value is the words "No data" and there is no sparkline.
+- **Keyboard and screen reader.** The label comes before the value in the DOM, so it is read first. A card without a link is a `<div>` holding a `<dl>` with one `<dt>` and its `<dd>`s. A linked card is one `<a>` whose name reads the label, the value, and the context line, such as "Below reorder point, 8 items". The sparkline and its readout are `aria-hidden`, and the readout is for a pointer only. The page must have a chart or a table with the same values, which the keyboard and a screen reader can reach.
+- **Motion.** A linked card's fill changes over `--duration-fast` with `--ease-out`. The readout follows the pointer at once.
+- **Forced colors.** The fill and shadow drop, and the transparent border draws as the system edge, so each card keeps its outline. The pill's transparent border does the same.
 
-A stat tile for a count over time. [`dashboard.html`](visualizations/dashboard.html) uses two above a chart, and [Dashboards and trends](visualizations.md#dashboards-and-trends) gives the data rules.
+### Count cards
 
-- **Anatomy.** Top to bottom: the label, the value, one line with the change's chip and a short period, then an optional sparkline (`.stat-trend` in `.stat-plot`): 2.5rem tall, the width of the tile, with no axis. A line is 2px in `--color-series-1`, with a fill under it in the same colour, 24% at the top and fading to nothing. Its scale starts at zero, or a little below its lowest value, because it shows a shape and has no axis. A count can take bars from zero with round tops in place of the line. The SVG stretches (`preserveAspectRatio="none"`) and its strokes do not (`vector-effect: non-scaling-stroke`).
-- **Change.** A chip (`.stat-change`) under the value: a small triangle, up or down, then the percentage change from the prior period in medium weight, such as "▲ 17%", in `--radius-mark`. From 10% up it is a whole number, and below that it has one decimal, such as "8.6%". When the prior value is zero there is no percentage, so the chip gives the plain difference, such as "▲ 21". A change under a tenth of a percent is "<0.1%". A figure that is itself a percentage moves in points, such as "▲ 20 pts", because a percentage of a percentage reads as the difference. Its colour says whether the change is good, not which way it went: `--color-success` on `--color-success-surface` for better, `--color-error` on `--color-error-surface` for worse, and `--color-text` on an 8% tint of itself when it is neither. A lower error rate is better, and more jobs received is neither. Colour is not the only cue: a screen reader hears "up" or "down", and "better" or "worse", and the metric's description says which way is better.
-- **Context line.** One short line that fits beside the chip in a tile 170px wide, which is half a phone: the chip, then the period it compares in `--color-muted`, such as "vs prior 7d". No change has no chip and says "Same as prior 7d". When a day in the period is missing, the line gives the coverage instead, such as "3 of 7d recorded". When only the prior period is incomplete, it says "No full prior 7d". Longer detail belongs in the panel or table that the tile opens. At 800px and below the tile's padding is `--space-3`, and the chip's padding and the gap after it are `--space-1`.
-- **Readout.** With a mouse or a pen over the sparkline, or a finger pressed or dragged along it, a small pill (`.stat-readout`) by the nearest day shows its value in medium weight, then its date in `--color-muted`, such as "403 Mar 6". It has the look of a chart's tooltip, `--color-surface-raised` with `--shadow-dialog`, in `--text-sm` and `--radius-mark`. On a line, an 8px dot (`.stat-dot`) with a 2px ring in the surface colour marks the day, and the pill sits on the side away from it, above a low point and below a high one. On bars, the day's bar keeps its colour and the others fade to 40%. A missing day reads "No data Mar 6" and has no dot. The pill never passes the sides of the sparkline and takes no pointer events. Escape or leaving hides it. After a touch it stays until a press elsewhere, and a finger still scrolls the page up and down (`touch-action: pan-y`).
-- **Shared day.** Sparklines in one group of tiles with the same days read together: Mar 6 on one tile shows Mar 6 on all of them.
-- **Gaps.** The line and its fill break at a missing day, and a bar is left out. A recorded day between two missing ones is a 5px dot (`.lone`), so it does not vanish.
-- **Zero and no data.** A measured zero is the value "0" with its line, or a stub of a bar, on the baseline. With nothing recorded, the value is the words "No data" and there is no sparkline.
-- **Do.** Give every tile in a row the same period, and name that period once above them.
-- **Don't.** Join the line across a gap, draw a missing day as zero, or compare a period that is not complete. Don't put a focusable control in the tile for the readout: the tile can be a link or a button itself.
-- **Keyboard and screen reader.** The sparkline and its readout are `aria-hidden`, and the readout is for a pointer only. The page must have a chart or a table with the same values, which the keyboard and a screen reader can reach.
-- **Motion.** None: the readout follows the pointer at once.
-- **Forced colors.** The line takes `CanvasText`, and the fill is hidden. The dot is `CanvasText` with a `Canvas` ring, the read bar is `CanvasText` and the others are `GrayText`, and the pill's transparent border draws as the system edge.
-
-### Count tiles
-
-- **Anatomy.** A compact stat tile for the few lists that the reader moves between, such as Today, Scheduled, and All. `.count-tile`, from `tasks.css`, holds an optional 16px icon in `--color-muted`, a label (`.count-label`, `--text-sm` `--color-muted`), and the count (`.count-value`, `--text-xl` semibold) on one line, at least `--control-touch` tall. `.count-tiles` is a grid with an `--space-3` gap and 8rem columns, so two fit side by side on a phone, where the full stat tile takes the whole width. A tile is a link to its list, or a `<button>` when it filters the list on the same page.
-- **Selected.** The open list's tile takes the `--color-nav-current` fill and `--color-nav-current-text`: `aria-current="page"` on a link, `aria-pressed="true"` on a button. In forced colors it takes a 2px `Highlight` border.
-- **Do.** Show a count only when it helps the reader choose where to go, and let every tile open or filter its list.
-- **Don't.** A count tile for a number that needs a unit or a context line. Use the full stat tile.
+- **Anatomy.** A compact stat card for the few lists that the reader moves between, such as Today, Scheduled, and All. `.count-card`, from `tasks.css`, holds an optional 16px icon in `--color-muted`, a label (`.count-label`, `--text-sm` `--color-muted`), and the count (`.count-value`, `--text-xl` semibold) on one line, at least `--control-touch` tall. `.count-cards` is a grid with an `--space-3` gap and 8rem columns, so two fit side by side on a phone, where the full stat card takes the whole width. A count card is a link to its list, or a `<button>` when it filters the list on the same page.
+- **Selected.** The open list's card takes the `--color-nav-current` fill and `--color-nav-current-text`: `aria-current="page"` on a link, `aria-pressed="true"` on a button. In forced colors it takes a 2px `Highlight` border.
+- **Do.** Show a count only when it helps the reader choose where to go, and let every count card open or filter its list.
+- **Don't.** A count card for a number that needs a unit or a context line. Use the full stat card.
 - **Keyboard and screen reader.** The name reads the label, then the count, such as "Today, 3".
+
+## Sparkline
+
+Layer: Core.
+
+The drawing alone. [Stat card](#stat-card) uses it, and owns the label, the context line, the pointer, and the pill with a day's value and date.
+
+- **Anatomy.** A line with a fill, or bars, for one value a day (`.stat-trend` in `.stat-plot`): 2.5rem tall, the width of its card, with no axis. A line is 2px in `--color-series-1`, with a fill under it in the same colour, 24% at the top and fading to nothing. Its scale starts at zero, or a little below its lowest value, because it shows a shape and has no axis. A count can take bars from zero with round tops in place of the line. The SVG stretches (`preserveAspectRatio="none"`) and its strokes do not (`vector-effect: non-scaling-stroke`).
+- **States.** Rest, or with one day marked when its card asks for it.
+- **Do.** Use a sparkline in a stat card, to show the shape of the count over its period.
+- **Don't.** Join the line across a gap, or draw a missing day as zero. Don't give it a label, a caption, a readout, or pointer handling: those belong to the card.
+- **Marked day.** On a line, an 8px dot (`.stat-dot`) with a 2px ring in the surface colour. On bars, the day's bar keeps its colour and the others fade to 40%. A missing day has no dot.
+- **Gaps.** The line and its fill break at a missing day, and a bar is left out. A recorded day between two missing ones is a 5px dot (`.lone`), so it does not vanish.
+- **Zero.** A measured zero is a line, or a stub of a bar, on the baseline.
+- **Keyboard and screen reader.** None: it is `aria-hidden` and takes no focus. The page's chart or table carries the same values.
+- **Motion.** None: it is a still drawing, and the mark moves at once.
+- **Forced colors.** The line takes `CanvasText`, and the fill is hidden. The marked dot is `CanvasText` with a `Canvas` ring. The marked bar is `CanvasText` and the others are `GrayText`.
 
 ## List row
 

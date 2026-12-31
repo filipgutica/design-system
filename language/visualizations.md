@@ -33,24 +33,24 @@ Open the [dashboard example](visualizations/dashboard.html) and switch periods. 
 
 | Part | Use it for | Recipe |
 | --- | --- | --- |
-| Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the percentage change or the coverage, in one short line |
-| Sparkline | The shape of that total. A pointer reads one day, on every tile at once | `.stat-trend` in the tile: one accent line with a fading fill, or bars for a count. The [readout](components.md#trend-tiles) is for a pointer only, so the chart or the table carries every value too. `Sparkline` with `labels` in `@filipgutica/react-ui` |
+| Stat card | One total for the period | [Stat card](components.md#stat-card): value, then the percentage change or the coverage, in one short line, then the sparkline. `StatCard` in a `StatCards` group in `@filipgutica/react-ui` |
+| Sparkline | The shape of that total. A pointer reads one day, on every stat card at once | [Sparkline](components.md#sparkline) in the stat card: one accent line with a fading fill, or bars for a count. The card's [readout](components.md#stat-card) is for a pointer only, so the chart or the table carries every value too. In `@filipgutica/react-ui`, give `StatCard` the values in its `sparkline` prop. It draws them with `Sparkline` |
 | Trend chart | One to three series on one scale, by day | `.dashboard-plot` in a card: 2px lines on three hairlines from zero. One line has a fading fill, and two or three have a mark and a name at the end of each. `LineChart` in `@filipgutica/react-ui` |
 | Exceptions | The days that need a look | One [row](components.md#list-row) for each day, newest first: the date, its reason in `--color-muted`, and a chevron. The whole row opens that day in the table, with no underline |
 | Breakdown list | One figure by source, such as jobs by site | Named rows with a thin bar each, on one scale from zero. A row can filter the chart. `BarList` in `@filipgutica/react-ui` |
 | Coverage strip | Which days each source reported | One bar for each day: full came, short is missing, blank was not due. `CoverageStrip` in `@filipgutica/react-ui` |
 | Daily evidence | Every value behind the view | A table in the chart's card. An icon-only toggle in the card's head swaps it with the plot at the same height, so the page does not move |
 
-Lay them out in that order: one period control beside the title, the tiles, then the chart, which holds the evidence, with the exceptions beside it. At tablet width and below the exceptions go under the chart. The period control changes every part at once. Use a [segmented control](components.md#segmented-control) for two to five periods.
+Lay them out in that order: one period control beside the title, the stat cards, then the chart, which holds the evidence, with the exceptions beside it. At tablet width and below the exceptions go under the chart. The period control changes every part at once. Use a [segmented control](components.md#segmented-control) for two to five periods.
 
 **Let the reader explore it**
 
 With more than three metrics, or a figure with sources to compare, show one metric at a time in place of a chart for each:
 
-- Make each tile a button. The selected tile's trend, breakdown, and evidence fill one panel under the tiles, so the page stays about one screen tall.
+- Make each stat card a button. The selected card's trend, breakdown, and evidence fill one panel under the stat cards, so the page stays about one screen tall.
 - Put the breakdown list beside the trend. Selecting a source narrows the trend and the evidence. A first row for all of them clears it.
 - Keep the period, metric, and source in the address, so Back undoes a choice and a link opens the same view.
-- On a phone the panel is below the tiles. Move focus to it on a press, and give it a link back.
+- On a phone the panel is below the stat cards. Move focus to it on a press, and give it a link back.
 - Name each exception in one line at the top, as a control that opens its days. State only facts about the evidence there, never a score.
 - Give the method and the long tables a place from [Detail has a place](DESIGN.md#minimal-by-default), not a stack of disclosures. Nothing the page used to show may become unreachable.
 
@@ -73,10 +73,10 @@ In an app that already uses `@filipgutica/react-ui`, use its charts. When you bu
 - **More than colour.** With two or more coloured lines, each has its own mark, a dot, a square, and a diamond, at the end of its line and beside its name.
 - **Shared stretch.** Where two lines run on the same values, the one on top hides the other, which then looks like missing data. In a chart without a tooltip, draw the lower line wider there, so both show.
 - **Earlier period.** Draw what the reader compares with, such as the prior week, as a dashed line in `--color-muted` under the current one. Dashes mean only this. Its key shows a dash.
-- **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl`, with its change in a [chip](components.md#trend-tiles) beside it. Leave it out when the selected tile already shows it.
+- **Head.** The chart's title is a small label, `--text-sm` in `--color-muted`. A figure, when the chart has one, goes under it in `--text-2xl`, with its change in a [chip](components.md#stat-card) beside it. Leave it out when the selected stat card already shows it.
 - **Bars.** Narrow, with `--radius-mark` at most and a 1px gap between stacked parts.
 - **View.** A choice between views inside the card, such as by day or by model, is a [plain segmented control](components.md#segmented-control). A chart with one view keeps the icon-only toggle for its values.
-- **Card.** Give each chart a card: `--color-surface-raised`, `--shadow-surface`, `--radius-panel`. Tiles and charts share one `--space-4` grid.
+- **Card.** Give each chart a card: `--color-surface-raised`, `--shadow-surface`, `--radius-panel`. Stat cards and charts share one `--space-4` grid.
 - Keep axis and series labels in HTML, so they stay readable when the plot narrows.
 - Give the plot `role="img"` and a name with the period, and each series' range and coverage. The table holds the values.
 - Send the first period's view in the HTML, so the page reads the same before its script runs. Show the period control only once the script can answer it.

@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-// The trend tiles in the catalogue, and the dashboard recipe they link to.
-const catalogue = new URL('../../language/components.html#stat-tile', import.meta.url).href
+// The stat cards in the catalogue, and the dashboard recipe they link to.
+const catalogue = new URL('../../language/components.html#stat-card', import.meta.url).href
 const dashboard = new URL('../../language/visualizations/dashboard.html', import.meta.url).href
 const view = ['#range', '#totals', '#trend', '#check', '#compare', '#days']
 const viewHtml = (page: Page) => Promise.all(view.map((part) => page.locator(part).innerHTML()))
 const period = (page: Page, name: string) => page.getByRole('group', { name: 'Period' }).getByRole('button', { name, exact: true })
 
-test('the Stat tile links to a dashboard whose period and daily evidence agree', async ({ page }) => {
+test('the Stat card links to a dashboard whose period and daily evidence agree', async ({ page }) => {
   await page.goto(catalogue)
   await page.getByRole('link', { name: 'Dashboard example', exact: true }).click()
   await expect(period(page, '7 days')).toHaveAttribute('aria-pressed', 'true')
@@ -80,7 +80,7 @@ test('the series names stay apart and inside the page column in every period', a
     await period(page, `${days} days`).click()
     const [a, b] = await page.locator('#trend .dashboard-plot .end').evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().toJSON()))
     expect(Math.abs(a.top - b.top), `${days} days`).toBeGreaterThanOrEqual(a.height)
-    const edge = await page.locator('#totals').evaluate((tiles) => tiles.getBoundingClientRect().right)
+    const edge = await page.locator('#totals').evaluate((group) => group.getBoundingClientRect().right)
     expect(Math.max(a.right, b.right), `${days} days`).toBeLessThanOrEqual(edge)
   }
 })
@@ -230,21 +230,21 @@ test('the names stay above the dates, and a shared stretch shows both lines', as
   await expect(page.locator('#trend .dashboard-plot .shared')).toHaveCount(0)
 })
 
-test('trend tiles show a gap, a measured zero, and missing data as three different things', async ({ page }) => {
+test('stat cards show a gap, a measured zero, and missing data as three different things', async ({ page }) => {
   await page.goto(catalogue)
-  const tile = (label: string) => page.locator('#stat-tile .trend-tiles .stat', { has: page.getByText(label, { exact: true }) })
-  await expect(tile('Received')).toContainText('up 8.6% vs prior 7d')
-  await expect(tile('Received').locator('.stat-trend path').first()).toHaveAttribute('d', /^M[^M]+$/)
+  const card = (label: string) => page.locator('#stat-card .state:not([inert]) .stat', { has: page.getByText(label, { exact: true }) })
+  await expect(card('Received')).toContainText('up 8.6% vs prior 7d')
+  await expect(card('Received').locator('.stat-trend path').first()).toHaveAttribute('d', /^M[^M]+$/)
   // The fill resolves to a gradient on this page, and a lone day has none.
-  const fill = (await tile('Received').locator('.stat-trend .area').evaluate((path) => getComputedStyle(path).fill)).match(/#([\w-]+)/)![1]
+  const fill = (await card('Received').locator('.stat-trend .area').evaluate((path) => getComputedStyle(path).fill)).match(/#([\w-]+)/)![1]
   await expect(page.locator(`linearGradient#${fill}`)).toHaveCount(1)
-  await expect(tile('Completed').locator('.stat-trend .area')).toHaveCount(0)
-  await expect(tile('Completed')).toContainText('3 of 7d recorded')
-  await expect(tile('Completed').locator('.stat-trend .lone')).toHaveAttribute('d', /^(?:M[\d.]+ [\d.]+h0){3}$/)
-  await expect(tile('Failed').locator('.stat-value')).toHaveText('0 jobs')
-  await expect(tile('Failed').locator('.stat-trend path').first()).toHaveAttribute('d', /^M0 100(?:L[\d.]+ 100){6}$/)
-  await expect(tile('Retried').locator('.stat-value')).toHaveText('No data')
-  await expect(tile('Retried').locator('.stat-trend')).toHaveCount(0)
+  await expect(card('Completed').locator('.stat-trend .area')).toHaveCount(0)
+  await expect(card('Completed')).toContainText('3 of 7d recorded')
+  await expect(card('Completed').locator('.stat-trend .lone')).toHaveAttribute('d', /^(?:M[\d.]+ [\d.]+h0){3}$/)
+  await expect(card('Failed').locator('.stat-value')).toHaveText('0 jobs')
+  await expect(card('Failed').locator('.stat-trend path').first()).toHaveAttribute('d', /^M0 100(?:L[\d.]+ 100){6}$/)
+  await expect(card('Retried').locator('.stat-value')).toHaveText('No data')
+  await expect(card('Retried').locator('.stat-trend')).toHaveCount(0)
 })
 
 test('one figure has a fill and a dashed earlier period, and no comparison without two complete periods', async ({ page }) => {
@@ -283,14 +283,14 @@ test('a change is a percentage, or the plain difference when the prior period is
   }
 })
 
-/** The place of a day, as a share of a trend tile's width. */
-const over = async (page: Page, tile: number, share: number) => {
-  const box = (await page.locator('#totals .stat-plot').nth(tile).boundingBox())!
+/** The place of a day, as a share of a sparkline's width. */
+const over = async (page: Page, card: number, share: number) => {
+  const box = (await page.locator('#totals .stat-plot').nth(card).boundingBox())!
   return [box.x + box.width * share, box.y + box.height / 2] as const
 }
 const readouts = (page: Page) => page.locator('#totals .stat-readout')
 
-test('a pointer reads one day on every trend tile, and Escape, leaving, and another period end it', async ({ page }) => {
+test('a pointer reads one day on every stat card, and Escape, leaving, and another period end it', async ({ page }) => {
   await page.goto(dashboard)
   const before = await page.locator('#totals').innerHTML()
   await page.mouse.move(...await over(page, 0, 5 / 6))
@@ -321,17 +321,17 @@ test('a pointer reads one day on every trend tile, and Escape, leaving, and anot
   await expect(readouts(page).first()).toHaveText('41 Oct 19')
 })
 
-test('the readout stays inside a 170px tile, off the dot and the context line', async ({ page }) => {
+test('the readout stays inside a 170px stat card, off the dot and the context line', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto(dashboard)
-  await page.locator('#totals').evaluate((tiles) => { tiles.style.gridTemplateColumns = '170px 170px' })
+  await page.locator('#totals').evaluate((group) => { group.style.gridTemplateColumns = '170px 170px' })
   for (const count of [7, 14, 28]) {
     await period(page, `${count} days`).click()
     // One line, whatever it says.
     for (const context of await page.locator('#totals .stat-context').all()) expect((await context.boundingBox())!.height, `${count} days`).toBeLessThan(24)
-    for (const tile of [0, 1]) for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
-      await page.mouse.move(...await over(page, tile, share))
-      const card = page.locator('#totals .stat').nth(tile)
+    for (const index of [0, 1]) for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
+      await page.mouse.move(...await over(page, index, share))
+      const card = page.locator('#totals .stat').nth(index)
       const box = async (selector: string) => (await card.locator(selector).boundingBox())!
       const [pill, area, context] = [await box('.stat-readout'), await box('.stat-plot'), await box('.stat-context')]
       expect(pill.x).toBeGreaterThanOrEqual(area.x - 0.5)
@@ -372,18 +372,18 @@ test('a finger reads a day, keeps it until a press elsewhere, and scrolls the pa
 
 test('the catalogue shows a readout on a line, on bars, and at a gap', async ({ page }) => {
   await page.goto(catalogue)
-  const pinned = page.locator('#stat-tile .stat-readout')
+  const pinned = page.locator('#stat-card .stat-readout')
   await expect(pinned).toHaveText(['58 Oct 27', '6 Mar 6', 'No data Oct 28'])
-  await expect(page.locator('#stat-tile .stat-trend .dim')).toHaveCSS('opacity', '0.4')
+  await expect(page.locator('#stat-card .stat-trend .dim')).toHaveCSS('opacity', '0.4')
   await page.emulateMedia({ forcedColors: 'active' })
-  await expect(page.locator('#stat-tile .stat-trend .dim')).toHaveCSS('opacity', '1')
+  await expect(page.locator('#stat-card .stat-trend .dim')).toHaveCSS('opacity', '1')
 })
 
-test('Find leads from chart words to the Stat tile', async ({ page }) => {
+test('Find leads from chart words to the Stat card', async ({ page }) => {
   await page.goto(catalogue)
-  for (const word of ['chart', 'analytics', 'sparkline', 'dashboard']) {
+  for (const [word, found] of [['chart', ['Stat card']], ['analytics', ['Stat card']], ['dashboard', ['Stat card']], ['sparkline', ['Stat card', 'Sparkline']]] as const) {
     await page.locator('#find').fill(word)
-    await expect(page.locator('#rail .rail-list a:visible'), word).toHaveText(['Stat tile'])
+    await expect(page.locator('#rail .rail-list a:visible'), word).toHaveText([...found])
   }
 })
 
@@ -401,7 +401,7 @@ test('the detail sits beside the trend on a wide page and below it on a narrow o
   for (const height of targets) expect(height).toBeGreaterThanOrEqual(44)
 })
 
-test('forced colors keep both series and the tile edges', async ({ page }) => {
+test('forced colors keep both series and the stat card edges', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
   await page.goto(dashboard)
   const system = (color: string) => page.evaluate((value) => {
@@ -414,7 +414,7 @@ test('forced colors keep both series and the tile edges', async ({ page }) => {
   expect(await stroke('#trend .dashboard-plot .received')).toBe(await system('CanvasText'))
   expect(await stroke('#trend .dashboard-plot .completed')).toBe(await system('Highlight'))
   expect(await stroke('.stat-trend path')).toBe(await system('CanvasText'))
-  expect(await page.locator('.stat').first().evaluate((tile) => getComputedStyle(tile).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
+  expect(await page.locator('.stat').first().evaluate((card) => getComputedStyle(card).borderTopColor)).not.toBe('rgba(0, 0, 0, 0)')
   const toggle = page.getByRole('button', { name: 'Daily counts' })
   expect(await toggle.evaluate((button) => getComputedStyle(button).backgroundColor)).not.toBe(await system('Highlight'))
   await toggle.click()
@@ -443,8 +443,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       const ratio = (a: string, b: string) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
       const stroke = (selector: string) => getComputedStyle(document.querySelector(selector)!).stroke
       const card = getComputedStyle(document.querySelector('#trend')!.closest('section')!).backgroundColor
-      const tile = getComputedStyle(document.querySelector('.stat')!).backgroundColor
-      return [ratio(stroke('#trend .dashboard-plot .received'), card), ratio(stroke('#trend .dashboard-plot .completed'), card), ratio(stroke('.stat-trend path'), tile)]
+      const stat = getComputedStyle(document.querySelector('.stat')!).backgroundColor
+      return [ratio(stroke('#trend .dashboard-plot .received'), card), ratio(stroke('#trend .dashboard-plot .completed'), card), ratio(stroke('.stat-trend path'), stat)]
     })
     for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(3)
   })

@@ -484,7 +484,8 @@ test.describe('tablet and phone', () => {
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(width)
     expect(box.y).toBeGreaterThanOrEqual(0)
-    expect(box.y + box.height).toBeLessThanOrEqual(900)
+    // The page scrolls by whole pixels, so an edge flush with the window can round past it by up to half of one.
+    expect(box.y + box.height).toBeLessThanOrEqual(900.5)
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await expect(item('Rename')).toBeFocused()
     // Arrows wrap and skip the disabled Export; Home, End, and a first letter move focus.
@@ -892,7 +893,7 @@ const contrastPairs: Record<string, Pair> = {
   'every task title, due line, and note': { selector: '.task-row :is(.task-title, .task-due, .task-note > span)', min: 4.5 },
   'every open task check’s edge, on its fill and on the page': { selector: '.task-check input:not(:checked)', edge: true, min: 3 },
   'every due preset label and time': { selector: '.due-presets > button > :is(span, time)', min: 4.5 },
-  'every count tile label and count': { selector: '.count-tile > :is(.count-label, .count-value)', min: 4.5 },
+  'every count card label and count': { selector: '.count-card > :is(.count-label, .count-value)', min: 4.5 },
   'the text of the reader’s own turns, on its bubble': { selector: '.turn.own .msg-body p', min: 4.5 },
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
@@ -968,7 +969,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.

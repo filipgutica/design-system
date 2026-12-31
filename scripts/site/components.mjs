@@ -77,7 +77,7 @@ Read DESIGN.md first: it holds the selection rules and acceptance checks. Copy c
 - [Overview](${SITE_URL}): install paths for plain HTML, React, and agents, and the package exports
 - [Foundations](${SITE_URL}foundations.html): every token with its light and dark value and its role
 - [Components](${SITE_URL}components.html): every component in each state, with markup to copy
-- [Dashboard example](${SITE_URL}visualizations/dashboard.html): stat tiles with sparklines, a daily trend chart, and its evidence
+- [Dashboard example](${SITE_URL}visualizations/dashboard.html): stat cards with sparklines, a daily trend chart, and its evidence
 - [tokens.css](${SITE_URL}tokens.css): every token as a CSS variable, light and dark
 
 ## Components
