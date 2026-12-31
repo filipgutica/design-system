@@ -33,8 +33,8 @@ Open the [dashboard example](visualizations/dashboard.html) and switch periods. 
 
 | Part | Use it for | Recipe |
 | --- | --- | --- |
-| Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the signed change or the coverage |
-| Sparkline | The shape of that total, with no values to read off | `.stat-trend` in the tile: one accent line with a fading fill, or bars for a count |
+| Stat tile | One total for the period | [Trend tile](components.md#trend-tiles): value, then the percentage change or the coverage, in one short line |
+| Sparkline | The shape of that total. A pointer reads one day, on every tile at once | `.stat-trend` in the tile: one accent line with a fading fill, or bars for a count. The [readout](components.md#trend-tiles) is for a pointer only, so the chart or the table carries every value too. `Sparkline` with `labels` in `@filipgutica/react-ui` |
 | Trend chart | One to three series on one scale, by day | `.dashboard-plot` in a card: 2px lines on three hairlines from zero. One line has a fading fill, and two or three have a mark and a name at the end of each. `LineChart` in `@filipgutica/react-ui` |
 | Exceptions | The days that need a look | One [row](components.md#list-row) for each day, newest first: the date, its reason in `--color-muted`, and a chevron. The whole row opens that day in the table, with no underline |
 | Breakdown list | One figure by source, such as jobs by site | Named rows with a thin bar each, on one scale from zero. A row can filter the chart. `BarList` in `@filipgutica/react-ui` |
@@ -58,8 +58,8 @@ With more than three metrics, or a figure with sources to compare, show one metr
 
 - Keep a missing day as `null`, never `0`. A measured zero is `0`. Every part shows the two differently: a break in the line against a line that reaches the baseline, and "No data" against "0" in the table.
 - Check each source’s measured dates. A fresh upload can carry old counts. When only some sources report, label the total partial, leave a gap in the trend, and name the missing sources beside the daily counts.
-- Total only the recorded days, and give the coverage beside a total that is not complete, such as "3 of 7 days recorded".
-- Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends.
+- Total only the recorded days, and give the coverage beside a total that is not complete, such as "3 of 7d recorded".
+- Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends. Give the change as a percentage of the prior period, or as the plain difference when the prior period is zero.
 - Name the time zone that sets the day.
 
 **Draw it**

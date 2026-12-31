@@ -31,6 +31,7 @@ h2 { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--we
 .segmented button:is(:focus-visible, .is-focus) { outline-offset: calc(var(--focus-width) * -1); }
 
 /* Stat tile with a trend: ../components.html#stat-tile, unchanged. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: var(--space-4); width: 100%; }
 .stat, .stat > dl { display: grid; align-content: start; gap: var(--space-1); min-width: 0; margin: 0; }
 .stat { overflow-wrap: anywhere; padding: var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-surface); color: var(--color-text); text-decoration: none; }
@@ -38,11 +39,20 @@ h2 { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--we
 .stat-value { margin: 0; font: var(--weight-medium) var(--text-2xl) / var(--leading-tight) var(--font-ui); font-variant-numeric: tabular-nums; }
 .stat-unit { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .stat-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
-.stat-change { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 0.375rem; border-radius: var(--radius-mark); background: color-mix(in srgb, currentColor 8%, transparent); color: var(--color-text); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
-.stat-trend { display: block; width: 100%; height: 2rem; margin-top: var(--space-3); overflow: visible; fill: none; stroke: var(--color-series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stat-change { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 0.375rem; border-radius: var(--radius-mark); background: color-mix(in srgb, currentColor 8%, transparent); color: var(--color-text); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-change svg { flex: none; width: 0.5rem; height: 0.375rem; fill: currentColor; }
+.stat-plot { position: relative; margin-top: var(--space-3); touch-action: pan-y; user-select: none; }
+.stat-trend { display: block; width: 100%; height: 2.5rem; overflow: visible; fill: none; stroke: var(--color-series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .stat-trend path { vector-effect: non-scaling-stroke; }
 .stat-trend .lone { stroke-width: 5; }
 .stat-trend .area { fill: url(#trend-fade); stroke: none; }
+/* The day under the pointer: a dot on the line, and its value and date on the side away from the dot. */
+.stat-dot { position: absolute; box-sizing: content-box; width: 8px; height: 8px; border: 2px solid var(--color-surface-raised); border-radius: 50%; corner-shape: round; background: var(--color-series-1) padding-box; transform: translate(-50%, -50%); pointer-events: none; }
+.stat-readout { position: absolute; bottom: calc(100% - 0.75rem); display: flex; align-items: baseline; gap: var(--space-2); box-sizing: border-box; width: max-content; max-width: 100%; overflow: hidden; padding: 0.125rem var(--space-2); border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.stat-readout[data-below] { top: calc(100% - 1rem); bottom: auto; }
+.stat-readout b { flex: none; font-weight: var(--weight-medium); }
+.stat-readout span { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; }
+@media (max-width: 800px) { .stat { padding: var(--space-3); } .stat-context { column-gap: var(--space-1); } .stat-context > .stat-change { padding-inline: var(--space-1); } }
 
 /* Trend: the plot stretches, and its strokes and HTML labels keep their size. A mark is a zero-length
    stroke, so its cap draws a dot or a square that does not stretch. The margins hold the labels. */
@@ -114,6 +124,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   .stat-trend, .dashboard-plot :is(.received, .received-marker) { stroke: CanvasText; }
   .dashboard-plot :is(.completed, .completed-marker) { stroke: Highlight; }
   .stat-trend .area, .dashboard-plot .area { display: none; }
+  .stat-dot { forced-color-adjust: none; border-color: Canvas; background-color: CanvasText; }
   .dashboard-plot .prior, .key .prior { stroke: GrayText; }
   .key .received { stroke: CanvasText; }
   .dashboard-plot .shared { stroke: CanvasText; }
@@ -127,8 +138,8 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
 <main class="frame">
 <header class="head"><div><h1>Queue activity</h1><p class="meta"><span id="range" role="status">Oct 22–28, 2026 (UTC)</span> · Example data</p></div>
 <div class="segmented" role="group" aria-label="Period" data-size="sm" hidden><button type="button" aria-pressed="true" data-days="7">7 days</button><button type="button" aria-pressed="false" data-days="14">14 days</button><button type="button" aria-pressed="false" data-days="28">28 days</button></div></header>
-<section class="stat-tiles" id="totals" aria-label="Totals"><div class="stat"><dl><dt class="stat-label">Received</dt><dd class="stat-value">328 <span class="stat-unit">jobs</span></dd><dd class="stat-context"><span class="stat-change">+26</span> vs prior 7 days</dd></dl><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17.2L16.7 5.2L33.3 10.3L50 63.8L66.7 24.1L83.3 0L100 13.8"></path><path class="area" d="M0 100L0 17.2L16.7 5.2L33.3 10.3L50 63.8L66.7 24.1L83.3 0L100 13.8V100Z"></path></svg></div>
-<div class="stat"><dl><dt class="stat-label">Completed</dt><dd class="stat-value">79 <span class="stat-unit">jobs</span></dd><dd class="stat-context">3 of 7 days recorded</dd></dl><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0M50 100M83.3 16.3"></path><path class="lone" d="M0 0h0M50 100h0M83.3 16.3h0"></path></svg></div></section>
+<section class="stat-tiles" id="totals" aria-label="Totals"><div class="stat"><dl><dt class="stat-label">Received</dt><dd class="stat-value">328 <span class="stat-unit">jobs</span></dd><dd class="stat-context"><span class="stat-change"><svg viewBox="0 0 8 6" aria-hidden="true"><path d="M4 0L8 6H0Z"></path></svg><span class="sr-only">up </span>8.6%</span> vs prior 7d</dd></dl><div class="stat-plot" data-key="received"><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 17.2L16.7 5.2L33.3 10.3L50 63.8L66.7 24.1L83.3 0L100 13.8"></path><path class="area" d="M0 100L0 17.2L16.7 5.2L33.3 10.3L50 63.8L66.7 24.1L83.3 0L100 13.8V100Z"></path></svg></div></div>
+<div class="stat"><dl><dt class="stat-label">Completed</dt><dd class="stat-value">79 <span class="stat-unit">jobs</span></dd><dd class="stat-context">3 of 7d recorded</dd></dl><div class="stat-plot" data-key="completed"><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0M50 100M83.3 16.3"></path><path class="lone" d="M0 0h0M50 100h0M83.3 16.3h0"></path></svg></div></div></section>
 <div class="detail">
 <section aria-labelledby="trend-title"><div class="trend-head"><h2 id="trend-title">Jobs per day</h2><button class="quiet-action" type="button" id="show-daily" aria-label="Daily counts" title="Daily counts" aria-pressed="false" hidden><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6.5 6.5v6"/></svg></button></div><div id="plot"><div id="trend"><div class="dashboard-plot" role="img" aria-label="Jobs per day, Oct 22 to Oct 28. Received: 21 to 58 a day, 7 of 7 days recorded. Completed: 0 to 43 a day, 3 of 7 days recorded. Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path>
@@ -150,7 +161,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
 <li><a href="#day-2026-10-24">Oct 24 <span class="reason">No completion data</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li>
 <li><a href="#day-2026-10-23">Oct 23 <span class="reason">No completion data</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li></ul></section>
 </div>
-<section class="compare" id="compare" aria-labelledby="compare-title"><h2 id="compare-title">Jobs received</h2><p class="stat-value">328 <span class="stat-change">+26</span></p>
+<section class="compare" id="compare" aria-labelledby="compare-title"><h2 id="compare-title">Jobs received</h2><p class="stat-value">328 <span class="stat-change"><svg viewBox="0 0 8 6" aria-hidden="true"><path d="M4 0L8 6H0Z"></path></svg><span class="sr-only">up </span>8.6%</span></p>
 <div class="dashboard-plot" role="img" aria-label="Jobs received per day, Oct 22 to Oct 28. These 7 days: 21 to 58 a day, 7 of 7 days recorded. Prior 7 days: 24 to 53 a day, 7 of 7 days recorded. Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path><path class="area" d="M0 100L0 20L16.7 8.3L33.3 13.3L50 65L66.7 26.7L83.3 3.3L100 16.7V100Z"></path><path class="prior" d="M0 23.3L16.7 18.3L33.3 36.7L50 60L66.7 31.7L83.3 11.7L100 15"></path><path class="received" d="M0 20L16.7 8.3L33.3 13.3L50 65L66.7 26.7L83.3 3.3L100 16.7"></path></svg>
 <span class="tick" style="bottom: 0%">0</span><span class="tick" style="bottom: 50%">30</span><span class="tick" style="bottom: 100%">60</span>
@@ -198,21 +209,30 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   // Recorded days with no recorded neighbour, which a line alone would not draw.
   const lone = (points) => points.filter((point, i) => point && !points[i - 1] && !points[i + 1]);
 
+  // The change as a percentage of the period before, or as a plain difference when that one is zero.
+  const changeFrom = (before, now) => {
+    const change = now - before;
+    if (change === 0) return '';
+    const share = Math.abs(change / before) * 100;
+    const text = before === 0 ? count(Math.abs(change)) : share < 0.1 ? '&lt;0.1%' : `${share.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+    return `<span class="stat-change"><svg viewBox="0 0 8 6" aria-hidden="true"><path d="${change > 0 ? 'M4 0L8 6H0Z' : 'M4 6L0 0H8Z'}"></path></svg><span class="sr-only">${change > 0 ? 'up' : 'down'} </span>${text}</span>`;
+  };
+  // One short line, which fits beside the change in a tile 170px wide.
   // Compare only two complete periods of the same length. Otherwise say what is missing.
   const context = (current, prior, days) => {
-    if (!complete(current, days)) return `${recorded(current).length} of ${days} days recorded`;
-    if (!complete(prior, days)) return 'No complete prior period';
-    const change = total(current) - total(prior);
+    if (!complete(current, days)) return `${recorded(current).length} of ${days}d recorded`;
+    if (!complete(prior, days)) return `No full prior ${days}d`;
+    const change = changeFrom(total(prior), total(current));
     // More jobs is neither good nor bad, so the change has no tone.
-    return `${change === 0 ? 'No change' : `<span class="stat-change">${change > 0 ? '+' : '−'}${count(Math.abs(change))}</span>`} vs prior ${days} days`;
+    return change ? `${change} vs prior ${days}d` : `Same as prior ${days}d`;
   };
-  const tile = (label, current, prior, days) => {
+  const tile = (label, key, current, prior, days) => {
     const points = plot(current, Math.max(...recorded(current)));
     const alone = lone(points);
     const fill = area(points);
     const none = recorded(current).length === 0;
     return `<div class="stat"><dl><dt class="stat-label">${label}</dt><dd class="stat-value">${none ? 'No data' : `${count(total(current))} <span class="stat-unit">jobs</span>`}</dd><dd class="stat-context">${context(current, prior, days)}</dd></dl>${
-      none ? '' : `<svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${line(points)}"></path>${fill ? `<path class="area" d="${fill}"></path>` : ''}${alone.length ? `<path class="lone" d="${alone.map(dot).join('')}"></path>` : ''}</svg>`}</div>`;
+      none ? '' : `<div class="stat-plot" data-key="${key}"><svg class="stat-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${line(points)}"></path>${fill ? `<path class="area" d="${fill}"></path>` : ''}${alone.length ? `<path class="lone" d="${alone.map(dot).join('')}"></path>` : ''}</svg></div>`}</div>`;
   };
 
   // Zero, the middle, and a round top at or above the largest count. The middle is a whole number too.
@@ -237,10 +257,10 @@ ${[0, Math.floor((days.length - 1) / 2), days.length - 1].map((i) => `<span clas
     if (!complete(now, days.length) || !complete(before, days.length)) return `${head}<p class="meta">Two complete periods are needed to compare.</p>`;
     const max = roundTop([...now, ...before]);
     const points = plot(now, max);
-    const change = total(now) - total(before);
+    const change = changeFrom(total(before), total(now));
     const shared = sharedLine(points, now, before);
     const summary = [{ name: `These ${days.length} days`, values: now }, { name: `Prior ${days.length} days`, values: before }].map(summaryOf).join(' ');
-    return `${head}<p class="stat-value">${count(total(now))}${change ? ` <span class="stat-change">${change > 0 ? '+' : '−'}${count(Math.abs(change))}</span>` : ''}</p>
+    return `${head}<p class="stat-value">${count(total(now))}${change && ` ${change}`}</p>
 <div class="dashboard-plot" role="img" aria-label="Jobs received per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path><path class="area" d="${area(points)}"></path><path class="prior" d="${line(plot(before, max))}"></path>${shared ? `<path class="prior prior-shared" d="${shared}"></path>` : ''}<path class="received" d="${line(points)}"></path></svg>
 ${axes(days, max)}</div>
@@ -298,10 +318,13 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
   const cell = (value) => (value === null ? '<td class="missing">No data</td>' : `<td>${count(value)}</td>`);
 
   const $ = (id) => document.getElementById(id);
+  let shown = [];
   const render = (length) => {
     const days = DAYS.slice(-length);
+    shown = days;
+    reading = null;
     const prior = DAYS.slice(-2 * length, -length);
-    const tileFor = (label, key) => tile(label, days.map((day) => day[key]), prior.map((day) => day[key]), length);
+    const tileFor = (label, key) => tile(label, key, days.map((day) => day[key]), prior.map((day) => day[key]), length);
     $('range').textContent = `${rangeOf(days[0], days.at(-1))} (UTC)`;
     $('totals').innerHTML = [tileFor('Received', 'received'), tileFor('Completed', 'completed')].join('\n');
     $('trend').innerHTML = trend(days);
@@ -313,6 +336,39 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
     $('prior-head').textContent = `Received ${length} days before`;
     $('days').innerHTML = days.map((day, i) => `<tr><th scope="row" id="${day.id}" tabindex="-1">${day.label}</th>${cell(day.received)}${cell(day.completed)}${compared ? cell(prior[i].received) : ''}</tr>`).join('\n');
   };
+
+  // A pointer on a trend reads the nearest day, on every tile at once. The readout is for a pointer only:
+  // the table has the same counts for the keyboard and for a screen reader.
+  let reading = null;
+  const stopReading = () => {
+    reading = null;
+    for (const part of $('totals').querySelectorAll('.stat-dot, .stat-readout')) part.remove();
+  };
+  const read = (event) => {
+    const under = event.target.closest('.stat-plot');
+    if (!under) return;
+    const { left, width } = under.getBoundingClientRect();
+    const index = Math.max(0, Math.min(Math.round(((event.clientX - left) / width) * (shown.length - 1)), shown.length - 1));
+    if (index === reading) return;
+    stopReading();
+    reading = index;
+    for (const trend of $('totals').querySelectorAll('.stat-plot')) {
+      const values = shown.map((day) => day[trend.dataset.key]);
+      const point = plot(values, Math.max(...recorded(values)))[index];
+      const x = point ? point[0] : round((index / (shown.length - 1)) * 100);
+      // It moves back by the share of its own width that it moves along, so it stays inside at any width.
+      trend.insertAdjacentHTML('beforeend', `${point ? `<span class="stat-dot" aria-hidden="true" style="left: ${x}%; top: ${point[1]}%"></span>` : ''}<span class="stat-readout" aria-hidden="true"${point && point[1] < 45 ? ' data-below' : ''} style="left: ${x}%; transform: translateX(-${x}%)"><b>${point ? count(values[index]) : 'No data'}</b> <span>${shown[index].label}</span></span>`);
+    }
+  };
+  // In the capture phase, so a press elsewhere ends it before a press on a trend reads again.
+  document.addEventListener('pointerdown', stopReading, true);
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') stopReading(); });
+  $('totals').addEventListener('pointerdown', read);
+  $('totals').addEventListener('pointermove', read);
+  // The browser took the finger to scroll the page.
+  $('totals').addEventListener('pointercancel', stopReading);
+  // A finger leaves when it lifts, and what it chose stays to be read.
+  $('totals').addEventListener('pointerout', (event) => { if (event.pointerType !== 'touch' && !event.relatedTarget?.closest?.('.stat-plot')) stopReading(); });
 
   // Keep the first interactive view in sync when the sample data is replaced.
   render(7);
