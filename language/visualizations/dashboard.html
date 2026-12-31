@@ -214,7 +214,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
     const change = now - before;
     if (change === 0) return '';
     const share = Math.abs(change / before) * 100;
-    const text = before === 0 ? count(Math.abs(change)) : share < 0.1 ? '&lt;0.1%' : `${share.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`;
+    const text = before === 0 ? count(Math.abs(change)) : share < 0.1 ? '&lt;0.1%' : `${share.toLocaleString('en-US', { maximumFractionDigits: share < 10 ? 1 : 0 })}%`;
     return `<span class="stat-change"><svg viewBox="0 0 8 6" aria-hidden="true"><path d="${change > 0 ? 'M4 0L8 6H0Z' : 'M4 6L0 0H8Z'}"></path></svg><span class="sr-only">${change > 0 ? 'up' : 'down'} </span>${text}</span>`;
   };
   // One short line, which fits beside the change in a tile 170px wide.

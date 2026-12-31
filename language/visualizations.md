@@ -59,7 +59,7 @@ With more than three metrics, or a figure with sources to compare, show one metr
 - Keep a missing day as `null`, never `0`. A measured zero is `0`. Every part shows the two differently: a break in the line against a line that reaches the baseline, and "No data" against "0" in the table.
 - Check each source’s measured dates. A fresh upload can carry old counts. When only some sources report, label the total partial, leave a gap in the trend, and name the missing sources beside the daily counts.
 - Total only the recorded days, and give the coverage beside a total that is not complete, such as "3 of 7d recorded".
-- Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends. Give the change as a percentage of the prior period, or as the plain difference when the prior period is zero.
+- Compare a period with the one just before it, of the same length, and only when every day in both is recorded. Leave today out until it ends. Give the change as a percentage of the prior period, as the plain difference when the prior period is zero, or in points when the figure is itself a percentage.
 - Name the time zone that sets the day.
 
 **Draw it**

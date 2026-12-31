@@ -142,7 +142,7 @@ test('the range names each month and year that it crosses', async ({ page }) => 
 test('a series with no data says so, and a fall and no change are worded', async ({ page }) => {
   await withData(page, { received: [...Array(14).fill(3), ...Array(14).fill(2)], completed: days(null) })
   await period(page, '14 days').click()
-  await expect(page.locator('#totals .stat-context')).toHaveText(['down 33.3% vs prior 14d', '0 of 14d recorded'])
+  await expect(page.locator('#totals .stat-context')).toHaveText(['down 33% vs prior 14d', '0 of 14d recorded'])
   await expect(page.locator('#totals .stat-value')).toHaveText(['28 jobs', 'No data'])
   await period(page, '7 days').click()
   await expect(page.locator('#totals .stat-context').first()).toHaveText('Same as prior 7d')
