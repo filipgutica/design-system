@@ -484,7 +484,8 @@ test.describe('tablet and phone', () => {
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(width)
     expect(box.y).toBeGreaterThanOrEqual(0)
-    expect(box.y + box.height).toBeLessThanOrEqual(900)
+    // The page scrolls by whole pixels, so an edge flush with the window can round past it by up to half of one.
+    expect(box.y + box.height).toBeLessThanOrEqual(900.5)
     await expect(trigger).toHaveAttribute('aria-expanded', 'true')
     await expect(item('Rename')).toBeFocused()
     // Arrows wrap and skip the disabled Export; Home, End, and a first letter move focus.
@@ -892,7 +893,7 @@ const contrastPairs: Record<string, Pair> = {
   'every task title, due line, and note': { selector: '.task-row :is(.task-title, .task-due, .task-note > span)', min: 4.5 },
   'every open task check’s edge, on its fill and on the page': { selector: '.task-check input:not(:checked)', edge: true, min: 3 },
   'every due preset label and time': { selector: '.due-presets > button > :is(span, time)', min: 4.5 },
-  'every count tile label and count': { selector: '.count-tile > :is(.count-label, .count-value)', min: 4.5 },
+  'every count card label and count': { selector: '.count-card > :is(.count-label, .count-value)', min: 4.5 },
   'the text of the reader’s own turns, on its bubble': { selector: '.turn.own .msg-body p', min: 4.5 },
   'every enabled toggle card label and description': { selector: '.toggle:not(:disabled) :is(.toggle-text, .toggle-text small)', min: 4.5 },
   'every selected segmented label on its thumb': { selector: '.segmented button[aria-pressed="true"]:not(:disabled)', fillPseudo: '::before', min: 4.5 },
@@ -961,14 +962,14 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-control': ['.btn:not(.rail-summary, .menu-glyph, [data-icon-only])', '.quiet-action:not(.projects > summary, .msg-tools .quiet-action, .number-field > .quiet-action, .account-trigger)', '.segmented:not([data-icon-only])', '.msg-tools', '.task-swipe[data-swipe]', '.task-swipe-hint', '.task-archive'],
   // A lone icon that acts on its own fill: an icon-only button, on a square box.
   '--radius-circle': ['.btn[data-icon-only]', '.account-trigger > .avatar', '.app-sidebar-foot .face'],
-  '--radius-pill': ['.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
+  '--radius-pill': ['.stat-change', '.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
   '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.table tbody th[scope="row"]::before', '.table tbody .table-group th', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
-  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.stat-change', '.stat-readout', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
+  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.stat-readout', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-tile'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.

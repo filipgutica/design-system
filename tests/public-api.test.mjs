@@ -21,7 +21,7 @@ test('the public API check names what a change takes away, and allows an additio
 
 // tasks.css is opt in, and loading it must change nothing else. So each selector names a class that is new with it, in
 // every alternative, and no rule sets a property that tokens.css defines.
-const own = /\.(?:task-[\w-]+|due-presets|undo-bar|count-tiles?|edit-sheet)(?![\w-])/
+const own = /\.(?:task-[\w-]+|due-presets|undo-bar|count-cards?|edit-sheet)(?![\w-])/
 // The alternatives of a selector list; a comma inside parentheses or brackets does not split it.
 const alternatives = (list) => list.split(/,(?![^(]*\))/).map((part) => part.trim())
 const strays = (css) => selectors(css).flatMap(alternatives).filter((selector) => !own.test(selector.replace(/:(?:not|where)\([^)]*\)/g, '')))

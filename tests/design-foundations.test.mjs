@@ -212,7 +212,7 @@ const selectors = (list) => {
 const families = [
   { name: 'button and quiet action', pattern: /^(?:a)?\.btn\b|^\.quiet-action\b|^:where\(\.quiet-action\)/, pages: ['reference.html', 'docs.html', 'guide.html', 'product.html'] },
   { name: 'segmented control', pattern: /^\.segmented\b/, pages: ['reference.html', 'visualizations/dashboard.html'] },
-  { name: 'stat tile', pattern: /^(?:a)?\.stat(?:-|\b)/, pages: ['visualizations/dashboard.html'] },
+  { name: 'stat card', pattern: /^(?:a)?\.stat(?:-|\b)/, pages: ['visualizations/dashboard.html'] },
   { name: 'tabs', pattern: /^\.tab(?:list)?\b/, pages: ['reference.html'] },
   { name: 'navigation row', pattern: /^\.navlist\b/, pages: ['docs.html', 'guide.html', 'reference.html'] },
   { name: 'rail current section', pattern: /^:is\(\.rail, \.rail-specimen\)/, pages: ['docs.html'] },

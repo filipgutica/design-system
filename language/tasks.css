@@ -1,6 +1,6 @@
 /*
- * The task components as components.md specifies them: task row, task entry, due presets, and undo bar; the count tiles
- * of the stat tile; and the dialog's edit sheet. components.html links this file, so it is the one source of these
+ * The task components as components.md specifies them: task row, task entry, due presets, and undo bar; the count cards
+ * of the stat card; and the dialog's edit sheet. components.html links this file, so it is the one source of these
  * rules; copy markup from the catalogue's sections.
  *
  * Opt in: a page that does not load this file keeps every style it has. Every rule names a class that only this file
@@ -89,17 +89,17 @@
 .undo-bar { position: sticky; bottom: max(var(--space-4), env(safe-area-inset-bottom)); z-index: 2; display: flex; align-items: center; gap: var(--space-3); width: min(100%, 26rem); min-width: 0; margin-inline: auto; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); }
 .undo-bar > p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 
-/* ---------- Count tiles ---------- */
-/* The stat tile's compact form: a label and its count on one line, two across on a phone. */
-.count-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
-.count-tile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); width: 100%; min-width: 0; min-height: var(--control-touch); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); font: var(--text-sm) / 1.35 var(--font-ui); text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
-.count-tile > svg { flex: none; width: 16px; height: 16px; color: var(--color-muted); stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.count-tile > .count-label { flex: 1; min-width: 0; color: var(--color-muted); overflow-wrap: anywhere; }
-.count-tile > .count-value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .count-tile:hover:where(:not(:disabled)) { background: var(--color-row-hover); text-decoration: none; } }
-.count-tile:is([aria-current="page"], [aria-pressed="true"]) { background: var(--color-nav-current); color: var(--color-nav-current-text); }
-.count-tile:is([aria-current="page"], [aria-pressed="true"]) > :is(.count-label, svg) { color: inherit; }
-.count-tile:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+/* ---------- Count cards ---------- */
+/* The stat card's compact form: a label and its count on one line, two across on a phone. */
+.count-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.count-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); width: 100%; min-width: 0; min-height: var(--control-touch); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface); color: var(--color-text); font: var(--text-sm) / 1.35 var(--font-ui); text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+.count-card > svg { flex: none; width: 16px; height: 16px; color: var(--color-muted); stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.count-card > .count-label { flex: 1; min-width: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.count-card > .count-value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .count-card:hover:where(:not(:disabled)) { background: var(--color-row-hover); text-decoration: none; } }
+.count-card:is([aria-current="page"], [aria-pressed="true"]) { background: var(--color-nav-current); color: var(--color-nav-current-text); }
+.count-card:is([aria-current="page"], [aria-pressed="true"]) > :is(.count-label, svg) { color: inherit; }
+.count-card:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
 /* ---------- Forced colors ---------- */
 @media (forced-colors: active) {
@@ -108,13 +108,13 @@
   /* A checked mark opts out of adjustment, so its ring would keep the accent. */
   .task-check input:focus-visible { outline-color: CanvasText; }
   /* An SVG keeps the colour it sets, so the icons take the system text colour. */
-  :is(.task-due.overdue, .task-note, .count-tile) > svg { color: CanvasText; }
+  :is(.task-due.overdue, .task-note, .count-card) > svg { color: CanvasText; }
   .task-swipe[data-armed] > .task-swipe-hint { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .due-presets > button[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .due-presets > button[aria-pressed="true"] time { color: HighlightText; }
   .due-presets > button[aria-pressed="true"]:focus-visible { outline-color: CanvasText; }
-  /* The current fill drops, so the tile takes a system border; the padding absorbs it. */
-  .count-tile:is([aria-current="page"], [aria-pressed="true"]) { border: 2px solid Highlight; padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
+  /* The current fill drops, so the card takes a system border; the padding absorbs it. */
+  .count-card:is([aria-current="page"], [aria-pressed="true"]) { border: 2px solid Highlight; padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
 }
 
 /* ---------- Touch ---------- */

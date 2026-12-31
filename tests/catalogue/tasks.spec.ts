@@ -37,7 +37,7 @@ test.describe('loading tasks.css', () => {
       const changed = (extra = '', scope = 'body *') => page.evaluate(([more, within]) => {
         const link = document.querySelector<HTMLLinkElement>('link[href="tasks.css"]')!
         // The parts that this file draws leave the page, so their height cannot move the rest of it.
-        document.querySelectorAll('#task-row, #task-entry, #due-presets, #undo-bar, .row:has(.count-tiles, .edit-sheet), dialog.edit-sheet').forEach((part) => part.remove())
+        document.querySelectorAll('#task-row, #task-entry, #due-presets, #undo-bar, .row:has(.count-cards, .edit-sheet), dialog.edit-sheet').forEach((part) => part.remove())
         const nodes = [...document.querySelectorAll(within)].filter((node) => !node.closest('svg'))
         const styles = () => nodes.map((node) => [null, '::before', '::after'].flatMap((pseudo) => {
           const style = getComputedStyle(node, pseudo)
@@ -146,11 +146,11 @@ test.describe('on a phone', { tag: '@webkit' }, () => {
     test(`at ${width}px and double text, nothing runs off the page`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 })
       const { edit, sheet, rows } = await open(page)
-      const two = await page.locator('#stat-tile .count-tiles').first().locator('li').evaluateAll((items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().top))
+      const two = await page.locator('#stat-card .count-cards').first().locator('li').evaluateAll((items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().top))
       expect(two[0]).toBe(two[1])
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-      for (const part of ['.task-demo', '#stat-tile .count-tiles', '#undo-bar .undo-bar']) {
+      for (const part of ['.task-demo', '#stat-card .count-cards', '#undo-bar .undo-bar']) {
         expect(await page.locator(part).first().evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
       }
       await rows.nth(2).locator('.task-open').tap()
@@ -527,7 +527,7 @@ const bare = async (page: Page) => {
   await page.setContent(`<!doctype html><html lang="en"><body>
     <ul class="task-rows">${row()}${row(' checked')}</ul>
     <div class="due-presets" role="group" aria-label="Due"><button type="button" aria-pressed="true"><span>No date</span></button><button type="button" aria-pressed="false"><span>Tomorrow</span><time>Sat, 9:00 AM</time></button></div>
-    <div class="count-tiles"><button class="count-tile" type="button" aria-pressed="true"><span class="count-label">Today</span><span class="count-value">3</span></button></div>
+    <div class="count-cards"><button class="count-card" type="button" aria-pressed="true"><span class="count-label">Today</span><span class="count-value">3</span></button></div>
     <div class="undo-bar" hidden><p>Completed</p></div>
     </body></html>`)
   await page.addStyleTag({ path: new URL('../../language/tokens.css', import.meta.url).pathname })
@@ -555,7 +555,7 @@ test('with only the package stylesheets, the parts draw as specified', async ({ 
   expect(got.preset).toBeGreaterThanOrEqual(44)
 })
 
-test('in forced colors the checked mark, the pressed preset, and the current tile take system colours', async ({ browser }) => {
+test('in forced colors the checked mark, the pressed preset, and the current card take system colours', async ({ browser }) => {
   const context = await browser.newContext({ forcedColors: 'active', reducedMotion: 'reduce' })
   const page = await context.newPage()
   await bare(page)
@@ -568,7 +568,7 @@ test('in forced colors the checked mark, the pressed preset, and the current til
       style('.task-check input:checked').backgroundColor === system.backgroundColor,
       style('.due-presets [aria-pressed="true"]').backgroundColor === system.backgroundColor,
       style('.due-presets [aria-pressed="true"]').color === system.color,
-      style('.count-tile').borderTopColor === system.backgroundColor && style('.count-tile').borderTopWidth === '2px',
+      style('.count-card').borderTopColor === system.backgroundColor && style('.count-card').borderTopWidth === '2px',
       style('.task-due svg').color === system.outlineColor,
     ]
   })
