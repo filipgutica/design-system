@@ -14,8 +14,8 @@ test('the Stat tile links to a dashboard whose period and daily evidence agree',
   await page.getByRole('link', { name: 'Dashboard example', exact: true }).click()
   await expect(period(page, '7 days')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('status')).toHaveText('Oct 22–28, 2026 (UTC)')
-  await expect(page.getByText('+26 vs prior 7 days')).toBeVisible()
-  await expect(page.getByText('3 of 7 days recorded')).toBeVisible()
+  await expect(page.locator('#totals .stat-context').first()).toHaveText('up 8.6% vs prior 7d')
+  await expect(page.getByText('3 of 7d recorded')).toBeVisible()
 
   await period(page, '14 days').focus()
   await page.keyboard.press('Enter')
@@ -23,8 +23,8 @@ test('the Stat tile links to a dashboard whose period and daily evidence agree',
   await expect(period(page, '7 days')).toHaveAttribute('aria-pressed', 'false')
   await expect(period(page, '14 days')).toBeFocused()
   await expect(page.getByRole('status')).toHaveText('Oct 15–28, 2026 (UTC)')
-  await expect(page.getByText('+34 vs prior 14 days')).toBeVisible()
-  await expect(page.getByText('10 of 14 days recorded')).toBeVisible()
+  await expect(page.locator('#totals .stat-context').first()).toHaveText('up 5.7% vs prior 14d')
+  await expect(page.getByText('10 of 14d recorded')).toBeVisible()
 
   await page.getByRole('link', { name: 'Oct 24 No completion data' }).press('Enter')
   const missing = page.getByRole('row', { name: 'Oct 24 52 No data' })
@@ -50,8 +50,8 @@ test('each total and comparison matches the daily rows, and a period without com
   expect(2 * received[14] - received[28]).toBe(34)
   // 28 days: Received is complete, but nothing comes before it.
   await expect(page.getByText(/vs prior/)).toHaveCount(0)
-  await expect(page.getByText('No complete prior period')).toHaveCount(1)
-  await expect(page.getByText('24 of 28 days recorded')).toBeVisible()
+  await expect(page.getByText('No full prior 28d')).toHaveCount(1)
+  await expect(page.getByText('24 of 28d recorded')).toBeVisible()
   // Completed is incomplete in the other two, so only Received compares.
   for (const days of [7, 14]) {
     await period(page, `${days} days`).click()
@@ -142,10 +142,10 @@ test('the range names each month and year that it crosses', async ({ page }) => 
 test('a series with no data says so, and a fall and no change are worded', async ({ page }) => {
   await withData(page, { received: [...Array(14).fill(3), ...Array(14).fill(2)], completed: days(null) })
   await period(page, '14 days').click()
-  await expect(page.locator('#totals .stat-context')).toHaveText(['−14 vs prior 14 days', '0 of 14 days recorded'])
+  await expect(page.locator('#totals .stat-context')).toHaveText(['down 33% vs prior 14d', '0 of 14d recorded'])
   await expect(page.locator('#totals .stat-value')).toHaveText(['28 jobs', 'No data'])
   await period(page, '7 days').click()
-  await expect(page.locator('#totals .stat-context').first()).toHaveText('No change vs prior 7 days')
+  await expect(page.locator('#totals .stat-context').first()).toHaveText('Same as prior 7d')
 })
 
 test('a date opens the daily counts and moves focus itself, without the browser following the link', async ({ page }) => {
@@ -233,13 +233,13 @@ test('the names stay above the dates, and a shared stretch shows both lines', as
 test('trend tiles show a gap, a measured zero, and missing data as three different things', async ({ page }) => {
   await page.goto(catalogue)
   const tile = (label: string) => page.locator('#stat-tile .trend-tiles .stat', { has: page.getByText(label, { exact: true }) })
-  await expect(tile('Received')).toContainText('+26 vs prior 7 days')
+  await expect(tile('Received')).toContainText('up 8.6% vs prior 7d')
   await expect(tile('Received').locator('.stat-trend path').first()).toHaveAttribute('d', /^M[^M]+$/)
   // The fill resolves to a gradient on this page, and a lone day has none.
   const fill = (await tile('Received').locator('.stat-trend .area').evaluate((path) => getComputedStyle(path).fill)).match(/#([\w-]+)/)![1]
   await expect(page.locator(`linearGradient#${fill}`)).toHaveCount(1)
   await expect(tile('Completed').locator('.stat-trend .area')).toHaveCount(0)
-  await expect(tile('Completed')).toContainText('3 of 7 days recorded')
+  await expect(tile('Completed')).toContainText('3 of 7d recorded')
   await expect(tile('Completed').locator('.stat-trend .lone')).toHaveAttribute('d', /^(?:M[\d.]+ [\d.]+h0){3}$/)
   await expect(tile('Failed').locator('.stat-value')).toHaveText('0 jobs')
   await expect(tile('Failed').locator('.stat-trend path').first()).toHaveAttribute('d', /^M0 100(?:L[\d.]+ 100){6}$/)
@@ -250,7 +250,7 @@ test('trend tiles show a gap, a measured zero, and missing data as three differe
 test('one figure has a fill and a dashed earlier period, and no comparison without two complete periods', async ({ page }) => {
   await page.goto(dashboard)
   const chart = page.locator('#compare')
-  await expect(chart.locator('.stat-value')).toHaveText('328 +26')
+  await expect(chart.locator('.stat-value')).toHaveText('328 up 8.6%')
   await expect(chart.locator('.area')).toHaveCount(1)
   await expect(chart.locator('.dashboard-plot .prior')).toHaveCSS('stroke-dasharray', '5px, 4px')
   await expect(chart.locator('.key')).toHaveText('These 7 daysPrior 7 days')
@@ -273,6 +273,110 @@ test('an earlier period with the same counts still shows beside the current line
   await withData(page, { received: days(20), completed: days(0) })
   await expect(page.locator('#compare .prior-shared')).toHaveAttribute('d', /^(M[^L]+L[^M]+){6}$/)
   await expect(page.locator('#compare .prior-shared')).toHaveCSS('stroke-width', '6px')
+})
+
+test('a change is a percentage, or the plain difference when the prior period is zero', async ({ page }) => {
+  for (const [before, now, text] of [[0, 3, 'up 21'], [4, 0, 'down 100%'], [1, 3, 'up 200%'], [9999, 10000, 'up <0.1%'], [0, 0, 'Same as']] as const) {
+    await withData(page, { received: [...days(before).slice(7), ...Array(7).fill(now)], completed: days(0) })
+    await expect(page.locator('#totals .stat-context').first(), text).toHaveText(`${text}${text === 'Same as' ? '' : ' vs'} prior 7d`)
+    await expect(page.locator('#compare .stat-value')).toHaveText(text === 'Same as' ? '0' : `${(now * 7).toLocaleString('en-US')} ${text}`)
+  }
+})
+
+/** The place of a day, as a share of a trend tile's width. */
+const over = async (page: Page, tile: number, share: number) => {
+  const box = (await page.locator('#totals .stat-plot').nth(tile).boundingBox())!
+  return [box.x + box.width * share, box.y + box.height / 2] as const
+}
+const readouts = (page: Page) => page.locator('#totals .stat-readout')
+
+test('a pointer reads one day on every trend tile, and Escape, leaving, and another period end it', async ({ page }) => {
+  await page.goto(dashboard)
+  const before = await page.locator('#totals').innerHTML()
+  await page.mouse.move(...await over(page, 0, 5 / 6))
+  await expect(readouts(page)).toHaveText(['58 Oct 27', '36 Oct 27'])
+  await expect(page.locator('#totals .stat-dot')).toHaveCount(2)
+  await expect(readouts(page).first()).toHaveAttribute('aria-hidden', 'true')
+  // A gap says so, and has no dot.
+  await page.mouse.move(...await over(page, 1, 1 / 6))
+  await expect(readouts(page)).toHaveText(['55 Oct 23', 'No data Oct 23'])
+  await expect(page.locator('#totals .stat-dot')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(readouts(page)).toHaveCount(0)
+  await page.mouse.move(...await over(page, 1, 0.5))
+  await expect(readouts(page)).toHaveText(['21 Oct 25', '0 Oct 25'])
+  await page.mouse.move(1, 1)
+  // Nothing of it stays behind.
+  expect(await page.locator('#totals').innerHTML()).toBe(before)
+  // From the keyboard, so the pointer stays on the trend.
+  await period(page, '14 days').focus()
+  const [x, y] = await over(page, 0, 1 / 2)
+  await page.mouse.move(x, y)
+  await expect(readouts(page)).toHaveCount(2)
+  await page.keyboard.press('Enter')
+  await expect(period(page, '14 days')).toHaveAttribute('aria-pressed', 'true')
+  await expect(readouts(page)).toHaveCount(0)
+  // The 14 days start on Oct 15, so 4 of the 13 steps along is Oct 19.
+  await page.mouse.move(...await over(page, 0, 4 / 13))
+  await expect(readouts(page).first()).toHaveText('41 Oct 19')
+})
+
+test('the readout stays inside a 170px tile, off the dot and the context line', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.goto(dashboard)
+  await page.locator('#totals').evaluate((tiles) => { tiles.style.gridTemplateColumns = '170px 170px' })
+  for (const count of [7, 14, 28]) {
+    await period(page, `${count} days`).click()
+    // One line, whatever it says.
+    for (const context of await page.locator('#totals .stat-context').all()) expect((await context.boundingBox())!.height, `${count} days`).toBeLessThan(24)
+    for (const tile of [0, 1]) for (const share of [0, 0.25, 0.5, 0.75, 0.999]) {
+      await page.mouse.move(...await over(page, tile, share))
+      const card = page.locator('#totals .stat').nth(tile)
+      const box = async (selector: string) => (await card.locator(selector).boundingBox())!
+      const [pill, area, context] = [await box('.stat-readout'), await box('.stat-plot'), await box('.stat-context')]
+      expect(pill.x).toBeGreaterThanOrEqual(area.x - 0.5)
+      expect(pill.x + pill.width).toBeLessThanOrEqual(area.x + area.width + 0.5)
+      expect(pill.y).toBeGreaterThanOrEqual(context.y + context.height - 0.5)
+      if (await card.locator('.stat-dot').count()) {
+        const dot = await box('.stat-dot')
+        // 8px and its 2px ring.
+        expect([dot.width, dot.height]).toEqual([12, 12])
+        expect(pill.y + pill.height <= dot.y + 0.5 || pill.y >= dot.y + dot.height - 0.5, `${count} days, ${share}`).toBe(true)
+      }
+    }
+  }
+})
+
+test('a finger reads a day, keeps it until a press elsewhere, and scrolls the page', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 600 } })
+  const page = await context.newPage()
+  await page.goto(dashboard)
+  const [x, y] = await over(page, 0, 0.5)
+  await page.touchscreen.tap(x, y)
+  await expect(readouts(page)).toHaveText(['21 Oct 25', '0 Oct 25'])
+  await page.touchscreen.tap(5, 5)
+  await expect(readouts(page)).toHaveCount(0)
+  const touch = await context.newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', left = 0, top = 0) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: left, y: top }] })
+  await send('touchStart', x, y)
+  for (const step of [20, 40, 80, 200]) await send('touchMove', x + step, y)
+  await send('touchEnd')
+  await expect(readouts(page)).toHaveText(['50 Oct 28', 'No data Oct 28'])
+  await send('touchStart', x, y)
+  for (const step of [20, 60, 100, 140]) await send('touchMove', x, y - step)
+  await send('touchEnd')
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50)
+  await expect(readouts(page)).toHaveCount(0)
+  await context.close()
+})
+
+test('the catalogue shows a readout on a line, on bars, and at a gap', async ({ page }) => {
+  await page.goto(catalogue)
+  const pinned = page.locator('#stat-tile .stat-readout')
+  await expect(pinned).toHaveText(['58 Oct 27', '6 Mar 6', 'No data Oct 28'])
+  await expect(page.locator('#stat-tile .stat-trend .dim')).toHaveCSS('opacity', '0.4')
+  await page.emulateMedia({ forcedColors: 'active' })
+  await expect(page.locator('#stat-tile .stat-trend .dim')).toHaveCSS('opacity', '1')
 })
 
 test('Find leads from chart words to the Stat tile', async ({ page }) => {
