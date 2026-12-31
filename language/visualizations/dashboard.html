@@ -56,6 +56,7 @@ h2 { color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--we
 .dashboard-plot .shared { stroke: var(--color-series-1); stroke-width: 5; }
 /* The period before, under the current line. Dashes mean only this. */
 .dashboard-plot .prior, .key .prior { stroke: var(--color-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.dashboard-plot .prior-shared { stroke-width: 6; }
 .dashboard-plot .area { fill: url(#trend-fade); }
 .compare .dashboard-plot { margin-right: 0; margin-bottom: 0; }
 /* No names sit beside this plot, so its last date ends with it. */
@@ -136,13 +137,13 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
 <span class="tick" style="bottom: 0%">0</span><span class="tick" style="bottom: 50%">30</span><span class="tick" style="bottom: 100%">60</span>
 <span class="day" style="left: 0%">Oct 22</span><span class="day" style="left: 50%">Oct 25</span><span class="day" style="left: 100%">Oct 28</span>
 <span class="end" style="bottom: 83.3%"><svg viewBox="0 0 8 8"><path class="received-marker" d="M4 4h0"></path></svg>Received</span><span class="end" style="bottom: 60%"><svg viewBox="0 0 8 8"><path class="completed-marker" d="M4 4h0"></path></svg>Completed</span></div></div><p class="key">A break in the line is a day with no data.</p></div>
-<div class="daily" id="daily" role="region" aria-label="Daily counts" tabindex="0"><table aria-label="Daily counts"><thead><tr><th scope="col">Day (UTC)</th><th scope="col">Received</th><th scope="col">Completed</th></tr></thead><tbody id="days"><tr><th scope="row" id="day-2026-10-22" tabindex="-1">Oct 22</th><td>48</td><td>43</td></tr>
-<tr><th scope="row" id="day-2026-10-23" tabindex="-1">Oct 23</th><td>55</td><td class="missing">No data</td></tr>
-<tr><th scope="row" id="day-2026-10-24" tabindex="-1">Oct 24</th><td>52</td><td class="missing">No data</td></tr>
-<tr><th scope="row" id="day-2026-10-25" tabindex="-1">Oct 25</th><td>21</td><td>0</td></tr>
-<tr><th scope="row" id="day-2026-10-26" tabindex="-1">Oct 26</th><td>44</td><td class="missing">No data</td></tr>
-<tr><th scope="row" id="day-2026-10-27" tabindex="-1">Oct 27</th><td>58</td><td>36</td></tr>
-<tr><th scope="row" id="day-2026-10-28" tabindex="-1">Oct 28</th><td>50</td><td class="missing">No data</td></tr></tbody></table></div></section>
+<div class="daily" id="daily" role="region" aria-label="Daily counts" tabindex="0"><table aria-label="Daily counts"><thead><tr><th scope="col">Day (UTC)</th><th scope="col">Received</th><th scope="col">Completed</th><th scope="col" id="prior-head">Received 7 days before</th></tr></thead><tbody id="days"><tr><th scope="row" id="day-2026-10-22" tabindex="-1">Oct 22</th><td>48</td><td>43</td><td>46</td></tr>
+<tr><th scope="row" id="day-2026-10-23" tabindex="-1">Oct 23</th><td>55</td><td class="missing">No data</td><td>49</td></tr>
+<tr><th scope="row" id="day-2026-10-24" tabindex="-1">Oct 24</th><td>52</td><td class="missing">No data</td><td>38</td></tr>
+<tr><th scope="row" id="day-2026-10-25" tabindex="-1">Oct 25</th><td>21</td><td>0</td><td>24</td></tr>
+<tr><th scope="row" id="day-2026-10-26" tabindex="-1">Oct 26</th><td>44</td><td class="missing">No data</td><td>41</td></tr>
+<tr><th scope="row" id="day-2026-10-27" tabindex="-1">Oct 27</th><td>58</td><td>36</td><td>53</td></tr>
+<tr><th scope="row" id="day-2026-10-28" tabindex="-1">Oct 28</th><td>50</td><td class="missing">No data</td><td>51</td></tr></tbody></table></div></section>
 <section aria-labelledby="check-title"><div class="trend-head"><h2 id="check-title">Days to check</h2></div><ul class="exceptions" id="check"><li><a href="#day-2026-10-28">Oct 28 <span class="reason">No completion data</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li>
 <li><a href="#day-2026-10-26">Oct 26 <span class="reason">No completion data</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li>
 <li><a href="#day-2026-10-25">Oct 25 <span class="reason">No jobs completed</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li>
@@ -150,7 +151,7 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
 <li><a href="#day-2026-10-23">Oct 23 <span class="reason">No completion data</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"></path></svg></a></li></ul></section>
 </div>
 <section class="compare" id="compare" aria-labelledby="compare-title"><h2 id="compare-title">Jobs received</h2><p class="stat-value">328 <span class="stat-change">+26</span></p>
-<div class="dashboard-plot" role="img" aria-label="Jobs received per day, Oct 22 to Oct 28: 328. The 7 days before: 302.">
+<div class="dashboard-plot" role="img" aria-label="Jobs received per day, Oct 22 to Oct 28. These 7 days: 21 to 58 a day, 7 of 7 days recorded. Prior 7 days: 24 to 53 a day, 7 of 7 days recorded. Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path><path class="area" d="M0 100L0 20L16.7 8.3L33.3 13.3L50 65L66.7 26.7L83.3 3.3L100 16.7V100Z"></path><path class="prior" d="M0 23.3L16.7 18.3L33.3 36.7L50 60L66.7 31.7L83.3 11.7L100 15"></path><path class="received" d="M0 20L16.7 8.3L33.3 13.3L50 65L66.7 26.7L83.3 3.3L100 16.7"></path></svg>
 <span class="tick" style="bottom: 0%">0</span><span class="tick" style="bottom: 50%">30</span><span class="tick" style="bottom: 100%">60</span>
 <span class="day" style="left: 0%">Oct 22</span><span class="day" style="left: 50%">Oct 25</span><span class="day" style="left: 100%">Oct 28</span></div>
@@ -188,6 +189,11 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   const line = (points) => points.map((point, i) => (point ? `${points[i - 1] ? 'L' : 'M'}${point.join(' ')}` : '')).join('');
   // The fill under each run of two or more days, down to zero.
   const area = (points) => line(points).split(/(?=M)/).filter((run) => run.includes('L')).map((run) => `M${run.slice(1).split(' ')[0]} 100L${run.slice(1)}V100Z`).join('');
+  // Each stretch where two lines have the same values on both of its days.
+  const sharedLine = (points, one, two) => {
+    const same = (i) => one[i] !== null && one[i] === two[i];
+    return points.map((point, i) => (i > 0 && same(i - 1) && same(i) ? `M${points[i - 1].join(' ')}L${point.join(' ')}` : '')).join('');
+  };
   const dot = (point) => `M${point.join(' ')}h0`;
   // Recorded days with no recorded neighbour, which a line alone would not draw.
   const lone = (points) => points.filter((point, i) => point && !points[i - 1] && !points[i + 1]);
@@ -218,6 +224,12 @@ footer { display: flex; flex-wrap: wrap; gap: var(--space-6); font-size: var(--t
   const axes = (days, max) => `${[0, 50, 100].map((at) => `<span class="tick" style="bottom: ${at}%">${((at / 100) * max).toLocaleString('en-US', { notation: 'compact' })}</span>`).join('')}
 ${[0, Math.floor((days.length - 1) / 2), days.length - 1].map((i) => `<span class="day" style="left: ${round((i / (days.length - 1)) * 100)}%">${days[i].label}</span>`).join('')}`;
 
+  // A line's name, range and coverage, for the plot's own name.
+  const summaryOf = ({ name, values }) => {
+    const known = recorded(values);
+    return `${name}: ${known.length ? `${count(Math.min(...known))} to ${count(Math.max(...known))} a day, ${known.length} of ${values.length} days recorded` : 'no data'}.`;
+  };
+
   // One figure against the period before: a fill under the current line, and dashes for the earlier one.
   const compare = (days, prior) => {
     const [now, before] = [days, prior].map((list) => list.map(({ received }) => received));
@@ -226,9 +238,11 @@ ${[0, Math.floor((days.length - 1) / 2), days.length - 1].map((i) => `<span clas
     const max = roundTop([...now, ...before]);
     const points = plot(now, max);
     const change = total(now) - total(before);
+    const shared = sharedLine(points, now, before);
+    const summary = [{ name: `These ${days.length} days`, values: now }, { name: `Prior ${days.length} days`, values: before }].map(summaryOf).join(' ');
     return `${head}<p class="stat-value">${count(total(now))}${change ? ` <span class="stat-change">${change > 0 ? '+' : '−'}${count(Math.abs(change))}</span>` : ''}</p>
-<div class="dashboard-plot" role="img" aria-label="Jobs received per day, ${days[0].label} to ${days.at(-1).label}: ${count(total(now))}. The ${days.length} days before: ${count(total(before))}.">
-<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path><path class="area" d="${area(points)}"></path><path class="prior" d="${line(plot(before, max))}"></path><path class="received" d="${line(points)}"></path></svg>
+<div class="dashboard-plot" role="img" aria-label="Jobs received per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
+<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path><path class="area" d="${area(points)}"></path><path class="prior" d="${line(plot(before, max))}"></path>${shared ? `<path class="prior prior-shared" d="${shared}"></path>` : ''}<path class="received" d="${line(points)}"></path></svg>
 ${axes(days, max)}</div>
 <p class="key"><span><svg viewBox="0 0 20 8" aria-hidden="true"><path class="received" d="M0 4H20"></path></svg>These ${days.length} days</span><span><svg viewBox="0 0 20 8" aria-hidden="true"><path class="prior" d="M0 4H20"></path></svg>Prior ${days.length} days</span></p>`;
   };
@@ -244,9 +258,8 @@ ${axes(days, max)}</div>
     const low = Math.max(4, Math.min(first, second) - push);
     const high = Math.max(low + 10, Math.max(first, second) + push);
     const ends = first >= second ? [high, low] : [low, high];
-    const [one, two] = series.map(({ values }) => plot(values, max));
-    const same = (i) => one[i] && two[i] && days[i].received === days[i].completed;
-    const shared = one.map((point, i) => (i > 0 && same(i - 1) && same(i) ? `M${one[i - 1].join(' ')}L${point.join(' ')}` : '')).join('');
+    const [received, completed] = series.map(({ values }) => values);
+    const shared = sharedLine(plot(received, max), received, completed);
     const marks = (key, values) => {
       const points = plot(values, max);
       const latest = values.findLastIndex((value) => value !== null);
@@ -267,10 +280,7 @@ ${axes(days, max)}</div>
         return `<path class="${key}-marker${offset}" d="${dot(point)}"></path>`;
       }).join('');
     };
-    const summary = series.map(({ name, values }) => {
-      const known = recorded(values);
-      return `${name}: ${known.length ? `${count(Math.min(...known))} to ${count(Math.max(...known))} a day, ${known.length} of ${days.length} days recorded` : 'no data'}.`;
-    }).join(' ');
+    const summary = series.map(summaryOf).join(' ');
     return `<div class="dashboard-plot" role="img" aria-label="Jobs per day, ${days[0].label} to ${days.at(-1).label}. ${summary} Every value is in Daily counts.">
 <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="grid" d="M0 100H100M0 50H100M0 0H100"></path>
 ${shared ? `<path class="shared" d="${shared}"></path>\n` : ''}${series.map(({ key, values }) => `<path class="${key}" d="${line(plot(values, max))}"></path>${marks(key, values)}`).join('\n')}</svg>
@@ -297,7 +307,11 @@ ${series.map(({ key, name }, i) => `<span class="end" style="bottom: ${round(end
     $('trend').innerHTML = trend(days);
     $('check').innerHTML = checks(days);
     $('compare').innerHTML = compare(days, prior);
-    $('days').innerHTML = days.map((day) => `<tr><th scope="row" id="${day.id}" tabindex="-1">${day.label}</th>${cell(day.received)}${cell(day.completed)}</tr>`).join('\n');
+    // The earlier line's values, while the comparison is drawn.
+    const compared = complete(prior.map(({ received }) => received), length);
+    $('prior-head').hidden = !compared;
+    $('prior-head').textContent = `Received ${length} days before`;
+    $('days').innerHTML = days.map((day, i) => `<tr><th scope="row" id="${day.id}" tabindex="-1">${day.label}</th>${cell(day.received)}${cell(day.completed)}${compared ? cell(prior[i].received) : ''}</tr>`).join('\n');
   };
 
   // Keep the first interactive view in sync when the sample data is replaced.

@@ -254,8 +254,18 @@ test('one figure has a fill and a dashed earlier period, and no comparison witho
   await expect(chart.locator('.area')).toHaveCount(1)
   await expect(chart.locator('.dashboard-plot .prior')).toHaveCSS('stroke-dasharray', '5px, 4px')
   await expect(chart.locator('.key')).toHaveText('These 7 daysPrior 7 days')
+  await expect(chart.locator('.dashboard-plot')).toHaveAttribute('aria-label', 'Jobs received per day, Oct 22 to Oct 28. These 7 days: 21 to 58 a day, 7 of 7 days recorded. Prior 7 days: 24 to 53 a day, 7 of 7 days recorded. Every value is in Daily counts.')
+  await expect(page.locator('#days tr').first().locator('td').last()).toHaveText('46')
+  await expect(chart.locator('.prior-shared')).toHaveCount(0)
   await period(page, '28 days').click()
   await expect(chart).toHaveText('Jobs receivedTwo complete periods are needed to compare.')
+  await expect(page.locator('#prior-head')).toBeHidden()
+})
+
+test('an earlier period with the same counts still shows beside the current line', async ({ page }) => {
+  await withData(page, { received: days(20), completed: days(0) })
+  await expect(page.locator('#compare .prior-shared')).toHaveAttribute('d', /^(M[^L]+L[^M]+){6}$/)
+  await expect(page.locator('#compare .prior-shared')).toHaveCSS('stroke-width', '6px')
 })
 
 test('Find leads from chart words to the Stat tile', async ({ page }) => {
