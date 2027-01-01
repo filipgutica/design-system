@@ -21,7 +21,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | --- | --- |
 | Actions | Button, quiet action, overflow menu, chip |
 | Selection | Checkbox and radio, radio card group, switch, toggle button, segmented control |
-| Inputs | Text input and textarea, select, combobox, number field, field wrapper, slider |
+| Inputs | Text input and textarea, select, combobox, multiselect, number field, field wrapper, slider |
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout, account panel |
 | Data display | Description list, table, stat card, sparkline, list row |
@@ -195,6 +195,7 @@ Layer: Core.
 
 - **Anatomy.** A native `<select>` with the input's field recipe and a chevron on the right. Draw the chevron in `currentColor`, or with an 8px border corner in `--color-muted` turned 45°. Right padding leaves room for it at every size.
 - **Picker.** Where `appearance: base-select` is supported, the open list is a floating layer: `--color-surface-raised`, a transparent 1px border, `--radius-panel`, `--shadow-dialog`, 4px padding, at least the select's width, and at most `min(20rem, 50dvh)` tall. Options are at least 32px tall (44px on coarse pointers), with `--space-2` `--space-3` padding and corners of `--radius-panel` minus 4px. Hover fills `--color-row-hover`. An `--color-accent` check at the end marks the checked option. The check carries the state: the option's `--color-row-selected` fill equals `--color-surface-raised`. Keyboard focus is the focus ring, inset because the list scrolls. Other browsers keep the native picker.
+- **Option icon.** An option may start with a 16px icon in `--color-muted`, `--space-2` before its label, that says what kind of thing it is or repeats its own mark. Every option in the list has one, or none does. The closed field shows the chosen option's icon before its label. The icon is decorative, so it is hidden from screen readers, and the label says everything. A native picker without `appearance: base-select` leaves it out.
 - **States.** Rest, focus-visible, disabled, invalid, and invalid while focused, as for the input.
 - **Do.** Use a select for one choice from more than five options, in a predictable order: alphabetical, numeric, or by frequency of use. In an app with a component library, use that library's component for every control that has one, the select included: this native recipe is for pages without one.
 - **Don't.** A first option that acts as the label, such as "Choose a region". The label goes above the field.
@@ -206,7 +207,7 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** An editable `<input role="combobox">` in the [field](#text-input-and-textarea) recipe, with the [select](#select)'s chevron at the end, and a listbox in the select's picker recipe below it. Typing filters the options; the list keeps their order. When nothing matches, the list holds one row, "No matches", in `--text-sm` `--color-muted`, which cannot be chosen.
+- **Anatomy.** An editable `<input role="combobox">` in the [field](#text-input-and-textarea) recipe, with the [select](#select)'s chevron at the end, and a listbox in the select's picker recipe below it. Typing filters the options; the list keeps their order. Options may have the select's [icon](#select); the field shows the chosen one's before the text, and hides it while the reader types. When nothing matches, the list holds one row, "No matches", in `--text-sm` `--color-muted`, which cannot be chosen.
 - **States.** Rest, focus-visible (field focus), open, disabled, invalid, and invalid while focused. In the open list, pointer hover fills `--color-row-hover`; the active option, the one the arrow keys reach, takes the same fill and the inset focus ring, because DOM focus stays in the field. An `--color-accent` check marks the chosen option, as in the select.
 - **Do.** Use a combobox to choose one value from a long or growing list that the reader can name, such as a product, a location, or a supplier.
 - **Don't.** A combobox for about 15 options or fewer, which is a select, or a free-text field that only suggests values. Typed text never chooses by itself: on leaving the field, it goes back to the chosen option's label, even when it names another option.
@@ -214,6 +215,21 @@ Layer: Core.
 - **Motion.** None: the list opens, closes, and filters at once, as the select's picker does.
 - **Forced colors.** The field as for the input. The active option draws a `Highlight` outline inside its edge, and the chosen option's check draws in `CanvasText`.
 - **Touch.** At tablet width (`max-width: 800px`) the field and each option grow to `--control-touch`, and the chevron becomes a `--control-touch` square, with the field's end padding to match.
+
+## Multiselect
+
+Layer: Core.
+
+- **Anatomy.** A [combobox](#combobox) that takes several choices. The [field](#text-input-and-textarea) recipe is a wrapper, one control height tall and never taller, around these parts in order: a choice badge for each choice, a count of the choices that do not fit, the text input, a button that clears every choice, and the combobox's chevron. Parts sit `--space-1` apart. The list is the combobox's, with a check on each chosen option.
+- **Choice badge.** 24px tall (20px in a `sm` field), filled `--color-surface-muted`, with a transparent 1px border and corners of `--radius-field` minus `--space-1`, so it sits in the field's corner. It holds the optional [option icon](#select) at 14px, the label in `--text-sm` and `--color-text`, and a remove button with a 12px cross in `--color-muted`. It is at most 12rem wide, and a longer label ends in an ellipsis. It never takes a status tone or a colour of its own.
+- **Count.** Badges stay in the order they were chosen. The ones that do not fit on the line become one "+3" after the last badge, drawn as a badge without a cross. At least one badge shows, shortened if it must be, until the reader types: then badges give way so the input keeps 6rem. Hover, keyboard focus, or a tap on the count opens a floating layer in the [select](#select)'s picker recipe, above the field so it does not cover the list. It names the hidden choices with their icons, at most eight, then "and 4 more" in `--color-muted`.
+- **States.** Rest, hover (a `--color-row-hover` fill on a remove button, the count, and the clear button), focus-visible (field focus; a badge the arrow keys reach and the count take the focus ring, inset), open, disabled (badges without a cross, and no clear button), invalid, and invalid while focused. The placeholder and the clear button show only without and with choices, respectively.
+- **Do.** Use a multiselect to choose any number of values from a list of more than about seven, such as the people or places a report covers, and give every option an icon or none.
+- **Don't.** A multiselect for a few options that fit on the page, which are checkboxes. A field that only says "3 chosen", or that grows a line with each choice and moves the fields below it.
+- **Keyboard and screen reader.** As the combobox, with these differences. The list has `aria-multiselectable="true"`. Enter, or a click, on an option adds or removes it, empties the typed text, and keeps the list open. Escape closes the list and empties the text; it never clears the choices. Backspace in an empty input removes the last badge shown. ArrowLeft from the start of the input moves to the badges, where the arrow keys move between them, Backspace or Delete removes one, and any other key returns to the input. Tab stops at the count, the input, and the clear button. Remove buttons stay out of the Tab order and are named "Remove" and the label. No button sits inside another. The input's description names the choices, the count's name includes the choices it hides, and a visually hidden `role="status"` element announces each removal and how many are left.
+- **Motion.** None: badges, the count, and both layers come and go at once.
+- **Forced colors.** The field and the list as for the combobox. Each badge draws its border in the system colour, and icons and crosses take the text colour.
+- **Touch.** At tablet width (`max-width: 800px`) the field grows to `--control-touch` and a badge to 32px. A remove button, the count, and the clear button take a tap over the field's full height, and a remove button is 32px wide.
 
 ## Number field
 

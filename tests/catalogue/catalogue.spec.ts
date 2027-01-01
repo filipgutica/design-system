@@ -15,7 +15,7 @@ const touchHeight = 44
 // Measure compound controls at their visible boundary (the search and number field wrappers and choice label).
 // Compact tool-call disclosures have their own recipe. The hover toolbar's own tests check its sizes.
 const controlTargets = [
-  '.btn', '.input', '.select', '.range', '.check', '.switch', '.toggle', '.search', '.number-field',
+  '.btn', '.input', '.select', '.range', '.check', '.switch', '.toggle', '.search', '.number-field', '.multiselect',
   '.segmented', '.segmented > button', '.tab', '.radio-card', 'textarea',
   '[role="option"]', '.navlist a', '.crumbs a', '.chip[href]',
   '.overflow > button:not(.msg-tools *)', '.menu-list [role="menuitem"]', '.copy-link', '.page-head > .site-name',
@@ -968,7 +968,7 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.stat-readout', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
-  '--radius-field': ['.input', '.select', '.textarea', '.search', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
+  '--radius-field': ['.input', '.select', '.textarea', '.search', '.multiselect', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
   '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
@@ -978,6 +978,8 @@ const concentricShapes = [
   { radius: 'calc(var(--radius-panel) - var(--space-1))', container: 'body', selectors: ['.select option', '.picker li', '.projects .navlist a', '.menu-list [role="menuitem"]', '.account-action', '.code:not(.example > .code) > pre'] },
   { radius: 'calc(var(--radius-control) - var(--inset))', container: '.segmented:not([data-icon-only])', selectors: ['.segmented:not([data-icon-only]) button', '.segmented:not([data-icon-only]) button::before'] },
   { radius: 'calc(var(--radius-control) - var(--space-1))', container: 'body', selectors: ['.msg-tools .quiet-action'] },
+  // A choice badge, its count, and the buttons beside them sit --space-1 inside the field.
+  { radius: 'calc(var(--radius-field) - var(--space-1))', container: 'body', selectors: ['.choice', '.choice-count', '.choice-remove', '.choices-clear'] },
   // A chip is as tall as a segmented option and takes its corner, so it does not read as a pill.
   { radius: 'calc(var(--radius-control) - 2px)', container: 'body', selectors: ['.chip'] },
   { radius: 'calc(var(--radius-panel) - 13px)', container: 'body', selectors: ['.radio-card .choice-preview'] },
@@ -1338,6 +1340,20 @@ test.describe('live record fields', () => {
         return points.filter(([x, y]) => !element.contains(document.elementFromPoint(x, y)))
       }, outer)
       expect(missed, name).toEqual([])
+    }
+  })
+
+  test('the multiselect keeps its parts on one line inside the field', async ({ page }) => {
+    await page.goto(url)
+    for (const width of [1280, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await page.locator('.multiselect').evaluateAll((fields) => fields.flatMap((field) => {
+        const box = field.getBoundingClientRect()
+        return [...field.children].filter((part) => {
+          const { left, right, top, bottom } = part.getBoundingClientRect()
+          return left < box.left || right > box.right + 0.5 || top < box.top || bottom > box.bottom
+        }).map((part) => `${width}px ${field.querySelector('input')?.id}: ${part.className || part.tagName}`)
+      }))).toEqual([])
     }
   })
 
