@@ -1345,7 +1345,7 @@ test.describe('live record fields', () => {
 
   test('the multiselect keeps its parts on one line inside the field', async ({ page }) => {
     await page.goto(url)
-    for (const width of [1280, 375, 320]) {
+    for (const width of [1280, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 900 })
       expect(await page.locator('.multiselect').evaluateAll((fields) => fields.flatMap((field) => {
         const box = field.getBoundingClientRect()
