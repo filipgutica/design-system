@@ -1356,7 +1356,17 @@ test.describe('live record fields', () => {
           const { left, right, top, bottom } = part.getBoundingClientRect()
           return left < box.left || right > box.right + 0.5 || top < box.top || bottom > box.bottom
         })
-        return [...cut, ...outside].map((part) => `${id}: ${part.className || part.tagName}`)
+        // A drawing that hides a badge has no room for it beside the others and the input's 12px.
+        const badges = [...field.querySelectorAll<HTMLElement>('.choice')]
+        const hidden = badges.filter((badge) => !badge.checkVisibility())
+        const stand = field.querySelector<HTMLElement>('.at-narrow')
+        if (hidden.length && stand) {
+          stand.style.display = 'none'
+          for (const badge of badges) badge.style.cssText = 'display: inline-flex; flex-shrink: 0'
+        }
+        const fits = hidden.length > 0 && field.scrollWidth <= field.clientWidth ? hidden : []
+        for (const part of [...badges, ...(stand ? [stand] : [])]) part.removeAttribute('style')
+        return [...cut, ...outside, ...fits].map((part) => `${id}: ${part.className || part.tagName}`)
       }))).toEqual([])
     }
   })
