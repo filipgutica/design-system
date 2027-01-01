@@ -1349,10 +1349,14 @@ test.describe('live record fields', () => {
       await page.setViewportSize({ width, height: 900 })
       expect(await page.locator('.multiselect').evaluateAll((fields) => fields.flatMap((field) => {
         const box = field.getBoundingClientRect()
-        return [...field.children].filter((part) => {
+        const id = field.querySelector('input')?.id
+        // Only the long-label specimen has a cut label: where two badges do not fit, a count stands in.
+        const cut = [...field.querySelectorAll('.choice-label')].filter((label) => label.scrollWidth > label.clientWidth && id !== 'ms-long')
+        const outside = [...field.children].filter((part) => part.checkVisibility()).filter((part) => {
           const { left, right, top, bottom } = part.getBoundingClientRect()
           return left < box.left || right > box.right + 0.5 || top < box.top || bottom > box.bottom
-        }).map((part) => `${width}px ${field.querySelector('input')?.id}: ${part.className || part.tagName}`)
+        })
+        return [...cut, ...outside].map((part) => `${id}: ${part.className || part.tagName}`)
       }))).toEqual([])
     }
   })
