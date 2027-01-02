@@ -93,32 +93,30 @@ test.describe('one at a time at 390px', () => {
   })
 
   test('after a detail, the browser’s Back still returns through in-page links to where the reader was @webkit', async ({ page }) => {
-    const settled = async () => {
-      let last = -1
-      await expect.poll(async () => {
-        const y = await page.evaluate(() => Math.round(scrollY))
-        const same = y === last
-        last = y
-        return same
-      }, { intervals: [150] }).toBe(true)
-      return last
+    const scrolled = () => page.evaluate(() => Math.round(scrollY))
+    // A link scrolls smoothly, and a busy browser pauses on the way, so two equal readings do not mean that it arrived.
+    const follow = async (name: string) => {
+      const link = page.getByRole('link', { name, exact: true })
+      const id = (await link.getAttribute('href'))!
+      await link.click()
+      await expect.poll(() => page.locator(id).evaluate((el) => Math.abs(el.getBoundingClientRect().top
+        - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(el).scrollMarginTop)))).toBeLessThan(2)
+      return scrolled()
     }
+    const expectScrolled = (to: number) => expect.poll(async () => Math.abs(await scrolled() - to)).toBeLessThan(50)
     await page.goto(url)
     await option(page, /Request volume/).click()
     await back(page).click()
     await expectList(page)
     // The link sits above the list, so the reader leaves from where the link is in view.
-    const link = page.getByRole('link', { name: 'Foundations', exact: true })
-    await link.scrollIntoViewIfNeeded()
-    const list = await settled()
-    await link.click()
-    const foundations = await settled()
-    await page.getByRole('link', { name: 'Spacing and size', exact: true }).click()
-    expect(await settled()).toBeGreaterThan(foundations + 500)
+    await page.getByRole('link', { name: 'Foundations', exact: true }).scrollIntoViewIfNeeded()
+    const list = await scrolled()
+    const foundations = await follow('Foundations')
+    expect(await follow('Spacing and size')).toBeGreaterThan(foundations + 500)
     await page.goBack()
-    expect(Math.abs(await settled() - foundations)).toBeLessThan(50)
+    await expectScrolled(foundations)
     await page.goBack()
-    expect(Math.abs(await settled() - list)).toBeLessThan(50)
+    await expectScrolled(list)
   })
 
   test('Forward stays on the list when the filter hides the monitor it would open, and so does a reload', async ({ page }) => {
