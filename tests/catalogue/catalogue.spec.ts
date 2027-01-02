@@ -1064,6 +1064,51 @@ test.describe('rendered recipes', () => {
 
       for (const theme of Object.keys(themes) as (keyof typeof themes)[]) {
         test.describe(theme, () => {
+          // A list opened from a dialog once had the dialog's own fill, and on some phones no shadow, so nothing showed where it ended.
+          test('floating layer: a list, a menu, and a panel stand apart from a dialog by their fill or edge, without a shadow', async ({ page }) => {
+            await openInTheme(page, theme)
+            const layers = await page.evaluate(() => {
+              const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+              // The colours as the browser draws them, each over the one before, so a transparent edge shows the fill.
+              const luminance = (...colours: string[]) => {
+                context.clearRect(0, 0, 1, 1)
+                for (const colour of colours) {
+                  context.fillStyle = colour
+                  context.fillRect(0, 0, 1, 1)
+                }
+                const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
+                return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+              }
+              const contrast = (one: number, two: number) => (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
+              const fillOf = (element: Element) => getComputedStyle(element).backgroundColor
+              const dialog = luminance(fillOf(document.querySelector('#dialog .dialog')!))
+              return ['.picker:has(.is-hover)', '.menu-list:has(.is-highlight)', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools', '.entity-open > .entity-details'].map((selector) => {
+                const layer = document.querySelector<HTMLElement>(selector)!
+                const fill = fillOf(layer)
+                const row = layer.querySelector(':is(li, button):is(.is-hover, .is-highlight)')
+                const rule = layer.querySelector('[role="separator"]')
+                return {
+                  selector,
+                  width: getComputedStyle(layer).borderTopWidth,
+                  edge: contrast(luminance(fill, getComputedStyle(layer).borderTopColor), dialog),
+                  fill: contrast(luminance(fill), dialog),
+                  row: row && !layer.matches('.msg-tools') ? contrast(luminance(fill, fillOf(row)), luminance(fill)) : null,
+                  rule: rule ? contrast(luminance(fill, getComputedStyle(rule).borderTopColor), luminance(fill)) : null,
+                }
+              })
+            })
+            for (const { selector, width, edge, fill, row, rule } of layers) {
+              expect(width, `${selector} edge width`).toBe('1px')
+              expect(edge, `${selector} edge on a dialog`).toBeGreaterThan(1.5)
+              // Paper leaves little room above a dialog, so in light the edge does the work.
+              if (colorScheme === 'dark') expect(fill, `${selector} fill on a dialog`).toBeGreaterThan(1.12)
+              if (row !== null) expect(row, `${selector} hovered row`).toBeGreaterThan(1.07)
+              if (rule !== null) expect(rule, `${selector} divider`).toBeGreaterThan(1.2)
+            }
+            expect(layers.filter(({ row }) => row !== null).length).toBeGreaterThan(1)
+            expect(layers.filter(({ rule }) => rule !== null).length).toBeGreaterThan(1)
+          })
+
           test('the theme file sets the accent and the tokens that follow it to its tokens.json values', async ({ page }) => {
             await openInTheme(page, theme)
             const names = ['color-project', 'color-accent', 'color-focus', 'color-nav-current-text']

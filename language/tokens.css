@@ -48,6 +48,11 @@
   --color-bg: #f4f5f6;
   --color-surface: #e9ebed;
   --color-surface-raised: #fbfbfc;
+  /* Floating layers: menus, popovers, and pickers. They open over panels and dialogs, which are raised, so they take their own
+     fill and a real edge. Dark shadows barely show. */
+  --color-surface-floating: color-mix(in srgb, var(--color-surface-raised) 50%, white);
+  --color-floating-edge: color-mix(in srgb, var(--color-text) 28%, var(--color-surface-raised));
+  --color-floating-hover: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-raised));
   --color-surface-muted: #e2e5e8;
   /* The well: segmented and switch tracks, pressed buttons, selected radio cards, and disabled fields. */
   --color-well: var(--color-surface-muted);
@@ -204,6 +209,7 @@
   --shadow-surface: 0 1px 2px rgb(16 24 40 / 6%), 0 0 0 1px rgb(16 24 40 / 6%);
   --shadow-sink: inset 1.2px 1.2px 3.6px rgb(130 142 158 / 35%), inset -1.2px -1.2px 3.6px rgb(255 255 255 / 80%);
   --shadow-dialog: 0 8px 24px rgb(16 16 24 / 12%), 0 0 0 1px var(--color-border-subtle);
+  --shadow-floating: 0 8px 24px rgb(16 16 24 / 16%);
   --shadow-nav-current: 0 1px 3px rgb(130 142 158 / 40%);
   /* A focused field's inset line inside its accent or danger edge. It takes each theme's accent and danger. */
   --shadow-field-focus: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 18%, transparent);
@@ -221,6 +227,8 @@
     --color-bg: #0d1012;
     --color-surface: #13171a;
     --color-surface-raised: #181d21;
+    --color-surface-floating: color-mix(in srgb, var(--color-text) 6%, var(--color-surface-raised));
+    --color-floating-edge: color-mix(in srgb, var(--color-text) 18%, var(--color-surface-raised));
     --color-surface-muted: #20262b;
     --color-well: color-mix(in srgb, var(--color-bg) 87.5%, black);
     --color-field-bg: var(--color-well);
@@ -254,6 +262,7 @@
     --shadow-surface: 0 0 0 1px rgb(255 255 255 / 6%);
     --shadow-sink: inset 1.2px 1.2px 3.6px rgb(0 0 0 / 55%), inset -1.2px -1.2px 3.6px rgb(255 255 255 / 5%);
     --shadow-dialog: 0 8px 24px rgb(0 0 0 / 45%), 0 0 0 1px var(--color-border-subtle);
+    --shadow-floating: 0 8px 24px rgb(0 0 0 / 45%);
     --shadow-nav-current: var(--shadow-nav-current-dark);
   }
 }
@@ -263,6 +272,8 @@
   --color-bg: #0d1012;
   --color-surface: #13171a;
   --color-surface-raised: #181d21;
+  --color-surface-floating: color-mix(in srgb, var(--color-text) 6%, var(--color-surface-raised));
+  --color-floating-edge: color-mix(in srgb, var(--color-text) 18%, var(--color-surface-raised));
   --color-surface-muted: #20262b;
   --color-well: color-mix(in srgb, var(--color-bg) 87.5%, black);
   --color-field-bg: var(--color-well);
@@ -296,6 +307,7 @@
   --shadow-surface: 0 0 0 1px rgb(255 255 255 / 6%);
   --shadow-sink: inset 1.2px 1.2px 3.6px rgb(0 0 0 / 55%), inset -1.2px -1.2px 3.6px rgb(255 255 255 / 5%);
   --shadow-dialog: 0 8px 24px rgb(0 0 0 / 45%), 0 0 0 1px var(--color-border-subtle);
+  --shadow-floating: 0 8px 24px rgb(0 0 0 / 45%);
   --shadow-nav-current: var(--shadow-nav-current-dark);
 }
 
@@ -309,6 +321,9 @@
   --color-bg: #0d1012;
   --color-surface: #13171a;
   --color-surface-raised: #181d21;
+  --color-surface-floating: color-mix(in srgb, var(--color-text) 6%, var(--color-surface-raised));
+  --color-floating-edge: color-mix(in srgb, var(--color-text) 18%, var(--color-surface-raised));
+  --color-floating-hover: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-raised));
   --color-surface-muted: #20262b;
   --color-well: color-mix(in srgb, var(--color-bg) 87.5%, black);
   --color-field-bg: var(--color-well);
@@ -362,6 +377,7 @@
   --shadow-surface: 0 0 0 1px rgb(255 255 255 / 6%);
   --shadow-sink: inset 1.2px 1.2px 3.6px rgb(0 0 0 / 55%), inset -1.2px -1.2px 3.6px rgb(255 255 255 / 5%);
   --shadow-dialog: 0 8px 24px rgb(0 0 0 / 45%), 0 0 0 1px var(--color-border-subtle);
+  --shadow-floating: 0 8px 24px rgb(0 0 0 / 45%);
   --shadow-nav-current: var(--shadow-nav-current-dark);
   --shadow-field-focus: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 18%, transparent);
   --shadow-field-focus-invalid: inset 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
@@ -372,6 +388,9 @@
   --color-bg: #f4f5f6;
   --color-surface: #e9ebed;
   --color-surface-raised: #fbfbfc;
+  --color-surface-floating: color-mix(in srgb, var(--color-surface-raised) 50%, white);
+  --color-floating-edge: color-mix(in srgb, var(--color-text) 28%, var(--color-surface-raised));
+  --color-floating-hover: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-raised));
   --color-surface-muted: #e2e5e8;
   --color-well: var(--color-surface-muted);
   --color-field-bg: var(--color-surface-raised);
@@ -425,6 +444,7 @@
   --shadow-surface: 0 1px 2px rgb(16 24 40 / 6%), 0 0 0 1px rgb(16 24 40 / 6%);
   --shadow-sink: inset 1.2px 1.2px 3.6px rgb(130 142 158 / 35%), inset -1.2px -1.2px 3.6px rgb(255 255 255 / 80%);
   --shadow-dialog: 0 8px 24px rgb(16 16 24 / 12%), 0 0 0 1px var(--color-border-subtle);
+  --shadow-floating: 0 8px 24px rgb(16 16 24 / 16%);
   --shadow-nav-current: 0 1px 3px rgb(130 142 158 / 40%);
   --shadow-field-focus: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 18%, transparent);
   --shadow-field-focus-invalid: inset 0 0 0 2px color-mix(in srgb, var(--color-error) 18%, transparent);
