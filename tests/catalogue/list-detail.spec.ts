@@ -111,10 +111,13 @@ test.describe('one at a time at 390px', () => {
     // The link sits above the list, so the reader leaves from where the link is in view.
     await page.getByRole('link', { name: 'Foundations', exact: true }).scrollIntoViewIfNeeded()
     const list = await scrolled()
-    const foundations = await follow('Foundations')
-    expect(await follow('Spacing and size')).toBeGreaterThan(foundations + 500)
+    await follow('Foundations')
+    // The reader moves on a little, because a browser that forgets the position goes to the section's start.
+    await page.evaluate(() => scrollBy({ top: 120, behavior: 'instant' }))
+    const reading = await scrolled()
+    expect(await follow('Spacing and size')).toBeGreaterThan(reading + 500)
     await page.goBack()
-    await expectScrolled(foundations)
+    await expectScrolled(reading)
     await page.goBack()
     await expectScrolled(list)
   })
