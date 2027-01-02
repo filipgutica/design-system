@@ -32,11 +32,13 @@
   :is(a, button).entity { transition: background-color var(--duration-fast) var(--ease-out); }
   :is(a, button).entity.is-hover, .entity[aria-expanded="true"] { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); }
   @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); } }
-  [aria-current="true"] > .entity { background: var(--color-surface-raised); }
-  .entity-wrap { position: relative; display: inline-block; max-width: 100%; }
-  .entity-details { position: absolute; z-index: 20; top: calc(100% + var(--space-1)); inset-inline-start: 0; width: max-content; max-width: min(18rem, 100vw - 2 * var(--space-4)); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-muted); font-size: var(--text-sm); }
-  .entity-details[hidden] { display: none; }
-  .entity-details.is-above { top: auto; bottom: calc(100% + var(--space-1)); }
+  [aria-current="true"] .entity { background: var(--color-surface-raised); }
+  a.entity > .entity-name { text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 0.2em; }
+  a.entity.is-hover > .entity-name { text-decoration-color: currentColor; }
+  @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover > .entity-name { text-decoration-color: currentColor; } }
+  .entity-wrap { display: inline-block; max-width: 100%; }
+  /* A popover draws in the top layer, so a table or a panel that scrolls never cuts it. The script places it. */
+  .entity-details { position: fixed; inset: auto; width: max-content; max-width: min(18rem, 100vw - 2 * var(--space-2)); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-muted); font-size: var(--text-sm); }
   .entity-details > strong { display: block; color: var(--color-text); font-weight: var(--weight-medium); }
   .entity-line { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
   /* The pinned open state takes its own room, so it never leaves the page. */
@@ -2142,20 +2144,20 @@
     <p class="purpose">A person, an agent, an app, or a client that a line refers to.</p>
     <dl class="guidance"><dt>Do</dt><dd>Name who or what did something, or what something belongs to: “Added by”, the badge, then the time, on one line and with no comma after the badge. It may repeat on every row, as an author column does, because it is a value and not a status. In a table, use it in a column that mixes kinds, such as people and agents.</dd><dt>Don’t</dt><dd>A badge where plain text already says what the thing is: a page’s title, a breadcrumb, a column that holds one kind, a form’s values, or running prose about the thing. A list of things to open, which are entity rows, an <code>@name</code> in a message, which is a mention, or a status, which is a badge. Two badges for one doer, such as an agent’s and its person’s. Details that the reader needs in order to act: those stay in view.</dd></dl>
     <div class="row"><h4>Live</h4><div class="states">
-      <div class="state wide"><p class="entity-line">Added by <span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" hidden><strong>Claude Code</strong>On behalf of Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">An agent: hover, focus, or tap shows which one, and for whom</span></div>
+      <div class="state wide"><p class="entity-line">Added by <span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">An agent: hover, focus, or tap shows which one, and for whom</span></div>
       <div class="state wide"><p class="entity-line">Added by <span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">A person: plain, with nothing more to show</span></div>
-      <div class="state wide"><p class="entity-line">A new question for <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Order tracking</span></a> at <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="entity-name">Northwind Bakery</span></a></p><span class="caption">An app and a client: each links to its page</span></div>
+      <div class="state wide"><p class="entity-line">A new question for <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Order tracking<span class="sr-only"> (app)</span></span></a> at <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="entity-name">Northwind Bakery<span class="sr-only"> (client)</span></span></a></p><span class="caption">An app and a client: each links to its page</span></div>
     </div></div>
     <div class="row"><h4>States</h4><div class="states">
       <div class="state" inert><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span><span class="caption">Plain</span></div>
-      <div class="state" inert><span class="entity-wrap"><button class="entity is-hover" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" hidden><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Hover</span></div>
-      <div class="state" inert><span class="entity-wrap"><button class="entity is-focus" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" hidden><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Focus visible</span></div>
+      <div class="state" inert><span class="entity-wrap"><button class="entity is-hover" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Hover</span></div>
+      <div class="state" inert><span class="entity-wrap"><button class="entity is-focus" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Focus visible</span></div>
       <div class="state" inert><span class="entity-wrap entity-open"><button class="entity" type="button" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Open</span></div>
     </div></div>
     <div class="row"><h4>In a row and a table</h4><div class="states">
       <div class="state wide" inert><ul class="rows" aria-label="Changes, with badges"><li><a class="row-text" href="#entity-badge">Two questions answered</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span> 6:06 PM</span></li><li><a class="row-text" href="#entity-badge">Pickup hours changed</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> 4:12 PM</span></li></ul><span class="caption">A row that is one link: every badge is plain</span></div>
-      <div class="state wide" inert><div class="table-scroll"><table class="table" role="table" aria-label="Files"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Added by</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Menu prices.csv</th><td role="cell" data-label="Added by"><span class="entity-wrap"><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" hidden><strong>Claude Code</strong>On behalf of Sam Lee</span></span></td></tr><tr role="row"><th role="rowheader" scope="row">Opening hours.pdf</th><td role="cell" data-label="Added by"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span></td></tr></tbody></table></div><span class="caption">A column that mixes people and agents</span></div>
-      <div class="state" inert><p class="entity-line">For <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Wholesale and catering order tracking with delivery routes</span></a></p><span class="caption">A long name wraps, with the icon on its first line</span></div>
+      <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Files"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Added by</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Menu prices.csv</th><td role="cell" data-label="Added by"><span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span></td></tr><tr role="row"><th role="rowheader" scope="row">Opening hours.pdf</th><td role="cell" data-label="Added by"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span></td></tr></tbody></table></div><span class="caption">A column that mixes people and agents</span></div>
+      <div class="state" inert><p class="entity-line">For <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Wholesale and catering order tracking with delivery routes<span class="sr-only"> (app)</span></span></a></p><span class="caption">A long name wraps, with the icon on its first line</span></div>
     </div></div>
   </section>
 
@@ -3360,26 +3362,41 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
   document.querySelectorAll('[data-live-entity]').forEach((wrap) => {
     const badge = wrap.querySelector('button');
     const details = wrap.querySelector('.entity-details');
+    const isOpen = () => details.matches(':popover-open');
     let timer;
     let pressed = false;
+    const place = () => {
+      const at = badge.getBoundingClientRect();
+      const box = details.getBoundingClientRect();
+      const start = getComputedStyle(badge).direction === 'rtl' ? at.right - box.width : at.left;
+      const above = at.bottom + 4 + box.height > innerHeight && at.top - 4 - box.height >= 0;
+      details.style.left = `${Math.max(8, Math.min(start, document.documentElement.clientWidth - 8 - box.width))}px`;
+      details.style.top = `${above ? at.top - 4 - box.height : at.bottom + 4}px`;
+    };
+    // Before the dialog or panel around the badge, which would close on the same Escape.
+    const escape = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      show(false);
+    };
     const show = (on) => {
       clearTimeout(timer);
       if (!on) pressed = false;
+      if (on === isOpen()) return;
+      details.togglePopover(on);
       badge.setAttribute('aria-expanded', String(on));
-      details.hidden = !on;
-      if (!on) return;
-      details.classList.remove('is-above');
-      details.style.translate = '';
-      const box = details.getBoundingClientRect();
-      if (box.bottom > innerHeight && badge.getBoundingClientRect().top - box.height - 4 >= 0) details.classList.add('is-above');
-      const over = box.right - (document.documentElement.clientWidth - 8);
-      if (over > 0) details.style.translate = `${-over}px 0`;
+      const listen = on ? 'addEventListener' : 'removeEventListener';
+      window[listen]('keydown', escape, true);
+      window[listen]('scroll', place, true);
+      window[listen]('resize', place);
+      if (on) place();
     };
     const later = (on, ms) => { clearTimeout(timer); timer = setTimeout(() => show(on), ms); };
     wrap.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'touch') return;
-      if (details.hidden) later(true, 300);
-      else clearTimeout(timer);
+      if (isOpen()) clearTimeout(timer);
+      else later(true, 300);
     });
     wrap.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'touch') return;
@@ -3388,13 +3405,13 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     });
     badge.addEventListener('focus', () => { if (badge.matches(':focus-visible')) show(true); });
     badge.addEventListener('blur', () => show(false));
-    badge.addEventListener('click', () => {
-      // A press on details that hover opened keeps them open; the next one closes them.
-      const on = details.hidden || (!pressed && wrap.matches(':hover'));
+    badge.addEventListener('click', (e) => {
+      // A click on details that the pointer already opened keeps them; the next one closes them. Enter and Space toggle.
+      const keeps = e.detail > 0 && !pressed && wrap.matches(':hover');
+      const on = !isOpen() || keeps;
       show(on);
       pressed = on;
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !details.hidden) { e.preventDefault(); show(false); } });
     document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) show(false); });
   });
 

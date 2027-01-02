@@ -1455,6 +1455,39 @@ test.describe('entity badge', () => {
     await expect(details).toBeHidden()
   })
 
+  test('in a table that scrolls, the details of the last row are whole, and they follow the badge', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 840 })
+    await page.goto(url)
+    const row = page.locator('#entity-badge .table-scroll [data-live-entity]')
+    await row.locator('button').click()
+    const seen = () => row.evaluate((wrap) => {
+      const details = wrap.querySelector('.entity-details')!
+      const [at, box] = [wrap.querySelector('button')!, details].map((part) => part.getBoundingClientRect())
+      const inside = [[box.left + 20, box.top + 8], [box.left + 20, box.bottom - 8]].every(([x, y]) => details.contains(document.elementFromPoint(x, y)))
+      return { inside, gap: Math.round(Math.max(box.top - at.bottom, at.top - box.bottom)) }
+    })
+    expect(await seen()).toEqual({ inside: true, gap: 4 })
+    await row.evaluate((wrap) => scrollBy({ top: wrap.getBoundingClientRect().bottom - innerHeight + 5, behavior: 'instant' }))
+    await expect.poll(seen).toEqual({ inside: true, gap: 4 })
+  })
+
+  test('with the pointer on the badge, Enter still closes the details, and Escape closes them before what is around them', async ({ page }) => {
+    await page.goto(url)
+    const badge = live(page).locator('button')
+    const details = live(page).locator('.entity-details')
+    await page.locator('#entity-badge .copy-link').focus()
+    await badge.hover()
+    await page.keyboard.press('Tab')
+    await expect(details).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(details).toBeHidden()
+    await page.evaluate(() => document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.dataset.escaped = 'true' }))
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Escape')
+    await expect(details).toBeHidden()
+    expect(await page.evaluate(() => document.body.dataset.escaped)).toBeUndefined()
+  })
+
   test('the badge alone names the agent and whom it acts for, in a button and in a row that is one link', async ({ page }) => {
     await page.goto(url)
     await expect(live(page).getByRole('button')).toHaveAccessibleName('Agent (Claude Code, on behalf of Sam Lee)')
