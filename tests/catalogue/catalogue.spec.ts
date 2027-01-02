@@ -1420,6 +1420,76 @@ test.describe('live record fields', () => {
   })
 })
 
+test.describe('app search', () => {
+  const live = (page: Page) => page.locator('#live-app-search')
+  const names = (page: Page) => live(page).locator('a:visible').allTextContents()
+
+  test('it finds every kind, arrow keys move through the kinds, and Enter opens the chosen or the first result', { tag: '@webkit' }, async ({ page }) => {
+    await page.goto(url)
+    const [wide, bar] = [0, 1].map((at) => page.locator('#app-search [data-search-page]').nth(at))
+    const input = live(page).getByRole('searchbox')
+    const title = wide.locator('h4')
+    await wide.getByRole('button', { name: 'Search projects, people, and files' }).click()
+    await expect(input).toBeFocused()
+    await input.pressSequentially('garden')
+    await expect(live(page).getByRole('status')).toHaveText('3 results')
+    await expect(live(page).locator('h5:visible')).toHaveText(['Projects', 'People', 'Files'])
+    expect(await names(page)).toEqual(['Garden survey', 'Sam Lee', 'Garden plan.pdf'])
+    await expect(live(page).getByRole('link', { name: 'Sam Lee' })).toHaveAccessibleDescription('Surveyor · Garden survey')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await expect(live(page).getByRole('link', { name: 'Sam Lee' })).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowUp')
+    await expect(input).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(live(page)).toBeHidden()
+    await expect(title).toHaveText('Sam Lee')
+    await expect(title).toBeFocused()
+
+    await bar.getByRole('button', { name: 'Search' }).click()
+    await expect(input).toHaveValue('')
+    await input.pressSequentially('shelf')
+    await page.keyboard.press('Enter')
+    await expect(bar.locator('h4')).toHaveText('Shelf drawings.pdf')
+    await expect(title).toHaveText('Sam Lee')
+  })
+
+  test('Ctrl K and ⌘K open it, and one Escape closes it with words in the field and returns focus', { tag: '@webkit' }, async ({ page }) => {
+    await page.goto(url)
+    const from = page.locator('#app-search .copy-link')
+    await from.focus()
+    for (const keys of ['Control+k', 'Meta+k']) {
+      await page.keyboard.press(keys)
+      await expect(live(page).getByRole('searchbox')).toBeFocused()
+      await page.keyboard.type('zebra')
+      await expect(live(page).getByRole('status')).toHaveText('No results for “zebra”.')
+      await page.keyboard.press('Enter')
+      await expect(live(page)).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(live(page)).toBeHidden()
+      await expect(from).toBeFocused()
+    }
+  })
+
+  test('the field stays still as results come and go, and on a phone the dialog starts at the top edge', async ({ page }) => {
+    for (const [width, top] of [[1280, 96], [390, 0]]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(url)
+      await page.locator('#app-search button.search').click()
+      const input = live(page).getByRole('searchbox')
+      const before = (await input.boundingBox())!.y
+      await input.fill('garden')
+      await expect(live(page).locator('a:visible')).toHaveCount(3)
+      expect((await input.boundingBox())!.y).toBe(before)
+      expect((await live(page).boundingBox())!.y).toBeCloseTo(top, 0)
+    }
+  })
+})
+
 // The code block is a frame that holds the header, with the source in a panel --space-1 inside it on the
 // other sides. A live example's source is flush with its frame and is left out.
 test.describe('entity badge', () => {

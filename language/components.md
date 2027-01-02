@@ -25,7 +25,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout, account panel |
 | Data display | Description list, table, stat card, sparkline, list row, entity badge |
-| Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app sidebar, app bar |
+| Navigation | Navigation list, section rail, find field, app search, breadcrumbs, pager, tabs, skip link, keyboard key, app sidebar, app bar |
 | Conversation | Message row, message group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer, tool-call disclosure, link card, mention |
 | Tasks | Task row, task entry, due presets, undo bar |
 | Code and examples | Code block |
@@ -587,6 +587,30 @@ Layer: Core.
 - **Forced colors.** As for the search field. The key hint's edge is `CanvasText`.
 - **No JavaScript.** The field is `hidden` until the script runs.
 
+## App search
+
+Layer: Core.
+
+- **Anatomy.** One search for every kind of record in an application. It has a trigger on every page and one dialog.
+- **Trigger.** On a wide screen, a button that looks like a [search field](#text-input-and-textarea), above the page's content: a 16px magnifier, what it finds, such as "Search projects and people", and a [keyboard key](#keyboard-key) hint, "Ctrl K", or "⌘K" on a Mac. It is at most 24rem wide. At tablet width (`max-width: 800px`) the [app bar](#app-bar)'s one action, a magnifier, takes its place.
+- **Dialog.** A [dialog](#dialog) titled "Search", with its top edge 12% of the window's height from the top, so the field stays still while the results change. Its header also holds the field, an `<input type="search">` with a leading magnifier, and a status line in `--text-sm` `--color-muted`. The body holds one list of results and scrolls under them. At `max-width: 640px` the dialog sits at the top edge at full width, with its lower corners rounded, and not at the bottom as other dialogs do, so the on-screen keyboard leaves the field and the first results in view.
+- **Results.** Each kind has a heading, such as "Projects", in `--text-xs` medium weight and `--color-muted`, above its results. A result is an entity [list row](#list-row) without a status or a chevron: the kind's [icon](DESIGN.md#minimal-by-default), the name, and one detail that tells it from others with a similar name. It is a link to the thing's page. Results come from memory or from an API, and show only for the words in the field: an answer that arrives for earlier words is dropped.
+- **States.** The trigger has rest and focus-visible, the focus ring. A result has the list row's hover and focus-visible. The status line says which state the search is in:
+
+  | State | Status line | List |
+  | --- | --- | --- |
+  | Nothing typed | Empty | None |
+  | Loading | "Searching…" | The last results stay in view, but none of them opens |
+  | Found | The number: "4 results" | The results |
+  | Nothing found | "No results for" and the words | None |
+  | Failed | What happened, and a text-button Retry | None |
+
+- **Do.** Use one search for the whole app when it holds more than one kind of record, and search all of them at once. Name in the field what it finds, such as "Search projects, people, and files".
+- **Don't.** Actions or commands among the results: they stay on the page of the thing they change. A search for each kind, or a switch in the dialog to pick one. An app search in place of a list's own filter field, or on a single-page catalogue or a small site, where a find field is enough.
+- **Keyboard and screen reader.** Ctrl K or ⌘K opens the dialog from any page, also while focus is in a field, but not over another open dialog. While the search is open the keys do nothing, and the browser does not get them. The triggers are buttons named for the search, with `aria-haspopup="dialog"` and `aria-keyshortcuts="Control+K Meta+K"`, and the key hint is `aria-hidden`. Focus starts in the field. ArrowDown and ArrowUp move focus from the field through the results of every kind and back, and stop at each end. Enter in the field opens the first result, and Enter on a result opens that one. While the results load, neither does anything. Keys that an input method uses to compose text are left to it. Escape closes the dialog at once, with words in the field too, and focus returns to where it was before the search opened. After a result opens, focus goes to the new page. Each list is named by its kind, and each link is described by its detail. The status line is `role="status"`, and a failure is `role="alert"`.
+- **Motion.** None: as for the dialog. Results change at once.
+- **Forced colors.** As for the dialog and the list row. The trigger keeps its edge.
+
 ## Breadcrumbs
 
 Layer: Core.
@@ -669,7 +693,7 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** An application screen's one top line at tablet width (`max-width: 800px`), in place of the sidebar, which moves into a [drawer](#drawer): at least 48px tall (`3rem`), with `0.125rem` `--space-2` padding, a 1px `--color-border-subtle` rule below it, and its parts `--space-1` apart. In order: Menu, the current view's name as the screen's heading, and an optional action such as Search. The bar text may instead be the app's identity, as text that is not a heading, when each page renders its own `<h1>` below the bar; it takes the same type. The heading takes the room left, in `--text-md` semibold, and ends in an ellipsis. Menu and the action are icon-only [quiet actions](#quiet-action), `--control-touch` square, in `--color-muted`, each with a 16px SVG icon. Their focus ring is inset, because the action nearly fills the bar's height. Menu opens the navigation drawer from the leading edge; the drawer's backdrop dims the page. The bar shows at `@media (width <= 800px)`, and wider screens hide it at `@media (width > 800px)` and show the sidebar: complementary range queries, so no fractional width, as a zoomed page can have, falls between them.
+- **Anatomy.** An application screen's one top line at tablet width (`max-width: 800px`), in place of the sidebar, which moves into a [drawer](#drawer): at least 48px tall (`3rem`), with `0.125rem` `--space-2` padding, a 1px `--color-border-subtle` rule below it, and its parts `--space-1` apart. In order: Menu, the current view's name as the screen's heading, and an optional action such as [Search](#app-search). The bar text may instead be the app's identity, as text that is not a heading, when each page renders its own `<h1>` below the bar; it takes the same type. The heading takes the room left, in `--text-md` semibold, and ends in an ellipsis. Menu and the action are icon-only [quiet actions](#quiet-action), `--control-touch` square, in `--color-muted`, each with a 16px SVG icon. Their focus ring is inset, because the action nearly fills the bar's height. Menu opens the navigation drawer from the leading edge; the drawer's backdrop dims the page. The bar shows at `@media (width <= 800px)`, and wider screens hide it at `@media (width > 800px)` and show the sidebar: complementary range queries, so no fractional width, as a zoomed page can have, falls between them.
 - **States.** None: the bar is static. Its quiet actions take their own states, and Menu shows whether the drawer is open through `aria-expanded`.
 - **Do.** Name the heading for the view on screen, such as "Needs you" or a channel's name, so the bar says where the reader is, and keep one action at the end at most.
 - **Don't.** Lists that scroll sideways in place of the drawer, a second row of tabs in the bar, or more than one action after the heading. A docs page uses the navigation list's labelled phone trigger, not this bar; only a component library's own documentation may use the bar, to demonstrate the application frame.
