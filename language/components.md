@@ -19,7 +19,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 
 | Group | Components |
 | --- | --- |
-| Actions | Button, quiet action, overflow menu, chip |
+| Actions | Button, quiet action, overflow menu, chip, action bar |
 | Selection | Checkbox and radio, radio card group, switch, toggle button, segmented control |
 | Inputs | Text input and textarea, select, combobox, multiselect, number field, field wrapper, slider |
 | Feedback and status | Progress, score, badge, alert |
@@ -109,6 +109,20 @@ Layer: Core.
 - **Forced colors.** The edge draws in the system colour, and the hover fill drops.
 - **Touch.** At tablet width (`max-width: 800px`) a chip grows to `--control-touch`.
 
+## Action bar
+
+Layer: Core.
+
+- **Anatomy.** The actions that end a long page, such as a form or an order, in a bar that sticks to the bottom edge of what scrolls (`position: sticky`). `--color-bg` fill, a 1px `--color-border-subtle` rule above, `--space-3` above and below, and no panel or shadow. It holds the primary action last, and before it at most one other thing: a secondary action, or a short field that belongs to the action, such as the ship date. They sit at the end, `--space-2` apart, on one bottom line. It is the last element of the page's content, so at the end of the page it rests under it.
+- **States.** None: the bar is static. Its controls keep their own states, and a field's error shows under the field.
+- **Do.** Use it when the action that ends the task is below the fold, such as shipping an order with many lines. Give the scrolling element a `scroll-padding-bottom` of the bar's height and `--space-4`, so a focused control is never behind it.
+- **Don't.** A bar on a page that fits the window, or in a dialog, which has its own footer. A warning, a summary, or a third control in the bar: it goes in the page, where it can take the room it needs. A toast over the bar: it shows above it.
+- **Phone.** At `max-width: 640px` the bar reaches both edges of the screen and stays one row: the other thing keeps its width, and the primary action takes the rest. A label too long for it wraps to a second line. Padding is `--space-2` above, and below it `--space-2` or the phone's safe area, whichever is more.
+- **Short.** In a window less than 30rem tall, such as a phone on its side, the bar does not stick, because it would cover much of the page.
+- **Keyboard and screen reader.** The bar comes last in the page's order, so Tab reaches it after the fields, and it takes no landmark or role. What has focus stays clear of it ([WCAG 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)).
+- **Motion.** None: the bar does not move.
+- **Forced colors.** The rule draws in the system colour, so the bar keeps its edge.
+
 ## Checkbox and radio
 
 Layer: Core.
@@ -178,7 +192,7 @@ Layer: Core.
 
 Layer: Core. A textarea uses the same field recipe.
 
-- **Anatomy.** A native `<input>` or `<textarea>`. Full width, line height 1.35. Input heights follow the control size, and horizontal padding is about 9px, 10px, or 11px.
+- **Anatomy.** A native `<input>` or `<textarea>`. Full width, line height 1.35. Input heights follow the control size, and horizontal padding is about 9px, 10px, or 11px. Fields side by side have one height, and none runs past its column.
 - **Tokens.** Fill `--color-field-bg` (`--color-surface-raised` in light, the sunk `--color-well` well in dark), text `--color-text`, placeholder `--color-muted` at full opacity, corners `--radius-field`, border 1px `--color-field-edge` (`--color-border-subtle`), shadow `--shadow-field` (none in light, `--shadow-sink` in dark).
 - **States.** Rest, focus-visible (the accent edge and inset line from [field focus](#rules-for-every-control)), disabled (the `--color-well` well, no shadow), invalid (`--color-error` border), and invalid while focused (`--color-error` border and a `--color-error` inset line). A textarea keeps the same padding at the top and bottom as at the sides, and resizes vertically only.
 - **Do.** A textarea for an answer longer than one line, and `type="search"` for a field that filters.
@@ -186,6 +200,7 @@ Layer: Core. A textarea uses the same field recipe.
 - **Keyboard and screen reader.** Each field has a visible `<label>`. A search field is the one exception: its leading magnifier and an accessible name that names the search (`aria-label`, or a visually hidden `<label>`) stand in for the visible label. A field inside a [field wrapper](#field-wrapper) gets its description and error ids from it.
 - **Motion.** None: the focus and invalid edges change at once, so a state shows as soon as it applies.
 - **Search.** `type="search"` keeps the native clear button, quieted to a 12px cross drawn with a `mask` (1.5px round strokes) and filled `--color-muted`, with `--space-2` before it. Hover fills it `--color-text`. The cross sits at the input's trailing edge, so inside a field wrapper with an icon or key hint the input takes the free space (`flex: 1`, `min-width: 0`) and the wrapper carries the width. The wrapper carries the field fill, edge, shadow, and focus, so the input inside it draws nothing. In forced colors the cross opts out of adjustment and fills `CanvasText`, so the mask keeps a visible fill.
+- **Date and time.** A native `<input>` with `type="date"`, `"time"`, `"datetime-local"`, `"month"`, or `"week"`, so a phone opens its own picker. The `tokens.css` base takes off its native appearance, because iOS otherwise adds the field's padding and border to its height and its width, and no `box-sizing` or `min-width` can stop it. The value starts at the field's start edge.
 - **Forced colors.** The border draws as the system field edge. The inset line drops, so a focused field draws a `Highlight` outline just inside its edge. The system edge replaces the `--color-error` edge, so the invalid state relies on its error text there; see [known gaps](decisions.md#known-gaps).
 - **Touch.** On a coarse pointer a field's text is at least 16px at every width, because iOS zooms into a smaller field on focus and the page then scrolls sideways. On a field, the `tokens.css` base sets `--text-xs`, `--text-sm`, and `--text-md` to 16px, so size a field with a token and it grows; a larger size stays as it is. Never turn off pinch zoom to stop the jump.
 
@@ -314,10 +329,10 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** An optional 16px icon and short text. `--space-3` `--space-4` padding, `--radius-panel`, and a transparent 1px border.
-- **Tokens.** Neutral: `--color-surface`. Status tones use their `--color-*-surface` tint with `--color-text`; the icon takes the status colour.
+- **Anatomy.** An optional 16px icon, an optional title, and short text. The title, in semibold, names the problem. The text under it says what to do next. Several quantities or names are a list, never one long sentence: one to a line on a phone, and side by side where they fit. A list longer than five shows four and a count of the rest. `--space-3` `--space-4` padding, `--space-1` between the lines, `--radius-panel`, and a transparent 1px border.
+- **Tokens.** Neutral: `--color-surface`. Status tones use their `--color-*-surface` tint; the icon takes the status colour. The title and the text are `--color-text` in every tone, never `--color-muted`.
 - **States.** None: an alert is static content. Its tone is a variant, not a state.
-- **Do.** Use an alert for a caveat or status message the reader needs before acting. When action is needed, name it, such as "Reconnect the source to resume sync".
+- **Do.** Use an alert for a caveat or status message the reader needs before acting. When action is needed, name it, such as "Reconnect the source to resume sync". Name the problem first and the next step second, such as "Waiting for 2 display stands" and "Ship what is ready now, or wait for the rest".
 - **Don't.** An alert for decoration or routine emphasis. A short status label is a badge; explanations and recovery instructions stay in an alert. An alert that repeats the summary sentence, a badge, or the heading in view, or a second alert in the same view. A coloured border down its leading edge: the tint and the icon carry the tone.
 - **Keyboard and screen reader.** Static content. Use `role="status"` or `role="alert"` only for a message that appears while the reader works.
 - **Motion.** None: an alert shows at once, with no entrance animation.
@@ -327,7 +342,7 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** A panel: `--color-surface-raised`, transparent 1px border, `--radius-panel`, and `--shadow-surface`. A card adds a header (title in `--text-md` medium weight, with actions at the end), a body, and an optional footer above a `--color-border-subtle` rule in `--text-sm` muted text. Header and body padding is `--space-4`; padding is compact (`--space-3`) or default (`--space-4`). A section card holds one named section of an application screen: its title is semibold, a count may follow it in `--color-muted`, a `--color-border-subtle` rule closes the header, and the same rule separates the rows of its body. Section cards stand `--space-4` apart.
+- **Anatomy.** A panel: `--color-surface-raised`, transparent 1px border, `--radius-panel`, and `--shadow-surface`. A card adds a header (title in `--text-md` medium weight, with actions at the end), a body, and an optional footer above a `--color-border-subtle` rule in `--text-sm` muted text. Header and body padding is `--space-4`; padding is compact (`--space-3`) or default (`--space-4`). A section card holds one named section of an application screen: its title is `--text-lg` semibold, so it stands above the names in its rows, a count may follow it in `--color-muted`, a `--color-border-subtle` rule closes the header, and the same rule separates the rows of its body. Section cards stand `--space-4` apart.
 - **States.** None: a panel is static. Controls inside it keep their own states.
 - **Do.** On an application screen with several named sections, such as Apps, Files, and Details on a client's page, use a card for each section, and also for a few parallel, self-contained items that a reader compares, such as plans or projects. Inside a card, a divider separates the rows.
 - **Don't.** A panel inside a panel, cards around ordinary prose, a card around the only table, form, or conversation on a page, or a card in a side panel or dialog, where a divider separates the sections.
@@ -434,7 +449,7 @@ Layer: Core.
 
 Layer: Core.
 
-- **Anatomy.** A `<dl>` of term and value pairs, each pair in a `<div>`. On a wide screen it is a two-column grid: the term column is as wide as its longest term, up to 12rem, and the value column takes the rest. Terms wrap anywhere (`overflow-wrap: anywhere`), so an unbroken term keeps the column at its 12rem cap. The grid has an `--space-4` column gap and an `--space-2` row gap. A term is `--text-sm` `--color-muted`; a value is `--text-md` `--color-text`, in tabular numbers, and may hold a link, a [badge](#badge), or a quiet copy action. Both align to the first line's baseline. A value that is not set reads "None" in `--color-muted`. In a narrow container (`max-width: 30rem` on the list's container), each term sits above its value with an `--space-1` gap, and the pairs keep the `--space-2` gap.
+- **Anatomy.** A `<dl>` of term and value pairs, each pair in a `<div>`. It is a two-column grid at every width: the term column is as wide as its longest term, up to 12rem or 40% of the list, whichever is less, and the value column takes the rest. Terms and values wrap anywhere (`overflow-wrap: anywhere`), so an unbroken one stays in its column. The grid has an `--space-4` column gap and an `--space-2` row gap. A term is `--text-sm` `--color-muted`; a value is `--text-md` `--color-text`, in tabular numbers, and may hold a link, a [badge](#badge), or a quiet copy action. Both align to the first line's baseline. A value that is not set reads "None" in `--color-muted`.
 - **States.** None: the list is static text. A link or an action inside a value keeps its own states.
 - **Do.** Use a description list for the details of one record, such as a product's location, supplier, and reorder point. Order the terms the way the reader checks them, most used first.
 - **Don't.** A description list to compare several records, which is a table, or a border or fill on each pair. Leave a pair out only when it never applies to the record; when it applies and is empty, write "None".
@@ -450,7 +465,7 @@ Layer: Core.
 - **States.** A row's fill has the row corner, `--radius-inline`. Hover: `--color-row-hover` across a row that opens something. The link in its name stretches over the row, so the whole row is one target, and any other link or control in the row sits above it. A row that opens nothing has no hover fill. Selected (`aria-selected="true"`), or open beside the table (`aria-current="true"`): the [list selection](#navigation-list) recipe. The lines above and below a hovered or selected row are hidden, and so is the one under the column names when it is the first row. The sorted column: its name in `--color-text`, with an arrow for the direction and `aria-sort`; the other sortable names show their mark only on hover and to the keyboard, and always on touch.
 - **Do.** Use a table to compare records by the same fields, such as monitors by state and owner. Put what names the record in the first column. Use a basic table for a few facts to read, such as prices or limits. Use a data table for records people open, sort, filter, or act on, and for any list that can grow.
 - **Don't.** A table for the details of one record, which is a description list. An action as a button of its own in a row. Two lists on one page that both load as the reader scrolls. A border around the table, lines between its columns, or striped rows.
-- **Narrow.** In a container of 36rem or less each row stacks: its name comes first, then each value beside its column's name, which is `--color-muted` in a column of its own. Each has `--space-1` above and below. Values that say what they are, such as a person, a state, or a date, can leave the column's name out and share one line. An empty value leaves the view, numbers align at the start, and the row's menu sits at the end of its name's line, with its icon on the edge. The column names and the empty cells stay in the accessibility tree, so each value keeps its place under its column, and the parts keep explicit table roles, because a changed `display` can drop them. The rows, their lines, and their fill keep the same edges. A wide table with more columns than fit scrolls sideways in its container.
+- **Narrow.** In a container of 36rem or less each row stacks: its name comes first, then each value beside its column's name in a column of its own. The name is the row's heading, in `--text-lg` semibold. A column's name is `--text-sm` `--color-muted`, and its value is `--text-md` in medium weight, so a label never reads as a value. Each has `--space-1` above and below. Numbers of columns next to each other, such as ordered, ready, and shipped, share one line, each under its column's name. Values that say what they are, such as a person or a state, can leave the column's name out and share one line. A date keeps its name unless the page has only one kind of date. An empty value leaves the view, numbers align at the start, and the row's menu sits at the end of its name's line, with its icon on the edge. The column names and the empty cells stay in the accessibility tree, so each value keeps its place under its column, and the parts keep explicit table roles, because a changed `display` can drop them. The rows, their lines, and their fill keep the same edges. A wide table with more columns than fit scrolls sideways in its container.
 - **Kinds.** A basic table shows every row and scrolls with the page. It has no sorting, pages, or row actions. A data table is the main thing on a page of its own, and has what the rest of this section describes. Its rows follow [Minimal by default](DESIGN.md#minimal-by-default) and keep out the [recurring clutter](DESIGN.md#avoid-recurring-clutter): what doesn't help find or act on a row goes in the row's detail. A few records on a page with another job are a list, with a link to that page.
 - **Long.** On an application screen a data table scrolls its rows in place under its column names, except where its rows stack or too little of the window is left, as [layout](DESIGN.md#layout-and-spacing) says. When a panel opens or closes beside it, the open row stays in view.
 - **Groups.** A heading above the rows that share a value: its name in `--text-sm`, medium weight, on a `--color-surface-muted` band as wide as a row's fill, with the same corners. The band is the edge under the column names, so they draw no line above it. Group only by what helps a reader find a row, such as the day it changed, and don't repeat it in a column: under "Yesterday" a row gives the time. It stays under the column names until the next group's heading takes its place. A sort orders the rows inside each group. When rows arrive in parts, group by what they are ordered by, so a new part only adds rows below. Groups don't collapse. A filter shortens the list.

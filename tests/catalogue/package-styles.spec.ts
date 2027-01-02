@@ -29,6 +29,16 @@ const open = async (target: Page) => {
   await target.goto(`${origin}page.html`)
 }
 
+test('an alert’s title and text both take the text colour', async ({ page: target }) => {
+  await open(target)
+  const colors = await target.evaluate(() => {
+    document.querySelector('.alert > p')!.outerHTML = '<div><p class="alert-title">Waiting for 2 stands</p><p>Ship what is ready now.</p><ul><li>120 bags</li><li>150 flyers</li></ul></div>'
+    return [document.body, ...document.querySelectorAll('.alert :is(p, li)')].map((node) => getComputedStyle(node).color)
+  })
+  expect(new Set(colors).size).toBe(1)
+  expect(colors).toHaveLength(5)
+})
+
 const icons = (target: Page) => target.evaluate(() => Object.fromEntries(
   [['alert', '.alert .icon'], ['check', '.tag.resolved .icon']].map(([name, selector]) => {
     const icon = document.querySelector(selector)!

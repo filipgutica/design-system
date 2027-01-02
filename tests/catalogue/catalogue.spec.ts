@@ -969,7 +969,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.multiselect', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.action-bar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1417,6 +1417,53 @@ test.describe('live record fields', () => {
       return list.querySelector('dt')!.getBoundingClientRect().width
     })
     expect(width).toBeLessThanOrEqual(192)
+  })
+
+  test('a narrow description list keeps each term beside its value', async ({ page }) => {
+    await page.goto(`${url}#description-list`)
+    const pairs = await page.locator('#description-list .state.narrow .description-list > div').evaluateAll((divs) => divs.map((div) => {
+      const [term, value] = [...div.children].map((child) => child.getBoundingClientRect())
+      return { beside: value!.left > term!.right, sameLine: value!.top < term!.bottom }
+    }))
+    expect(pairs).toEqual(Array(6).fill({ beside: true, sameLine: true }))
+  })
+
+  test('in a stacked row, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+    await page.goto(`${url}#table`)
+    const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
+    const cells = await row.locator('td').evaluateAll((all) => Object.fromEntries(all.map((cell) => [(cell as HTMLElement).dataset.label, cell.getBoundingClientRect().toJSON() as DOMRect])))
+    const { Shelf, Ordered, Ready, Waiting, Due } = cells as Record<string, DOMRect>
+    expect([Ready!.top, Waiting!.top]).toEqual([Ordered!.top, Ordered!.top])
+    expect([Ready!.left >= Ordered!.right, Waiting!.left >= Ready!.right]).toEqual([true, true])
+    expect([Ordered!.top >= Shelf!.bottom, Due!.top >= Ordered!.bottom]).toEqual([true, true])
+    // The name is above its number, so the cell is taller than one line.
+    expect(Ordered!.height).toBeGreaterThan(Shelf!.height)
+  })
+
+  for (const which of ['wide', 'phone']) test(`a focused field stays clear of the action bar, ${which}`, async ({ page }) => {
+    await page.goto(`${url}#action-bar`)
+    const frame = page.getByRole('region', { name: `Order, ${which}` })
+    await frame.focus()
+    for (const name of ['Customer', 'Contact', 'Street', 'City', 'Parcels', 'Reference']) {
+      await page.keyboard.press('Tab')
+      const field = frame.getByLabel(name)
+      await expect(field).toBeFocused()
+      const gap = await field.evaluate((node) => node.closest('.action-bar-demo')!.querySelector('.action-bar')!.getBoundingClientRect().top - node.getBoundingClientRect().bottom)
+      expect(gap, name).toBeGreaterThan(0)
+    }
+  })
+
+  for (const width of [320, 390]) test(`on a phone the action bar is one row, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(`${url}#action-bar`)
+    for (const bar of await page.locator('.action-bar').all()) {
+      const { bottoms, bar: box, frame } = await bar.evaluate((node) => ({
+        bottoms: [...node.children].map((child) => Math.round(child.getBoundingClientRect().bottom)),
+        bar: node.getBoundingClientRect().width, frame: node.parentElement!.clientWidth,
+      }))
+      expect(bottoms).toEqual([bottoms[0], bottoms[0]])
+      expect(box).toBe(frame)
+    }
   })
 })
 

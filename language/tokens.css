@@ -487,6 +487,11 @@ body { background: var(--color-bg); color: var(--color-text); }
   @media (pointer: coarse) {
     :is(input, textarea, select) { --text-xs: 1rem; --text-sm: 1rem; --text-md: 1rem; font-size: 1rem; }
   }
+  /* iOS adds the padding and the border of a date or time field to the size it is given, whatever box-sizing says, and
+     centres its value: the field stands taller than the ones beside it and runs past its column. With no native
+     appearance it keeps its size. Other browsers keep their calendar button. */
+  input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) { appearance: none; min-width: 0; }
+  ::-webkit-date-and-time-value { text-align: start; }
   /* An in-page jump (a link to #id, a contents row, a hash change) glides to its target, so the reader sees which
      way the page went. Reduced motion keeps it instant, below. Script that moves the page for its own bookkeeping,
      such as putting a position back, passes behavior: 'instant'. */
