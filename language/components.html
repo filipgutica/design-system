@@ -30,9 +30,9 @@
   .entity > .icon { flex: none; width: 1em; height: 1lh; color: var(--color-muted); }
   .entity > .entity-name { align-self: baseline; min-width: 0; overflow-wrap: anywhere; }
   :is(a, button).entity { transition: background-color var(--duration-fast) var(--ease-out); }
+  [aria-current="true"] .entity { background: var(--color-surface-raised); }
   :is(a, button).entity.is-hover, .entity[aria-expanded="true"] { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); }
   @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); } }
-  [aria-current="true"] .entity { background: var(--color-surface-raised); }
   a.entity > .entity-name { text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 0.2em; }
   a.entity.is-hover > .entity-name { text-decoration-color: currentColor; }
   @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover > .entity-name { text-decoration-color: currentColor; } }
@@ -3413,6 +3413,8 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       pressed = on;
     });
     document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) show(false); });
+    // A badge that scrolls out of view takes its details with it.
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) show(false); }).observe(badge);
   });
 
   // Hover toolbar: one Tab stop (a roving tabindex). Left and Right Arrow move between its buttons, and Home and

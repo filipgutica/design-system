@@ -1471,6 +1471,25 @@ test.describe('entity badge', () => {
     await expect.poll(seen).toEqual({ inside: true, gap: 4 })
   })
 
+  for (const how of ['a press', 'keyboard focus']) test(`the details close when their table scrolls the badge out of view, opened by ${how}`, async ({ page }) => {
+    await page.goto(url)
+    const scroller = page.locator('#entity-badge .table-scroll')
+    const badge = scroller.locator('[data-live-entity] button')
+    await scroller.evaluate((box) => {
+      box.style.cssText += 'max-height: 160px; overflow-y: auto;'
+      box.append(Object.assign(document.createElement('div'), { style: 'height: 400px' }))
+    })
+    await badge.scrollIntoViewIfNeeded()
+    if (how === 'a press') await badge.click()
+    else await badge.focus()
+    await scroller.evaluate((box) => box.scrollTo({ top: 20, behavior: 'instant' }))
+    await page.waitForTimeout(200)
+    await expect(badge).toHaveAttribute('aria-expanded', 'true')
+    await scroller.evaluate((box) => box.scrollTo({ top: 400, behavior: 'instant' }))
+    await expect(badge).toHaveAttribute('aria-expanded', 'false')
+    await expect(scroller.locator('.entity-details')).toBeHidden()
+  })
+
   test('with the pointer on the badge, Enter still closes the details, and Escape closes them before what is around them', async ({ page }) => {
     await page.goto(url)
     const badge = live(page).locator('button')
