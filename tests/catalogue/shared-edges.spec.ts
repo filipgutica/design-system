@@ -27,9 +27,9 @@ for (const [name, width] of [['a wide screen', 1280], ['a phone', 375], ['a 320p
       const row = demo.locator('tbody tr').first()
       expect((await text(row.locator('th'))).left).toBeCloseTo(left, 0)
       expect(left - (await box(row)).left).toBeCloseTo(8, 0)
-      // Every table ends its rows 8px past the page's right edge too.
+      // Every table as wide as the page ends its rows 8px past the page's right edge too.
       const { right } = await box(demo)
-      for (const table of await page.locator('#table tbody').all()) expect((await box(table)).right - right).toBeCloseTo(8, 0)
+      for (const table of await page.locator('#table .state.wide tbody').all()) expect((await box(table)).right - right).toBeCloseTo(8, 0)
       if (width > 640) {
         expect((await text(demo.locator('thead th').first())).left).toBeCloseTo(left, 0)
         const lines = await row.locator('> *').evaluateAll((cells) => [cells[0]!, cells.at(-1)!].map((cell) => getComputedStyle(cell).backgroundSize))

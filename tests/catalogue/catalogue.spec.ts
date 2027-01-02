@@ -969,7 +969,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.multiselect', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.action-bar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1064,6 +1064,51 @@ test.describe('rendered recipes', () => {
 
       for (const theme of Object.keys(themes) as (keyof typeof themes)[]) {
         test.describe(theme, () => {
+          // A list opened from a dialog once had the dialog's own fill, and on some phones no shadow, so nothing showed where it ended.
+          test('floating layer: a list, a menu, and a panel stand apart from a dialog by their fill or edge, without a shadow', async ({ page }) => {
+            await openInTheme(page, theme)
+            const layers = await page.evaluate(() => {
+              const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+              // The colours as the browser draws them, each over the one before, so a transparent edge shows the fill.
+              const luminance = (...colours: string[]) => {
+                context.clearRect(0, 0, 1, 1)
+                for (const colour of colours) {
+                  context.fillStyle = colour
+                  context.fillRect(0, 0, 1, 1)
+                }
+                const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
+                return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+              }
+              const contrast = (one: number, two: number) => (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
+              const fillOf = (element: Element) => getComputedStyle(element).backgroundColor
+              const dialog = luminance(fillOf(document.querySelector('#dialog .dialog')!))
+              return ['.picker:has(.is-hover)', '.menu-list:has(.is-highlight)', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools', '.entity-open > .entity-details'].map((selector) => {
+                const layer = document.querySelector<HTMLElement>(selector)!
+                const fill = fillOf(layer)
+                const row = layer.querySelector(':is(li, button):is(.is-hover, .is-highlight)')
+                const rule = layer.querySelector('[role="separator"]')
+                return {
+                  selector,
+                  width: getComputedStyle(layer).borderTopWidth,
+                  edge: contrast(luminance(fill, getComputedStyle(layer).borderTopColor), dialog),
+                  fill: contrast(luminance(fill), dialog),
+                  row: row && !layer.matches('.msg-tools') ? contrast(luminance(fill, fillOf(row)), luminance(fill)) : null,
+                  rule: rule ? contrast(luminance(fill, getComputedStyle(rule).borderTopColor), luminance(fill)) : null,
+                }
+              })
+            })
+            for (const { selector, width, edge, fill, row, rule } of layers) {
+              expect(width, `${selector} edge width`).toBe('1px')
+              expect(edge, `${selector} edge on a dialog`).toBeGreaterThan(1.5)
+              // Paper leaves little room above a dialog, so in light the edge does the work.
+              if (colorScheme === 'dark') expect(fill, `${selector} fill on a dialog`).toBeGreaterThan(1.12)
+              if (row !== null) expect(row, `${selector} hovered row`).toBeGreaterThan(1.07)
+              if (rule !== null) expect(rule, `${selector} divider`).toBeGreaterThan(1.2)
+            }
+            expect(layers.filter(({ row }) => row !== null).length).toBeGreaterThan(1)
+            expect(layers.filter(({ rule }) => rule !== null).length).toBeGreaterThan(1)
+          })
+
           test('the theme file sets the accent and the tokens that follow it to its tokens.json values', async ({ page }) => {
             await openInTheme(page, theme)
             const names = ['color-project', 'color-accent', 'color-focus', 'color-nav-current-text']
@@ -1210,7 +1255,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         text: getComputedStyle(item).color,
         icon: getComputedStyle(item.querySelector('.icon')!).color,
       })))
-      expect(alerts).toHaveLength(5)
+      expect(alerts).toHaveLength(6)
       for (const { text, icon } of alerts) expect(icon).toBe(text)
     })
 
@@ -1418,6 +1463,66 @@ test.describe('live record fields', () => {
     })
     expect(width).toBeLessThanOrEqual(192)
   })
+
+  test('a narrow description list keeps each term beside its value', async ({ page }) => {
+    await page.goto(`${url}#description-list`)
+    const pairs = await page.locator('#description-list .state.narrow .description-list > div').evaluateAll((divs) => divs.map((div) => {
+      const [term, value] = [...div.children].map((child) => child.getBoundingClientRect())
+      return { beside: value!.left > term!.right, sameLine: value!.top < term!.bottom }
+    }))
+    expect(pairs).toEqual(Array(6).fill({ beside: true, sameLine: true }))
+  })
+
+  test('in a stacked row at 320px, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`${url}#table`)
+    const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
+    // Cells on lines of their own in the source have a space between them.
+    await row.evaluate((tr) => { for (const cell of [...tr.children]) cell.before('\n') })
+    const rects = (names: string[]) => row.locator('td').evaluateAll((all, labels) => all.map((cell, at) => {
+      ;(cell as HTMLElement).dataset.label = labels[at]
+      const text = document.createRange()
+      text.selectNodeContents(cell)
+      const [box, value] = [cell.getBoundingClientRect(), text.getBoundingClientRect()]
+      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, value: value.top }
+    }), names)
+    for (const names of [['Shelf', 'Ordered', 'Ready', 'Waiting', 'Due'], ['Shelf', 'Quantity ordered', 'Available to ship', 'Waiting for restock', 'Due']]) {
+      const [shelf, ordered, ready, waiting, due] = await rects(names)
+      expect([ready!.value, waiting!.value]).toEqual([ordered!.value, ordered!.value])
+      expect([ready!.left >= ordered!.right, waiting!.left >= ready!.right]).toEqual([true, true])
+      expect([ordered!.top >= shelf!.bottom, due!.top >= ordered!.bottom]).toEqual([true, true])
+      // The name is above its number.
+      expect(ordered!.value - ordered!.top).toBeGreaterThan(shelf!.value - shelf!.top + 10)
+    }
+  })
+
+  for (const which of ['wide', 'phone']) test(`a focused field stays clear of the action bar, ${which}`, async ({ page }) => {
+    await page.goto(`${url}#action-bar`)
+    const frame = page.getByRole('region', { name: `Order, ${which}` })
+    await frame.focus()
+    const overhang = await frame.evaluate((node) => node.querySelector('.action-bar')!.getBoundingClientRect().bottom - node.getBoundingClientRect().bottom)
+    expect(Math.abs(overhang), 'the bar is at the bottom of the frame').toBeLessThanOrEqual(1)
+    for (const name of ['Customer', 'Contact', 'Street', 'City', 'Parcels', 'Reference']) {
+      await page.keyboard.press('Tab')
+      const field = frame.getByLabel(name)
+      await expect(field).toBeFocused()
+      const gap = await field.evaluate((node) => node.closest('.action-bar-demo')!.querySelector('.action-bar')!.getBoundingClientRect().top - node.getBoundingClientRect().bottom)
+      expect(gap, name).toBeGreaterThan(0)
+    }
+  })
+
+  for (const width of [320, 390, 600]) test(`on a phone the action bar is one row, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(`${url}#action-bar`)
+    for (const bar of await page.locator('.action-bar').all()) {
+      const { bottoms, bar: box, frame } = await bar.evaluate((node) => ({
+        bottoms: [...node.children].map((child) => Math.round(child.getBoundingClientRect().bottom)),
+        bar: node.getBoundingClientRect().width, frame: node.parentElement!.clientWidth,
+      }))
+      expect(bottoms).toEqual([bottoms[0], bottoms[0]])
+      expect(box).toBe(frame)
+    }
+  })
 })
 
 test.describe('app search', () => {
@@ -1586,7 +1691,7 @@ test.describe('entity badge', () => {
     await expect(page.locator('#entity-badge .rows :is(a, button).entity')).toHaveCount(0)
   })
 
-  test('who and when share a line, and a name too long for it wraps inside the badge', async ({ page }) => {
+  test('who and when share a line, and every badge is one line that stays in its container', { tag: '@webkit' }, async ({ page }) => {
     await page.goto(url)
     for (const width of [1280, 375, 320]) {
       await page.setViewportSize({ width, height: 900 })
@@ -1596,9 +1701,40 @@ test.describe('entity badge', () => {
       }))
       expect(lines).toHaveLength(2)
       for (const apart of lines) expect(apart).toBeLessThan(4)
-      const cut = await page.locator('#entity-badge .entity-name').evaluateAll((names) => names.filter((name) => name.getBoundingClientRect().right > name.closest('.state')!.getBoundingClientRect().right + 0.5 || getComputedStyle(name).textOverflow === 'ellipsis').length)
-      expect(cut).toBe(0)
+      const badges = await page.locator('#entity-badge .entity').evaluateAll((items) => items.map((badge) => {
+        const name = badge.querySelector('.entity-name')!
+        const [box, around] = [badge, badge.closest('.state')!].map((part) => part.getBoundingClientRect())
+        return { cut: name.scrollWidth > name.clientWidth, mark: getComputedStyle(name).textOverflow, long: Boolean(badge.closest('[data-long-name]')), tall: box.height > 24, out: box.right > around.right + 0.5 }
+      }))
+      // Only the two names that are wider than their container are cut.
+      expect(badges.filter(({ cut, mark }) => cut && mark === 'ellipsis')).toHaveLength(2)
+      expect(badges.every(({ cut, long, tall, out }) => cut === long && !tall && !out)).toBe(true)
     }
+  })
+
+  test('a name that is cut shows whole on hover, focus, and a press, and a link shows it without giving up its page', async ({ page }) => {
+    await page.goto(url)
+    const [person, app] = [0, 1].map((n) => page.locator('#entity-badge [data-long-name] [data-live-entity]').nth(n))
+    await expect(person.getByRole('button')).toHaveAccessibleName('Alexandria Montgomery-Featherstone')
+    await person.getByRole('button').click()
+    await expect(person.locator('.entity-details')).toHaveText('Alexandria Montgomery-Featherstone')
+    await expect(person.locator('.entity-details')).toBeVisible()
+    // Also a number without a place to break.
+    expect(await person.locator('.entity-details').evaluate((box) => {
+      box.querySelector('strong')!.textContent = '4471902233817264'.repeat(3)
+      return { open: box.clientWidth > 0, over: box.scrollWidth - box.clientWidth }
+    })).toEqual({ open: true, over: 0 })
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.keyboard.press('Tab')
+    await expect(person.locator('.entity-details')).toBeHidden()
+    await expect(app.getByRole('link')).toBeFocused()
+    await expect(app.locator('.entity-details')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(app.locator('.entity-details')).toBeHidden()
+    await app.getByRole('link').hover()
+    await expect(app.locator('.entity-details')).toBeVisible()
+    await app.getByRole('link').click()
+    await expect(page.locator('#entity-page:target')).toBeInViewport()
   })
 
   test('a tap opens the details, a tap outside closes them, and two lines of taps never overlap', async ({ browser }) => {
@@ -1612,7 +1748,9 @@ test.describe('entity badge', () => {
     await expect(details).toBeVisible()
     await page.locator('#entity-badge .purpose').tap()
     await expect(details).toBeHidden()
-    const taps = await page.locator('#entity-badge .entity-line a.entity').evaluateAll((links) => links.map((link) => {
+    const line = page.locator('#entity-badge .entity-line:has(a + a, [data-live-entity] a):not([data-long-name] *)')
+    await line.evaluate((text) => { text.style.width = '11rem' })
+    const taps = await line.locator('a.entity').evaluateAll((links) => links.map((link) => {
       const { top, bottom } = link.getBoundingClientRect()
       const inset = parseFloat(getComputedStyle(link, '::after').top)
       return { top: top + 1 + inset, bottom: bottom - 1 - inset }

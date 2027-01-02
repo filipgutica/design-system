@@ -290,6 +290,8 @@ const on = (inks, fills) => inks.flatMap((ink) => fills.map((fill) => ({ ink, fi
  * @param {string} below
  */
 const mix = (paint, share, below) => `color-mix(in srgb, ${paint} ${share}%, ${below})`
+// A floating layer's fill, and its rows on hover.
+const ON_FLOATING = ['{color-surface-floating}', '{color-floating-hover}']
 const ON_SURFACES = SURFACES.map((name) => `{${name}}`)
 // A quiet action with a text label sits on the page, as the project switcher, or on a raised code header.
 const QUIET_ACTION_SURFACES = ['{color-bg}', '{color-surface-raised}']
@@ -310,7 +312,7 @@ export const CHECKS = [
   // Accent on code also measures the shell prompt: color-focus follows color-accent.
   { id: 'focus', label: 'Focus ring on the page, a surface, a raised surface, and the fills an inset ring sits on', min: 3, kind: 'theme',
     pairs: on(['{color-focus}'], [
-      ...ON_SURFACES, '{color-row-hover}', '{color-well}', ['{color-control-thumb}', '{color-well}'], '{color-code}',
+      ...ON_SURFACES, ...ON_FLOATING, '{color-row-hover}', '{color-well}', ['{color-control-thumb}', '{color-well}'], '{color-code}',
       ...ON_SURFACES.map((surface) => ['{color-nav-current}', surface]),
     ]) },
   // Selected tabs, rows, and options draw the same fill. A phone header's current link is the accent alone, on the page.
@@ -328,7 +330,7 @@ export const CHECKS = [
       // Code and command text are included: color-code follows color-surface, and color-code-text follows color-text.
       // Surfaces, neutral badges, pressed and disabled-looking wells, fields, hovered rows, radio cards, and pressed toggles.
       ...on(['{color-text}', '{color-muted}'], [
-        ...ON_SURFACES, '{color-surface-muted}', '{color-well}', '{color-field-bg}', '{color-row-hover}',
+        ...ON_SURFACES, ...ON_FLOATING, '{color-surface-muted}', '{color-well}', '{color-field-bg}', '{color-row-hover}',
         mix('{color-surface-muted}', 45, '{color-surface-raised}'), mix('{color-accent}', 8, '{color-surface-raised}'),
       ]),
       // Secondary buttons at rest and on hover, status alerts, a hovered segment, and a pressed quiet action.

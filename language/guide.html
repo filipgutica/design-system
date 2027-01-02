@@ -69,7 +69,7 @@ dialog:is(.drawer, .slideout)::backdrop { background: var(--color-overlay); }
 :is(.drawer-body, .slideout-body) { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-4); }
 .close { flex: none; width: var(--control-md); min-height: var(--control-md); padding: 0; color: var(--color-muted); }
 /* Skip link: components.html#skip-link, unchanged. */
-.skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+.skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-field); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); }
 .skip:focus { top: var(--space-4); }
 /* Close is a quiet action: components.html#quiet-action, unchanged. */
 :where(.quiet-action) { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; font: inherit; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }

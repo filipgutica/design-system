@@ -27,6 +27,23 @@ test.describe('tokens.css base', () => {
     })
   })
 
+  test('a date or time field is as tall and as wide as the text field beside it, also where the browser sizes it as iOS does', { tag: '@webkit' }, async ({ page }) => {
+    const types = ['date', 'datetime-local', 'month', 'time', 'week']
+    await page.setContent(['text', ...types].map((type) => `<input type="${type}" aria-label="${type}">`).join(''))
+    await page.addStyleTag({ path: tokens })
+    await page.addStyleTag({ content: 'body { display: grid; grid-template-columns: 10rem; } input { width: 100%; height: 44px; padding: 0 10px; border: 1px solid; }' })
+    const sizes = await page.evaluate(() => [...document.querySelectorAll('input')].map((input) => {
+      // WebKit on iOS sets these two after the cascade, on a date or time field that keeps its native appearance.
+      if (input.type !== 'text' && getComputedStyle(input).appearance !== 'none') {
+        input.style.setProperty('box-sizing', 'content-box', 'important')
+        input.style.setProperty('min-width', '103px', 'important')
+      }
+      const { width, height } = input.getBoundingClientRect()
+      return [width, height]
+    }))
+    expect(sizes).toEqual(Array(types.length + 1).fill([160, 44]))
+  })
+
   test('enabled controls and the labels of enabled choices show the pointer; disabled ones and component rules keep their own', async ({ page }) => {
     await page.setContent(`
       <button id="button">Save</button>

@@ -25,10 +25,14 @@
 
   /* ---------- Entity badge ---------- */
   /* A thing the interface refers to: its kind's icon and its name, at the size of the text around it. The label sets
-     the baseline, and the icon is one line tall, so it stays on the first line of a name that wraps. */
-  .entity { position: relative; display: inline-flex; gap: 0.25em; max-width: 100%; margin: 0; padding: 0.0625rem 0.375em; border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-muted); color: var(--color-text); font: inherit; font-weight: var(--weight-medium); line-height: 1.25; text-align: start; text-decoration: none; }
-  .entity > .icon { flex: none; width: 1em; height: 1lh; color: var(--color-muted); }
-  .entity > .entity-name { align-self: baseline; min-width: 0; overflow-wrap: anywhere; }
+     the baseline, and the icon is one line tall, so it stays level with it. The name never wraps, and one that is wider than its container ends in an ellipsis.
+     WebKit can round the width of a name down, and would then cut one that fits, so the icon asks for a spare pixel
+     that goes to the name. */
+  .entity { position: relative; display: inline-flex; gap: 0.25em; min-width: 0; max-width: 100%; margin: 0; padding: 0.0625rem 0.375em; border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-muted); color: var(--color-text); font: inherit; font-weight: var(--weight-medium); line-height: 1.25; text-align: start; text-decoration: none; white-space: nowrap; }
+  .entity > .icon { flex: 0 0 1em; width: calc(1em + 1px); height: 1lh; color: var(--color-muted); }
+  .entity > .entity-name { flex: 1 1 auto; align-self: baseline; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* Hidden text would otherwise sit where an uncut name ends, which can be past the edge of the page. */
+  .entity-name > .sr-only { inset-inline-start: 0; }
   :is(a, button).entity { transition: background-color var(--duration-fast) var(--ease-out); }
   [aria-current="true"] .entity { background: var(--color-surface-raised); }
   :is(a, button).entity.is-hover, .entity[aria-expanded="true"] { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); }
@@ -38,8 +42,9 @@
   @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover > .entity-name { text-decoration-color: currentColor; } }
   .entity-wrap { display: inline-block; max-width: 100%; }
   /* A popover draws in the top layer, so a table or a panel that scrolls never cuts it. The script places it. */
-  .entity-details { position: fixed; inset: auto; width: max-content; max-width: min(18rem, 100vw - 2 * var(--space-2)); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-muted); font-size: var(--text-sm); }
+  .entity-details { position: fixed; inset: auto; width: max-content; max-width: min(18rem, 100vw - 2 * var(--space-2)); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
   .entity-details > strong { display: block; color: var(--color-text); font-weight: var(--weight-medium); }
+  [data-long-name] > .entity-line { width: 11rem; max-width: 100%; }
   .entity-line { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
   /* The pinned open state takes its own room, so it never leaves the page. */
   .entity-open > .entity-details { display: block; position: static; max-width: min(18rem, 100%); margin-top: var(--space-1); }
@@ -128,12 +133,12 @@
     .select:disabled { cursor: not-allowed; }
     .select::picker-icon { display: none; }
     .select::after { content: ""; position: absolute; right: var(--space-3); width: var(--space-2); height: var(--space-2); border-right: 1.5px solid var(--color-muted); border-bottom: 1.5px solid var(--color-muted); transform: translateY(-2px) rotate(45deg); }
-    .select::picker(select) { min-width: anchor-size(width); max-height: min(20rem, 50dvh); overflow: auto; margin-block: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); font: var(--text-md) / var(--leading) var(--font-ui); }
+    .select::picker(select) { min-width: anchor-size(width); max-height: min(20rem, 50dvh); overflow: auto; margin-block: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); color: var(--color-text); box-shadow: var(--shadow-floating); font: var(--text-md) / var(--leading) var(--font-ui); }
     .select option { min-height: var(--control-sm); padding: var(--space-2) var(--space-3); border-radius: calc(var(--radius-panel) - var(--space-1)); cursor: pointer; }
-    .select option:checked { background: var(--color-row-selected); }
-    @media (hover: hover) { .select option:hover:where(:not(:disabled)) { background: var(--color-row-hover); } }
+    .select option:checked { background: var(--color-surface-floating); }
+    @media (hover: hover) { .select option:hover:where(:not(:disabled)) { background: var(--color-floating-hover); } }
     /* Inset: the picker scrolls. */
-    .select option:focus-visible { background: var(--color-row-hover); outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
+    .select option:focus-visible { background: var(--color-floating-hover); outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
     .select option::checkmark { order: 1; margin-left: auto; color: var(--color-accent); }
     @media (pointer: coarse) { .select option { min-height: var(--control-touch); } }
   }
@@ -149,10 +154,10 @@
   /* A disabled field drops into the grey well (the same fill as rest in dark) and loses its shadow. background-color keeps the select chevron. */
   :is(.input, .select, .textarea):disabled { background-color: var(--color-well); box-shadow: none; opacity: 0.58; cursor: not-allowed; }
   /* A static drawing of the open picker; a native select cannot be pinned open. */
-  .picker { display: grid; width: 220px; max-width: 100%; margin: 0; padding: var(--space-1); list-style: none; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  .picker { display: grid; width: 220px; max-width: 100%; margin: 0; padding: var(--space-1); list-style: none; border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
   .picker li { display: flex; align-items: center; min-height: var(--control-sm); padding: var(--space-2) var(--space-3); border-radius: calc(var(--radius-panel) - var(--space-1)); }
-  .picker li.is-hover { background: var(--color-row-hover); }
-  .picker li[aria-selected="true"] { background: var(--color-row-selected); }
+  .picker li.is-hover { background: var(--color-floating-hover); }
+  .picker li[aria-selected="true"] { background: var(--color-surface-floating); }
   /* The check is decorative: aria-selected carries the state, so the empty alternative text keeps it out of the name. */
   .picker li[aria-selected="true"]::after { content: "✓" / ""; margin-left: auto; color: var(--color-accent); }
 
@@ -170,8 +175,8 @@
   /* A pinned specimen draws the open list in the flow, so its row holds it. */
   [inert] .combobox > .picker { position: static; }
   .combobox [role="option"] { min-height: var(--row); padding-block: 0; }
-  .combobox [role="option"]:is(.is-hover, [data-active]) { background: var(--color-row-hover); }
-  @media (hover: hover) { .combobox [role="option"]:not([aria-disabled="true"]):hover { background: var(--color-row-hover); } }
+  .combobox [role="option"]:is(.is-hover, [data-active]) { background: var(--color-floating-hover); }
+  @media (hover: hover) { .combobox [role="option"]:not([aria-disabled="true"]):hover { background: var(--color-floating-hover); } }
   .combobox [role="option"][data-active] { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
   .combobox [role="option"][aria-disabled="true"] { color: var(--color-muted); font-size: var(--text-sm); }
 
@@ -210,7 +215,7 @@
   .picker .icon { margin-inline-end: var(--space-2); color: var(--color-muted); }
   .picker .choices-rest { color: var(--color-muted); }
   .picker .picker-heading { min-height: 0; padding-block: var(--space-1); color: var(--color-muted); font-size: var(--text-xs); font-weight: 600; }
-  .picker .picker-heading:not(:first-child) { margin-top: var(--space-1); background: linear-gradient(var(--color-border-subtle) 0 0) top / 100% 1px no-repeat; }
+  .picker .picker-heading:not(:first-child) { margin-top: var(--space-1); background: linear-gradient(var(--color-floating-edge) 0 0) top / 100% 1px no-repeat; }
 
   /* Number field: a wrapper in the field recipe, as the search wrapper is, holding the decrease button, the
      input, an optional unit, and the increase button. The wrapper carries the fill, edge, shadow, and focus. Each
@@ -245,17 +250,17 @@
   .overflow > .quiet-action .icon { stroke-width: 3; }
   /* One class, so it outranks the quiet action's zero-specificity base in conversation.css, which loads after this page's rules. */
   :where(.overflow) > .quiet-action:where([aria-expanded="true"]) { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .menu-list { position: absolute; z-index: 3; top: 100%; right: 0; display: grid; min-width: 180px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  .menu-list { position: absolute; z-index: 3; top: 100%; right: 0; display: grid; min-width: 180px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
   .menu-list.is-static { position: static; margin-top: 0; }
   .menu-list.is-above { top: auto; bottom: 100%; margin: 0 0 var(--space-1); }
   .menu-list [role="menuitem"] { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: calc(var(--radius-panel) - var(--space-1)); background: transparent; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
   .menu-list [role="menuitem"].danger { color: light-dark(color-mix(in srgb, var(--color-error) 75%, var(--color-status-ink)), color-mix(in srgb, var(--color-error) 85%, var(--color-status-ink))); }
-  .menu-list [role="menuitem"]:is(:focus-visible, .is-highlight) { background: var(--color-row-hover); }
+  .menu-list [role="menuitem"]:is(:focus-visible, .is-highlight) { background: var(--color-floating-hover); }
   /* An inset ring, as the project menu's rows draw, so it stays inside the menu and off the next row. */
   .menu-list [role="menuitem"]:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
-  @media (hover: hover) { .menu-list [role="menuitem"]:hover:not(:disabled) { background: var(--color-row-hover); } }
+  @media (hover: hover) { .menu-list [role="menuitem"]:hover:not(:disabled) { background: var(--color-floating-hover); } }
   .menu-list [role="menuitem"]:disabled { opacity: 0.58; cursor: not-allowed; }
-  .menu-list [role="separator"] { margin: var(--space-1) calc(var(--space-1) * -1); border-top: 1px solid var(--color-border-subtle); }
+  .menu-list [role="separator"] { margin: var(--space-1) calc(var(--space-1) * -1); border-top: 1px solid var(--color-floating-edge); }
   /* The live specimen: an item row with the trigger at its end, so the menu opens over the row. */
   .overflow-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 360px; min-height: var(--row); }
   @media (max-width: 800px) {
@@ -279,7 +284,7 @@
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
+  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); font-size: var(--text-sm); }
   .account-panel.is-static { position: static; margin: 0; }
   /* The open specimen: the trigger and its panel share one row width. */
   .account:has(+ .is-static), .account + .is-static { width: min(100%, 14rem); }
@@ -289,10 +294,10 @@
   .account-theme { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); color: var(--color-muted); }
   .account-theme > :first-child { padding-inline-start: var(--space-3); }
   .account-theme > .segmented { max-width: 100%; }
-  .account-panel [role="separator"] { margin: var(--space-1) calc(var(--space-1) * -1); border-top: 1px solid var(--color-border-subtle); }
+  .account-panel [role="separator"] { margin: var(--space-1) calc(var(--space-1) * -1); border-top: 1px solid var(--color-floating-edge); }
   .account-action { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: calc(var(--radius-panel) - var(--space-1)); background: transparent; color: var(--color-text); font: inherit; text-align: start; transition: background-color var(--duration-fast) var(--ease-out); }
-  .account-action.is-hover { background: var(--color-row-hover); }
-  @media (hover: hover) { .account-action:hover:where(:not(:disabled)) { background: var(--color-row-hover); } }
+  .account-action.is-hover { background: var(--color-floating-hover); }
+  @media (hover: hover) { .account-action:hover:where(:not(:disabled)) { background: var(--color-floating-hover); } }
   /* Inset: the panel's padding is narrower than the ring, as a menu item's is. */
   .account-action:is(:focus-visible, .is-focus) { outline: var(--focus-width) solid var(--color-focus); outline-offset: calc(var(--focus-width) * -1); }
   /* The live specimen's frame: a sidebar's foot, with room above the trigger for the panel. */
@@ -446,6 +451,20 @@
   .score b { font-weight: var(--weight-medium); }
   .score b span { color: var(--color-muted); font-weight: var(--weight-regular); }
 
+  /* ---------- Action bar ---------- */
+  .action-bar { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-2); padding-block: var(--space-3); border-top: 1px solid var(--color-border-subtle); background: var(--color-bg); }
+  .action-bar > .field { flex: none; width: 10rem; }
+  @media (max-height: 30em) { .action-bar { position: static; } }
+  /* The specimen is a page that scrolls. Its own width stands in for the phone's, so the bar shows both forms. */
+  .action-bar-demo { container-type: inline-size; width: 100%; height: 20rem; overflow-y: auto; scroll-padding-bottom: calc(6rem + var(--space-4)); padding-inline: var(--space-4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-panel); background: var(--color-bg); }
+  .action-bar-demo:focus-visible { outline-offset: calc(var(--focus-width) * -1); }
+  .action-bar-demo-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-4); }
+  @container (max-width: 40rem) {
+    .action-bar { margin-inline: calc(-1 * var(--space-4)); padding: var(--space-2) var(--space-4) max(var(--space-2), env(safe-area-inset-bottom)); }
+    .action-bar > .field { width: 8.5rem; }
+    .action-bar > .btn:last-child { flex: 1; }
+  }
+
   /* Table */
   /* The container reaches past the content by the cells' padding, so the text sits on the text edge and a row's fill has room. */
   .table-scroll { container-type: inline-size; width: calc(100% + 2 * var(--space-2)); margin-inline: calc(-1 * var(--space-2)); overflow-x: auto; }
@@ -486,7 +505,15 @@
     .table tbody tr:not(:last-child) { background-image: linear-gradient(var(--table-line), var(--table-line)); background-position: bottom; background-size: calc(100% - 2 * var(--space-2)) 1px; background-repeat: no-repeat; }
     .table tbody tr > :is(th, td) { --table-line: transparent; height: auto; padding-block: var(--space-1); }
     .table tbody td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-3); justify-items: start; text-align: start; }
-    .table tbody td::before { content: attr(data-label) / ""; color: var(--color-muted); font-weight: var(--weight-regular); }
+    .table tbody th[scope="row"] { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+    .table tbody td { font-size: var(--text-md); font-weight: var(--weight-medium); }
+    .table tbody td::before { content: attr(data-label) / ""; color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+    /* Numbers of columns next to each other share a line, each under its column's name. Three always fit, with the
+       spaces between cells in the source: a long name wraps, and the numbers stay level. */
+    .table tbody td.num:is(:has(+ .num), .num + .num) { display: inline-grid; grid-template-columns: auto; gap: 0; min-width: 4rem; max-width: calc(100% / 3 - var(--space-1)); vertical-align: bottom; }
+    /* An entity badge that does not fit beside its column's name goes under it, so its name is not cut for the split. */
+    .table tbody td:has(.entity) { display: flex; flex-wrap: wrap; row-gap: var(--space-1); }
+    .table tbody td:has(.entity)::before { flex: none; width: calc((100% - var(--space-3)) * 0.4); }
     .table tbody td:empty { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
     .table tbody tr.table-group.table-group { padding-block: 0; background-image: none; }
   }
@@ -541,7 +568,7 @@
   .card-body { padding: 0 var(--space-4) var(--space-4); font-size: var(--text-sm); color: var(--color-muted); }
   .section-card { width: 100%; }
   .section-card > .card-head { min-height: var(--control-lg); margin-inline: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
-  .section-card > .card-head h4 { font-weight: var(--weight-semibold); }
+  .section-card > .card-head h4 { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
   .section-card > .card-head h4 > span { margin-inline-start: var(--space-1); color: var(--color-muted); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
   .section-card > .rows { padding: var(--space-1) var(--space-2) var(--space-2); }
   .section-card > .rows > li + li::before { content: ""; position: absolute; inset: 0 var(--space-2) auto; border-top: 1px solid var(--color-border-subtle); }
@@ -550,17 +577,13 @@
   /* Description list: one record's details as term and value pairs, each pair in a div. Each pair is a subgrid
      row, so the terms share one column as wide as the longest term, up to 12rem. In a container under 30rem each
      term sits above its value. */
-  .description-list { display: grid; grid-template-columns: fit-content(12rem) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; }
+  .description-list { display: grid; grid-template-columns: fit-content(min(12rem, 40%)) minmax(0, 1fr); gap: var(--space-2) var(--space-4); margin: 0; }
   .description-list > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: first baseline; }
   /* A term wraps anywhere, so an unbroken term cannot push the fit-content(12rem) column past its cap. */
   .description-list dt { color: var(--color-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
-  .description-list dd { min-width: 0; margin: 0; color: var(--color-text); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+  .description-list dd { min-width: 0; overflow-wrap: anywhere; margin: 0; color: var(--color-text); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
   .description-list dd[data-empty] { color: var(--color-muted); }
   .description-list dd .quiet-action { width: var(--control-sm); height: var(--control-sm); margin-inline-start: var(--space-1); vertical-align: middle; color: var(--color-muted); }
-  @container (max-width: 30rem) {
-    .description-list { grid-template-columns: minmax(0, 1fr); }
-    .description-list > div { row-gap: var(--space-1); }
-  }
 
   /* Stat card: a headline count on the surface fill, in a grid outside any other card. The label comes first in
      the DOM, and the value takes no status colour. A linked card fills on hover and takes the focus ring. */
@@ -587,7 +610,7 @@
   .stat-trend .dim { opacity: 0.4; }
   /* The marked day: a dot on the line, and the card’s readout with its value and date on the side away from the dot. */
   .stat-dot { position: absolute; box-sizing: content-box; width: 8px; height: 8px; border: 2px solid var(--color-surface-raised); border-radius: 50%; corner-shape: round; background: var(--color-series-1) padding-box; transform: translate(-50%, -50%); pointer-events: none; }
-  .stat-readout { position: absolute; bottom: calc(100% - 0.75rem); display: flex; align-items: baseline; gap: var(--space-2); box-sizing: border-box; width: max-content; max-width: 100%; overflow: hidden; padding: 0.125rem var(--space-2); border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+  .stat-readout { position: absolute; bottom: calc(100% - 0.75rem); display: flex; align-items: baseline; gap: var(--space-2); box-sizing: border-box; width: max-content; max-width: 100%; overflow: hidden; padding: 0.125rem var(--space-2); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-mark); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); font-size: var(--text-sm); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
   .stat-readout[data-below] { top: calc(100% - 1rem); bottom: auto; }
   .stat-readout b { flex: none; font-weight: var(--weight-medium); }
   .stat-readout span { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; }
@@ -816,7 +839,7 @@
   .key { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 0.3125rem; border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface); color: var(--color-muted); font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono); vertical-align: 0.1em; }
 
   /* Skip link: hidden above the page until it takes focus. */
-  .skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+  .skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-field); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); }
   .skip:focus { top: var(--space-4); }
   .skip.is-focus { position: static; outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
   /* List selection */
@@ -881,7 +904,7 @@
      The ::before spans the gap, so the pointer can move onto the name. */
   @supports (anchor-scope: --rail-row) {
     .app-sidebar .navlist a { anchor-name: --rail-row; anchor-scope: --rail-row; }
-    .app-sidebar.is-folded .navlist a > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; translate: 0 -50%; border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+    .app-sidebar.is-folded .navlist a > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; translate: 0 -50%; border: 1px solid var(--color-floating-edge); border-radius: var(--radius-field); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); }
     .app-sidebar.is-folded .navlist a > span::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: var(--space-3); }
     .app-sidebar.is-folded .navlist a:focus-visible > span { clip-path: none; }
     @media (hover: hover) { .app-sidebar.is-folded .navlist a:hover > span { clip-path: none; } }
@@ -1086,7 +1109,11 @@
   :where(.projects[open]) > summary { background: color-mix(in srgb, currentColor 6%, transparent); }
   .projects .icon { transition: transform var(--duration-fast) var(--ease-out); }
   .projects[open] .icon { transform: rotate(180deg); }
-  .projects .navlist { position: absolute; z-index: 3; top: 100%; left: 0; min-width: 224px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  .projects .navlist { position: absolute; z-index: 3; top: 100%; left: 0; min-width: 224px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
+  .projects .navlist a.is-hover { background: var(--color-floating-hover); }
+  @media (hover: hover) { .projects .navlist a:hover { background: var(--color-floating-hover); } }
+  /* The tint sits over a raised surface, where its text is measured. */
+  .projects .navlist a[aria-current="page"] { background: linear-gradient(var(--color-nav-current) 0 0) var(--color-surface-raised); }
   .projects.is-open .navlist { position: static; }
   /* Rows sit --space-1 inside the menu, so they are concentric with it, as select picker rows are. */
   .projects .navlist a { border-radius: calc(var(--radius-panel) - var(--space-1)); font-family: var(--font-mono); }
@@ -1258,9 +1285,6 @@
   .wide { flex-basis: 100%; }
   /* Fields fill their container; the catalogue gives each specimen a preferred width. */
   .state > :is(.field, .input, .select, .textarea, .search, .number-field) { width: 220px; }
-  /* A description list stacks by its container's width, so its specimen is the container. The narrow specimen
-     is 20rem wide, under the 30rem query. */
-  .state:has(> .description-list) { container-type: inline-size; }
   .state.narrow { flex: 0 1 20rem; }
   .state .pager { padding-top: 0; border-top: 0; }
   .rail-specimen { display: grid; gap: var(--space-3); width: 240px; }
@@ -1430,6 +1454,7 @@
   <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.5a5.25 5.25 0 0 1 10.5 0"/></symbol>
   <symbol id="i-bot" viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="7.5" rx="1.5"/><path d="M8 5.5v-3H6M1.25 9.25H3M13 9.25h1.75M6.25 8.5v1.5M9.75 8.5v1.5"/></symbol>
   <symbol id="i-building" viewBox="0 0 16 16"><path d="M3.5 13.5v-10a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10M2 13.5h12M6 5.5h.5M9.5 5.5h.5M6 8h.5M9.5 8h.5M7 13.5v-2.5h2v2.5"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 16 16"><path d="M2.5 11.5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v7h-4M9.5 6h2.2a1 1 0 0 1 .8.4l1.7 2.2a1 1 0 0 1 .3.7v1.2a1 1 0 0 1-1 1"/><circle cx="4" cy="11.5" r="1.5"/><circle cx="12" cy="11.5" r="1.5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></symbol>
   <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.8 9.2a2.5 2.5 0 0 0 3.5 0l2.2-2.2a2.5 2.5 0 0 0-3.5-3.5l-.8.8M9.2 6.8a2.5 2.5 0 0 0-3.5 0L3.5 9a2.5 2.5 0 0 0 3.5 3.5l.8-.8"/></symbol>
   <symbol id="i-sign-out" viewBox="0 0 16 16"><path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13.5 8H6"/></symbol>
@@ -1482,7 +1507,7 @@
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-actions">
       <span class="group-label" id="rail-actions">Actions</span>
-      <ul><li><a href="#button" data-terms="button actions the main action control: primary, secondary, ghost, danger, and text. cta submit link">Button</a></li><li><a href="#quiet-action" data-terms="quiet action actions a small transparent action inside a component, such as copy or close. icon button copy close">Quiet action</a></li><li><a href="#overflow-menu" data-terms="overflow menu actions two or more secondary actions behind a more button. kebab dropdown action menu ellipsis">Overflow menu</a></li><li><a href="#chip" data-terms="chip actions a small suggestion that fills in a composer or opens a screen. suggestion prompt starter">Chip</a></li></ul>
+      <ul><li><a href="#button" data-terms="button actions the main action control: primary, secondary, ghost, danger, and text. cta submit link">Button</a></li><li><a href="#quiet-action" data-terms="quiet action actions a small transparent action inside a component, such as copy or close. icon button copy close">Quiet action</a></li><li><a href="#overflow-menu" data-terms="overflow menu actions two or more secondary actions behind a more button. kebab dropdown action menu ellipsis">Overflow menu</a></li><li><a href="#chip" data-terms="chip actions a small suggestion that fills in a composer or opens a screen. suggestion prompt starter">Chip</a></li><li><a href="#action-bar" data-terms="action bar actions the actions that end a long page, always in reach at its bottom edge. sticky footer bottom bar save submit form phone">Action bar</a></li></ul>
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-selection">
       <span class="group-label" id="rail-selection">Selection</span>
@@ -1502,7 +1527,7 @@
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-data-display">
       <span class="group-label" id="rail-data-display">Data display</span>
-      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#table" data-terms="table data display records compared by the same fields, one row each. grid columns rows sort list data">Table</a></li><li><a href="#stat-card" data-terms="stat card data display a headline count with its label and context, and an optional sparkline. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat card</a></li><li><a href="#sparkline" data-terms="sparkline data display a small drawing of a count over time, inside a stat card. trend line bars">Sparkline</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li><li><a href="#entity-badge" data-terms="entity badge data display a person, an agent, an app, or a client that a line refers to. user avatar author object reference token hover card popover">Entity badge</a></li></ul>
+      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#table" data-terms="table data display records compared by the same fields, one row each. grid columns rows sort list data">Table</a></li><li><a href="#stat-card" data-terms="stat card data display a headline count with its label and context, and an optional sparkline. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat card</a></li><li><a href="#sparkline" data-terms="sparkline data display a small drawing of a count over time, inside a stat card. trend line bars">Sparkline</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li><li><a href="#entity-badge" data-terms="entity badge data display a record that a line refers to, such as a shipment, a client, or a person. user avatar author object reference token hover card popover">Entity badge</a></li></ul>
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-navigation">
       <span class="group-label" id="rail-navigation">Navigation</span>
@@ -1545,12 +1570,12 @@
   <section class="index" id="index" aria-labelledby="index-title">
     <h2 id="index-title">By purpose</h2>
     <div class="index-grid">
-      <div><h3><a href="#group-actions">Actions</a></h3><ul><li><a href="#button">Button</a><span>The main action control: primary, secondary, ghost, danger, and text.</span></li><li><a href="#quiet-action">Quiet action</a><span>A small transparent action inside a component, such as Copy or Close.</span></li><li><a href="#overflow-menu">Overflow menu</a><span>Two or more secondary actions behind a More button.</span></li><li><a href="#chip">Chip</a><span>A small suggestion that fills in a composer or opens a screen.</span></li></ul></div>
+      <div><h3><a href="#group-actions">Actions</a></h3><ul><li><a href="#button">Button</a><span>The main action control: primary, secondary, ghost, danger, and text.</span></li><li><a href="#quiet-action">Quiet action</a><span>A small transparent action inside a component, such as Copy or Close.</span></li><li><a href="#overflow-menu">Overflow menu</a><span>Two or more secondary actions behind a More button.</span></li><li><a href="#chip">Chip</a><span>A small suggestion that fills in a composer or opens a screen.</span></li><li><a href="#action-bar">Action bar</a><span>The actions that end a long page, always in reach at its bottom edge.</span></li></ul></div>
       <div><h3><a href="#group-selection">Selection</a></h3><ul><li><a href="#checkbox-and-radio">Checkbox and radio</a><span>Pick several options, or one from a short list.</span></li><li><a href="#radio-card-group">Radio card group</a><span>Pick one option that needs a description.</span></li><li><a href="#switch">Switch</a><span>Turn a setting on or off at once.</span></li><li><a href="#toggle-button">Toggle button</a><span>A labelled card that latches on, with a switch inside.</span></li><li><a href="#segmented-control">Segmented control</a><span>Two to five short options that apply at once.</span></li></ul></div>
       <div><h3><a href="#group-inputs">Inputs</a></h3><ul><li><a href="#text-input-and-textarea">Text input and textarea</a><span>Type a short value or a longer note.</span></li><li><a href="#select">Select</a><span>Choose from a longer list.</span></li><li><a href="#combobox">Combobox</a><span>Choose one value from a long list by typing to filter it.</span></li><li><a href="#multiselect">Multiselect</a><span>Choose several values, each shown as a badge in the field.</span></li><li><a href="#number-field">Number field</a><span>Enter an exact amount, with steps and a unit.</span></li><li><a href="#field-wrapper">Field wrapper</a><span>Label, description, and error text around a field.</span></li><li><a href="#slider">Slider</a><span>Set a value in a range.</span></li></ul></div>
       <div><h3><a href="#group-feedback">Feedback and status</a></h3><ul><li><a href="#progress">Progress</a><span>Show how far a task has got.</span></li><li><a href="#score">Score</a><span>Show a value out of a maximum.</span></li><li><a href="#badge">Badge</a><span>A short status label.</span></li><li><a href="#alert">Alert</a><span>A real caveat or status message in the page.</span></li></ul></div>
       <div><h3><a href="#group-containers">Containers and overlays</a></h3><ul><li><a href="#surface-and-card">Surface and card</a><span>Panels and cards for parallel, comparable content.</span></li><li><a href="#figure">Figure</a><span>An image or diagram with a caption.</span></li><li><a href="#dialog">Dialog</a><span>A modal task that needs an answer before the page continues.</span></li><li><a href="#drawer">Drawer</a><span>Navigation in a panel from the leading edge, such as phone navigation.</span></li><li><a href="#slideout">Slideout</a><span>A modal panel from an edge for filters and secondary detail.</span></li><li><a href="#account-panel">Account panel</a><span>Who is signed in, the theme, and Sign out, in a small panel at the foot of the sidebar.</span></li></ul></div>
-      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#table">Table</a><span>Records compared by the same fields, one row each.</span></li><li><a href="#stat-card">Stat card</a><span>A headline count with its label and context, and an optional sparkline.</span></li><li><a href="#sparkline">Sparkline</a><span>A small drawing of a count over time, inside a stat card.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li><li><a href="#entity-badge">Entity badge</a><span>A person, an agent, an app, or a client that a line refers to.</span></li></ul></div>
+      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#table">Table</a><span>Records compared by the same fields, one row each.</span></li><li><a href="#stat-card">Stat card</a><span>A headline count with its label and context, and an optional sparkline.</span></li><li><a href="#sparkline">Sparkline</a><span>A small drawing of a count over time, inside a stat card.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li><li><a href="#entity-badge">Entity badge</a><span>A record that a line refers to, such as a shipment, a client, or a person.</span></li></ul></div>
       <div><h3><a href="#group-navigation">Navigation</a></h3><ul><li><a href="#navigation-list">Navigation list</a><span>Rows of links with current page and current location.</span></li><li><a href="#section-rail">Section rail</a><span>A sticky list of sections that moves into a drawer on phones.</span></li><li><a href="#find-field">Find field</a><span>Filter a navigation list as you type.</span></li><li><a href="#app-search">App search</a><span>One search for every kind of record in an app.</span></li><li><a href="#breadcrumbs">Breadcrumbs</a><span>The path from the site to this page.</span></li><li><a href="#pager">Pager</a><span>Previous and next pages in a sequence.</span></li><li><a href="#tabs">Tabs</a><span>Switch panels about one object, without leaving the page.</span></li><li><a href="#skip-link">Skip link</a><span>Jump past the header to the content.</span></li><li><a href="#keyboard-key">Keyboard key</a><span>Show a key or shortcut in text.</span></li><li><a href="#app-sidebar">App sidebar</a><span>An application’s pages, beside the work, which fold to a rail of icons.</span></li><li><a href="#app-bar">App bar</a><span>The view’s name and the menu at tablet width, in place of the sidebar.</span></li></ul></div>
       <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#assistant-conversation">Assistant conversation</a><span>One person and an assistant: the reader’s own turns at the end, and the replies flat.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#side-panel">Side panel</a><span>One file or record, open beside the page.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#link-card">Link card</a><span>A file or a record in a message, as one link.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
       <div><h3><a href="#group-tasks">Tasks</a></h3><ul><li><a href="#task-row">Task row</a><span>One task to complete or edit, each with its own target.</span></li><li><a href="#task-entry">Task entry</a><span>Add several tasks in a row without losing the keyboard or the draft.</span></li><li><a href="#due-presets">Due presets</a><span>Pick a due time in one tap, with the exact moment in view.</span></li><li><a href="#undo-bar">Undo bar</a><span>Take back an action that is already saved.</span></li></ul></div>
@@ -1680,6 +1705,16 @@
       <div class="state" inert><a class="chip is-hover" href="#chip"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Open todos</a><span class="caption">Hover</span></div>
       <div class="state" inert><a class="chip is-focus" href="#chip"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Open todos</a><span class="caption">Focus visible</span></div>
       <div class="state" inert><a class="chip" href="#chip">Browse guidance</a><span class="caption">Rest, no icon</span></div>
+    </div></div>
+  </section>
+
+  <section class="component" id="action-bar" data-layer="Core" aria-labelledby="action-bar-title">
+    <header><h3 id="action-bar-title">Action bar</h3><span class="badge">Core</span><a href="components.md#action-bar">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="action-bar" aria-label="Copy link to Action bar" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">The actions that end a long page, always in reach at its bottom edge.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Use it when the action that ends the task is below the fold, such as shipping an order with many lines. Give the scrolling element a <code>scroll-padding-bottom</code> of the bar’s height and <code>--space-4</code>, so a focused control is never behind it.</dd><dt>Don’t</dt><dd>A bar on a page that fits the window, or in a dialog, which has its own footer. A warning, a summary, or a third control in the bar: it goes in the page, where it can take the room it needs. A toast over the bar: it shows above it.</dd></dl>
+    <div class="row"><h4>In a page</h4><div class="states">
+      <div class="state wide"><div class="action-bar-demo" role="region" aria-label="Order, wide" tabindex="0"><div class="action-bar-demo-content"><div class="field"><label class="field-label" for="ab-wide-0">Customer</label><input class="input" id="ab-wide-0" value="Northwind Bakery"></div><div class="field"><label class="field-label" for="ab-wide-1">Contact</label><input class="input" id="ab-wide-1" value="Sam Lee"></div><div class="field"><label class="field-label" for="ab-wide-2">Street</label><input class="input" id="ab-wide-2" value="12 Mill Lane"></div><div class="field"><label class="field-label" for="ab-wide-3">City</label><input class="input" id="ab-wide-3" value="Leeds"></div><div class="field"><label class="field-label" for="ab-wide-4">Parcels</label><input class="input" id="ab-wide-4" value="3"></div><div class="field"><label class="field-label" for="ab-wide-5">Reference</label><input class="input" id="ab-wide-5" value="Spring order"></div></div><div class="action-bar"><button class="btn secondary" type="button">Cancel</button><button class="btn" type="button">Confirm and ship</button></div></div><span class="caption">Live: scroll the page, or Tab through its fields</span></div>
+      <div class="state narrow"><div class="action-bar-demo" role="region" aria-label="Order, phone" tabindex="0"><div class="action-bar-demo-content"><div class="field"><label class="field-label" for="ab-phone-0">Customer</label><input class="input" id="ab-phone-0" value="Northwind Bakery"></div><div class="field"><label class="field-label" for="ab-phone-1">Contact</label><input class="input" id="ab-phone-1" value="Sam Lee"></div><div class="field"><label class="field-label" for="ab-phone-2">Street</label><input class="input" id="ab-phone-2" value="12 Mill Lane"></div><div class="field"><label class="field-label" for="ab-phone-3">City</label><input class="input" id="ab-phone-3" value="Leeds"></div><div class="field"><label class="field-label" for="ab-phone-4">Parcels</label><input class="input" id="ab-phone-4" value="3"></div><div class="field"><label class="field-label" for="ab-phone-5">Reference</label><input class="input" id="ab-phone-5" value="Spring order"></div></div><div class="action-bar"><div class="field"><label class="field-label" for="ab-phone-date">Ship date</label><input class="input" type="date" id="ab-phone-date" value="2027-01-12"></div><button class="btn" type="button">Confirm and ship</button></div></div><span class="caption">Phone: one row from edge to edge, with a field that belongs to the action</span></div>
     </div></div>
   </section>
 
@@ -1975,13 +2010,14 @@
   <section class="component" id="alert" data-layer="Core" aria-labelledby="alert-title">
     <header><h3 id="alert-title">Alert</h3><span class="badge">Core</span><a href="components.md#alert">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="alert" aria-label="Copy link to Alert" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A real caveat or status message in the page.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Use an alert for a caveat or status message the reader needs before acting. When action is needed, name it, such as “Reconnect the source to resume sync”.</dd><dt>Don’t</dt><dd>An alert for decoration or routine emphasis. A short status label is a badge; explanations and recovery instructions stay in an alert. An alert that repeats the summary sentence, a badge, or the heading in view, or a second alert in the same view. A coloured border down its leading edge: the tint and the icon carry the tone.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>Use an alert for a caveat or status message the reader needs before acting. When action is needed, name it, such as “Reconnect the source to resume sync”. Name the problem first and the next step second, such as “Waiting for 2 display stands” and “Ship what is ready now, or wait for the rest”.</dd><dt>Don’t</dt><dd>An alert for decoration or routine emphasis. A short status label is a badge; explanations and recovery instructions stay in an alert. An alert that repeats the summary sentence, a badge, or the heading in view, or a second alert in the same view. A coloured border down its leading edge: the tint and the icon carry the tone.</dd></dl>
     <div class="row"><h4>Tones</h4><div class="states">
       <div class="state wide"><div class="alert"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><p>Values are sampled every 5 minutes.</p></div><span class="caption">Neutral</span></div>
       <div class="state wide"><div class="alert success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><p>The monitor recovered at 14:20.</p></div><span class="caption">Success</span></div>
       <div class="state wide"><div class="alert warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p>No data for 42 minutes. Check ingestion before you trust this monitor.</p></div><span class="caption">Warning</span></div>
       <div class="state wide"><div class="alert danger"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p>The webhook returned 500 three times.</p></div><span class="caption">Danger</span></div>
       <div class="state wide"><div class="alert info"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><p>A new baseline is ready to review.</p></div><span class="caption">Info</span></div>
+      <div class="state wide"><div class="alert warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div><p class="alert-title">Waiting for 2 display stands</p><p>Ship what is ready now, or wait for the rest.</p><p id="alert-ready">Ready now:</p><ul role="list" aria-labelledby="alert-ready"><li>120 gift bags</li><li>150 flyers</li><li>4 display stands</li></ul></div></div><span class="caption">With a title and a list: the problem, the next step, then what is ready</span></div>
     </div></div>
   </section>
 
@@ -2080,7 +2116,7 @@
     <dl class="guidance"><dt>Do</dt><dd>Use a description list for the details of one record, such as a product’s location, supplier, and reorder point. Order the terms the way the reader checks them, most used first.</dd><dt>Don’t</dt><dd>A description list to compare several records, which is a table, or a border or fill on each pair. Leave a pair out only when it never applies to the record; when it applies and is empty, write “None”.</dd></dl>
     <div class="row"><h4>Layouts</h4><div class="states">
       <div class="state wide"><dl class="description-list"><div><dt>Location</dt><dd><span id="dl-wide-location">Aisle 4, bay 2</span><button class="quiet-action" type="button" data-copy="dl-wide-location" aria-label="Copy location"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div><div><dt>Supplier</dt><dd><a href="#description-list">Example supplier</a></dd></div><div><dt>In stock</dt><dd>1,284 pcs</dd></div><div><dt>Reorder point</dt><dd>200 pcs</dd></div><div><dt>Status</dt><dd><span class="badge success">In stock</span></dd></div><div><dt>Last counted</dt><dd data-empty>None</dd></div></dl><span class="caption">Wide container, live: the terms share one column; Copy, the link, and the badge sit in values, and Last counted is not set</span></div>
-      <div class="state narrow" inert><dl class="description-list"><div><dt>Location</dt><dd><span id="dl-narrow-location">Aisle 4, bay 2</span><button class="quiet-action" type="button" data-copy="dl-narrow-location" aria-label="Copy location"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div><div><dt>Supplier</dt><dd><a href="#description-list">Example supplier</a></dd></div><div><dt>In stock</dt><dd>1,284 pcs</dd></div><div><dt>Reorder point</dt><dd>200 pcs</dd></div><div><dt>Status</dt><dd><span class="badge success">In stock</span></dd></div><div><dt>Last counted</dt><dd data-empty>None</dd></div></dl><span class="caption">Container under 30rem: each term sits above its value</span></div>
+      <div class="state narrow" inert><dl class="description-list"><div><dt>Location</dt><dd><span id="dl-narrow-location">Aisle 4, bay 2</span><button class="quiet-action" type="button" data-copy="dl-narrow-location" aria-label="Copy location"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button></dd></div><div><dt>Supplier</dt><dd><a href="#description-list">Example supplier</a></dd></div><div><dt>In stock</dt><dd>1,284 pcs</dd></div><div><dt>Reorder point</dt><dd>200 pcs</dd></div><div><dt>Status</dt><dd><span class="badge success">In stock</span></dd></div><div><dt>Last counted</dt><dd data-empty>None</dd></div></dl><span class="caption">Narrow container: still side by side, and the terms take up to 40%</span></div>
     </div></div>
   </section>
 
@@ -2091,6 +2127,7 @@
     <div class="row"><h4>Rows</h4><div class="states">
       <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Monitors"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row"><a href="#table">API latency</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">12</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Consumer lag</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">4</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Nightly export with a name too long for its column</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Sam</td><td role="cell" data-label="Checks" class="num">128</td></tr></tbody></table></div><span class="caption">Rest, live: the name leads its row, and only the state that differs has a badge. In a narrow container each row stacks</span></div>
       <div class="state wide" inert><div class="table-scroll"><table class="table" role="table" aria-label="Monitors, pinned"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row" class="is-hover"><th role="rowheader" scope="row"><a href="#table">API latency</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">12</td></tr><tr role="row" aria-selected="true"><th role="rowheader" scope="row"><a href="#table">Consumer lag</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">4</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Nightly export</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Sam</td><td role="cell" data-label="Checks" class="num">128</td></tr></tbody></table></div><span class="caption">Hover, and the selected row</span></div>
+      <div class="state narrow" inert><div class="table-scroll"><table class="table" role="table" aria-label="Parts to pick, narrow"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Part</th><th role="columnheader" scope="col">Shelf</th><th role="columnheader" scope="col" class="num">Ordered</th><th role="columnheader" scope="col" class="num">Ready</th><th role="columnheader" scope="col" class="num">Waiting</th><th role="columnheader" scope="col">Due</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row"><a href="#table">Hex bolt M8</a></th><td role="cell" data-label="Shelf">Aisle 4, bay 2</td><td role="cell" data-label="Ordered" class="num">1,200</td><td role="cell" data-label="Ready" class="num">1,200</td><td role="cell" data-label="Waiting" class="num">0</td><td role="cell" data-label="Due">12 Jan 2027</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Wall bracket</a></th><td role="cell" data-label="Shelf">Aisle 1, bay 7</td><td role="cell" data-label="Ordered" class="num">6</td><td role="cell" data-label="Ready" class="num">4</td><td role="cell" data-label="Waiting" class="num">2</td><td role="cell" data-label="Due">12 Jan 2027</td></tr></tbody></table></div><span class="caption">Container of 36rem or less: the name is the heading, and numbers side by side share a line</span></div>
     </div></div>
     <div class="row"><h4>Groups and more rows</h4><div class="states">
       <div class="state wide" inert><div class="table-scroll"><table class="table" role="table" aria-label="Monitors, by last change"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Monitor</th><th role="columnheader" scope="col">State</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="num">Checks</th></tr></thead><tbody role="rowgroup"><tr role="row" class="table-group"><th role="rowheader" scope="rowgroup" colspan="4">Today</th></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Queue depth</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">8</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Login errors</a></th><td role="cell" data-label="State"><span class="badge danger">Failing</span></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">6</td></tr></tbody><tbody role="rowgroup"><tr role="row" class="table-group"><th role="rowheader" scope="rowgroup" colspan="4">Yesterday</th></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Disk space</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Alex</td><td role="cell" data-label="Checks" class="num">3</td></tr><tr role="row"><th role="rowheader" scope="row"><a href="#table">Certificate</a></th><td role="cell" data-label="State"></td><td role="cell" data-label="Owner">Robin</td><td role="cell" data-label="Checks" class="num">1</td></tr></tbody></table></div><div class="table-more"><button class="btn secondary" type="button" data-size="sm">Load more</button><span class="table-count">4 of 19</span></div><span class="caption">Rows grouped by when they changed, and a button for more</span></div>
@@ -2158,12 +2195,12 @@
   </section>
   <section class="component" id="entity-badge" data-layer="Core" data-states="hover focus" aria-labelledby="entity-badge-title">
     <header><h3 id="entity-badge-title">Entity badge</h3><span class="badge">Core</span><a href="components.md#entity-badge">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="entity-badge" aria-label="Copy link to Entity badge" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
-    <p class="purpose">A person, an agent, an app, or a client that a line refers to.</p>
-    <dl class="guidance"><dt>Do</dt><dd>Name who or what did something, or what something belongs to: “Added by”, the badge, then the time, on one line and with no comma after the badge. It may repeat on every row, as an author column does, because it is a value and not a status. In a table, use it in a column that mixes kinds, such as people and agents.</dd><dt>Don’t</dt><dd>A badge where plain text already says what the thing is: a page’s title, a breadcrumb, a column that holds one kind, a form’s values, or running prose about the thing. A list of things to open, which are entity rows, an <code>@name</code> in a message, which is a mention, or a status, which is a badge. Two badges for one doer, such as an agent’s and its person’s. Details that the reader needs in order to act: those stay in view.</dd></dl>
+    <p class="purpose">A record that a line refers to, such as a shipment, a client, or a person.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Name who or what did something, or what a line is about: “Added by”, the badge, then the time, on one line and with no comma after the badge. It may repeat on every row, as an author column does, because it is a value and not a status. In a table, use it in a column that mixes kinds, such as people and agents.</dd><dt>Don’t</dt><dd>A badge where plain text already says what the thing is: a page’s title, a breadcrumb, a column that holds one kind, a form’s values, or running prose about the thing. A list of things to open, which are entity rows, an <code>@name</code> in a message, which is a mention, or a status, which is a badge. A record known by a short label and a long text, such as question Q01, where the label alone is the link. Two badges for one doer, such as an agent’s and its person’s. Details that the reader needs in order to act: those stay in view.</dd></dl>
     <div class="row"><h4>Live</h4><div class="states">
       <div class="state wide"><p class="entity-line">Added by <span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">An agent: hover, focus, or tap shows which one, and for whom</span></div>
       <div class="state wide"><p class="entity-line">Added by <span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">A person: plain, with nothing more to show</span></div>
-      <div class="state wide"><p class="entity-line">A new question for <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Order tracking<span class="sr-only"> (app)</span></span></a> at <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="entity-name">Northwind Bakery<span class="sr-only"> (client)</span></span></a></p><span class="caption">An app and a client: each links to its page</span></div>
+      <div class="state wide"><p class="entity-line">Shipment <span class="entity-wrap" data-live-entity><a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span class="entity-name">SHP-2291<span class="sr-only"> (Due Tuesday)</span></span></a><span class="entity-details" popover="manual"><strong>SHP-2291</strong>Due Tuesday</span></span> for <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="entity-name">Northwind Bakery<span class="sr-only"> (client)</span></span></a></p><span class="caption">A shipment and a client: each links to its page, and hover or focus shows the shipment’s details</span></div>
     </div></div>
     <div class="row"><h4>States</h4><div class="states">
       <div class="state" inert><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span><span class="caption">Plain</span></div>
@@ -2173,8 +2210,11 @@
     </div></div>
     <div class="row"><h4>In a row and a table</h4><div class="states">
       <div class="state wide" inert><ul class="rows" aria-label="Changes, with badges"><li><a class="row-text" href="#entity-badge">Two questions answered</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span> 6:06 PM</span></li><li><a class="row-text" href="#entity-badge">Pickup hours changed</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> 4:12 PM</span></li></ul><span class="caption">A row that is one link: every badge is plain</span></div>
-      <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Files"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Added by</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Menu prices.csv</th><td role="cell" data-label="Added by"><span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span></td></tr><tr role="row"><th role="rowheader" scope="row">Opening hours.pdf</th><td role="cell" data-label="Added by"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span></td></tr></tbody></table></div><span class="caption">A column that mixes people and agents</span></div>
-      <div class="state" inert><p class="entity-line">For <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Wholesale and catering order tracking with delivery routes<span class="sr-only"> (app)</span></span></a></p><span class="caption">A long name wraps, with the icon on its first line</span></div>
+      <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Files"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Added by</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Menu prices.csv</th><td role="cell" data-label="Added by"><span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span></td></tr><tr role="row"><th role="rowheader" scope="row">Opening hours.pdf</th><td role="cell" data-label="Added by"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Alexandria Featherstone-Reed</span></span></td></tr></tbody></table></div><span class="caption">A column that mixes people and agents, and makes room for a long name</span></div>
+    </div></div>
+    <div class="row"><h4>A name that does not fit</h4><div class="states">
+      <div class="state" data-long-name><p class="entity-line">Packed by <span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Alexandria Montgomery-Featherstone</span></button><span class="entity-details" popover="manual"><strong>Alexandria Montgomery-Featherstone</strong></span></span></p><span class="caption">A button, only while its name is cut: hover, focus, or tap shows the whole name</span></div>
+      <div class="state" data-long-name><p class="entity-line">For <span class="entity-wrap" data-live-entity><a class="entity" href="#entity-page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Wholesale and catering order tracking<span class="sr-only"> (app)</span></span></a><span class="entity-details" popover="manual"><strong>Wholesale and catering order tracking</strong></span></span></p><span class="caption">A link: hover or focus shows the whole name, and a press opens its page, which has it too: <span id="entity-page">Wholesale and catering order tracking</span></span></div>
     </div></div>
   </section>
 
@@ -3450,12 +3490,15 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
   document.querySelectorAll('.overflow').forEach(overflowMenu);
 
   // Entity badge: its details open on a resting pointer, keyboard focus, or a press, and focus stays on the badge.
+  // A press on a badge that is a link opens its page instead.
   document.querySelectorAll('[data-live-entity]').forEach((wrap) => {
-    const badge = wrap.querySelector('button');
+    const badge = wrap.querySelector('.entity');
+    const isLink = badge.matches('a');
     const details = wrap.querySelector('.entity-details');
     const isOpen = () => details.matches(':popover-open');
     let timer;
     let pressed = false;
+    let openedAt = 0;
     const place = () => {
       const at = badge.getBoundingClientRect();
       const box = details.getBoundingClientRect();
@@ -3475,8 +3518,9 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       clearTimeout(timer);
       if (!on) pressed = false;
       if (on === isOpen()) return;
+      if (on) openedAt = performance.now();
       details.togglePopover(on);
-      badge.setAttribute('aria-expanded', String(on));
+      if (!isLink) badge.setAttribute('aria-expanded', String(on));
       const listen = on ? 'addEventListener' : 'removeEventListener';
       window[listen]('keydown', escape, true);
       window[listen]('scroll', place, true);
@@ -3496,7 +3540,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     });
     badge.addEventListener('focus', () => { if (badge.matches(':focus-visible')) show(true); });
     badge.addEventListener('blur', () => show(false));
-    badge.addEventListener('click', (e) => {
+    if (!isLink) badge.addEventListener('click', (e) => {
       // A click on details that the pointer already opened keeps them; the next one closes them. Enter and Space toggle.
       const keeps = e.detail > 0 && !pressed && wrap.matches(':hover');
       const on = !isOpen() || keeps;
@@ -3504,8 +3548,12 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       pressed = on;
     });
     document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) show(false); });
-    // A badge that scrolls out of view takes its details with it.
-    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) show(false); }).observe(badge);
+    // A badge that scrolls out of view takes its details with it. A report from before they opened can arrive late:
+    // Tab may have brought the badge into view since.
+    new IntersectionObserver((reports) => {
+      const last = reports.at(-1);
+      if (!last.isIntersecting && last.time > openedAt) show(false);
+    }).observe(badge);
   });
 
   // Hover toolbar: one Tab stop (a roving tabindex). Left and Right Arrow move between its buttons, and Home and
