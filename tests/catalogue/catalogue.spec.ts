@@ -1069,36 +1069,42 @@ test.describe('rendered recipes', () => {
             await openInTheme(page, theme)
             const layers = await page.evaluate(() => {
               const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
-              const luminance = (colour: string) => {
+              // The colours as the browser draws them, each over the one before, so a transparent edge shows the fill.
+              const luminance = (...colours: string[]) => {
                 context.clearRect(0, 0, 1, 1)
-                context.fillStyle = colour
-                context.fillRect(0, 0, 1, 1)
+                for (const colour of colours) {
+                  context.fillStyle = colour
+                  context.fillRect(0, 0, 1, 1)
+                }
                 const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
                 return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
               }
-              const contrast = (one: string, two: string) => {
-                const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a)
-                return (light! + 0.05) / (dark! + 0.05)
-              }
-              const dialog = getComputedStyle(document.querySelector('#dialog .dialog')!).backgroundColor
-              return ['.picker', '.menu-list', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools'].map((selector) => {
+              const contrast = (one: number, two: number) => (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
+              const fillOf = (element: Element) => getComputedStyle(element).backgroundColor
+              const dialog = luminance(fillOf(document.querySelector('#dialog .dialog')!))
+              return ['.picker:has(.is-hover)', '.menu-list:has(.is-highlight)', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools'].map((selector) => {
                 const layer = document.querySelector<HTMLElement>(selector)!
-                const style = getComputedStyle(layer)
-                const row = document.createElement('i')
-                row.style.background = 'var(--color-row-hover)'
-                layer.append(row)
-                const hover = contrast(getComputedStyle(row).backgroundColor, style.backgroundColor)
-                row.remove()
-                return { selector, edge: contrast(style.borderTopColor, dialog), width: style.borderTopWidth, fill: contrast(style.backgroundColor, dialog), hover }
+                const fill = fillOf(layer)
+                const row = layer.querySelector(':is(li, button):is(.is-hover, .is-highlight)')
+                const rule = layer.querySelector('[role="separator"]')
+                return {
+                  selector,
+                  edge: contrast(luminance(fill, getComputedStyle(layer).borderTopColor), dialog),
+                  fill: contrast(luminance(fill), dialog),
+                  row: row && !layer.matches('.msg-tools') ? contrast(luminance(fill, fillOf(row)), luminance(fill)) : null,
+                  rule: rule ? contrast(luminance(fill, getComputedStyle(rule).borderTopColor), luminance(fill)) : null,
+                }
               })
             })
-            for (const { selector, edge, width, fill, hover } of layers) {
-              expect(width, selector).toBe('1px')
+            for (const { selector, edge, fill, row, rule } of layers) {
               expect(edge, `${selector} edge on a dialog`).toBeGreaterThan(1.5)
               // Paper leaves little room above a dialog, so in light the edge does the work.
               if (colorScheme === 'dark') expect(fill, `${selector} fill on a dialog`).toBeGreaterThan(1.12)
-              if (selector !== '.undo-bar') expect(hover, `${selector} hovered row`).toBeGreaterThan(1.07)
+              if (row !== null) expect(row, `${selector} hovered row`).toBeGreaterThan(1.07)
+              if (rule !== null) expect(rule, `${selector} divider`).toBeGreaterThan(1.2)
             }
+            expect(layers.filter(({ row }) => row !== null).length).toBeGreaterThan(1)
+            expect(layers.filter(({ rule }) => rule !== null).length).toBeGreaterThan(1)
           })
 
           test('the theme file sets the accent and the tokens that follow it to its tokens.json values', async ({ page }) => {

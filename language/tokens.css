@@ -49,7 +49,7 @@
   --color-surface: #e9ebed;
   --color-surface-raised: #fbfbfc;
   /* Floating layers: menus, popovers, and pickers. They open over panels and dialogs, which are raised, so they take their own
-     fill and a real edge. Dark shadows barely show. A layer sets --color-row-hover and --color-surface-muted to its hover fill. */
+     fill and a real edge. Dark shadows barely show. */
   --color-surface-floating: color-mix(in srgb, var(--color-surface-raised) 50%, white);
   --color-floating-edge: color-mix(in srgb, var(--color-text) 28%, var(--color-surface-raised));
   --color-floating-hover: color-mix(in srgb, var(--color-text) 10%, var(--color-surface-raised));
