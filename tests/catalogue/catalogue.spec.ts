@@ -320,7 +320,7 @@ test.describe('desktop', () => {
     // The tokens.css base scrolls the page smoothly under normal motion. The resize
     // fires after the hash change, which measures the jump again, and before the scroll arrives.
     // The viewport is tall enough that the page bottom clamps the jump, below the target's own landing.
-    await page.setViewportSize({ width: 1280, height: 2700 })
+    await page.setViewportSize({ width: 1280, height: 2800 })
     await page.goto(url)
     const startY = await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -338,7 +338,7 @@ test.describe('desktop', () => {
   test('many small resizes during a jump do not move its landing', async ({ page }) => {
     // Each 1px resize is within the tolerance alone. Measuring the landing again on each one would let it drift
     // 40px, and the jump would then hold the row after the reader scrolls away.
-    await page.setViewportSize({ width: 1280, height: 2700 })
+    await page.setViewportSize({ width: 1280, height: 2800 })
     await page.goto(url)
     await page.evaluate(async () => {
       const hashed = new Promise((done) => addEventListener('hashchange', done, { once: true }))
@@ -347,7 +347,7 @@ test.describe('desktop', () => {
     })
     // A frame between resizes delivers each one as its own resize event; without it they coalesce into one.
     for (let shrink = 1; shrink <= 40; shrink++) {
-      await page.setViewportSize({ width: 1280, height: 2700 - shrink })
+      await page.setViewportSize({ width: 1280, height: 2800 - shrink })
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
     }
     const settled = () => page.evaluate(async () => {
@@ -965,11 +965,11 @@ const shapeRoles: Record<string, string[]> = {
   '--radius-pill': ['.stat-change', '.switch-track', '.toggle-track', '.switch-track::after', '.toggle-track::after', '.progress', '.score .pips i', '.badge', '.navlist a[aria-current="location"]::before', '.segmented[data-icon-only]'],
   '--radius-inline': ['.tab', '.navlist a:not(.projects .navlist a)', '.crumbs a', '.site-name', '.rows [role="option"]', '.rows > li', '.table tbody th[scope="row"]::before', '.table tbody .table-group th', '.msg', '.avatar:not(.account-trigger > .avatar)', ':is(.tool, .answered) > summary', '.account-trigger', '.app-identity > .mark', '.row-tile', '.task-open'],
   // Small marks inside text or a row: the checkbox, the keyboard key, and a mention.
-  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.stat-readout', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
+  '--radius-mark': ['.check input:not([type="radio"])', '.key', '.mention', '.entity', '.stat-readout', '.row-check', '.msg-body :not(pre) > code', '.msg-body :is(li, li > p:first-child) > input[type="checkbox"]:first-child'],
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.multiselect', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1422,6 +1422,102 @@ test.describe('live record fields', () => {
 
 // The code block is a frame that holds the header, with the source in a panel --space-1 inside it on the
 // other sides. A live example's source is flush with its frame and is left out.
+test.describe('entity badge', () => {
+  const live = (page: Page) => page.locator('#entity-badge [data-live-entity]').first()
+
+  test('its details open on a resting pointer, stay while the pointer is on them, and close after it leaves', async ({ page }) => {
+    await page.goto(`${url}#entity-badge`)
+    const details = live(page).locator('.entity-details')
+    await live(page).locator('button').hover()
+    await expect(details).toBeVisible()
+    await details.hover()
+    await page.waitForTimeout(400)
+    await expect(details).toBeVisible()
+    await page.mouse.move(2, 2)
+    await expect(details).toBeHidden()
+  })
+
+  test('they open on keyboard focus, keep focus on the badge, and close on Escape and on leaving', async ({ page }) => {
+    await page.goto(url)
+    const badge = live(page).locator('button')
+    const details = live(page).locator('.entity-details')
+    await page.locator('#entity-badge .copy-link').focus()
+    await page.keyboard.press('Tab')
+    await expect(badge).toBeFocused()
+    await expect(badge).toHaveAttribute('aria-expanded', 'true')
+    await expect(details).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(details).toBeHidden()
+    await expect(badge).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(details).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(details).toBeHidden()
+  })
+
+  test('the badge alone names the agent and whom it acts for, in a button and in a row that is one link', async ({ page }) => {
+    await page.goto(url)
+    await expect(live(page).getByRole('button')).toHaveAccessibleName('Agent (Claude Code, on behalf of Sam Lee)')
+    await expect(page.locator('#entity-badge .rows .entity').first()).toHaveText('Agent (Claude Code, on behalf of Sam Lee)')
+    await expect(page.locator('#entity-badge .rows :is(a, button).entity')).toHaveCount(0)
+  })
+
+  test('who and when share a line, and a name too long for it wraps inside the badge', async ({ page }) => {
+    await page.goto(url)
+    for (const width of [1280, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 })
+      const lines = await page.locator('#entity-badge .entity-line:has(time)').evaluateAll((items) => items.map((line) => {
+        const [badge, time] = [line.querySelector('.entity')!, line.querySelector('time')!].map((part) => part.getBoundingClientRect())
+        return Math.abs((badge.top + badge.bottom) - (time.top + time.bottom)) / 2
+      }))
+      expect(lines).toHaveLength(2)
+      for (const apart of lines) expect(apart).toBeLessThan(4)
+      const cut = await page.locator('#entity-badge .entity-name').evaluateAll((names) => names.filter((name) => name.getBoundingClientRect().right > name.closest('.state')!.getBoundingClientRect().right + 0.5 || getComputedStyle(name).textOverflow === 'ellipsis').length)
+      expect(cut).toBe(0)
+    }
+  })
+
+  test('a tap opens the details, a tap outside closes them, and two lines of taps never overlap', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 800 }, hasTouch: true })
+    const page = await context.newPage()
+    await page.goto(`${url}#entity-badge`)
+    const details = live(page).locator('.entity-details')
+    await live(page).locator('button').tap()
+    await expect(details).toBeVisible()
+    await page.waitForTimeout(400)
+    await expect(details).toBeVisible()
+    await page.locator('#entity-badge .purpose').tap()
+    await expect(details).toBeHidden()
+    const taps = await page.locator('#entity-badge .entity-line a.entity').evaluateAll((links) => links.map((link) => {
+      const { top, bottom } = link.getBoundingClientRect()
+      const inset = parseFloat(getComputedStyle(link, '::after').top)
+      return { top: top + 1 + inset, bottom: bottom - 1 - inset }
+    }))
+    expect(taps.every(({ top, bottom }) => bottom - top >= 24)).toBe(true)
+    const [app, client] = taps
+    expect(client.top).toBeGreaterThan(app.top)
+    expect(client.top).toBeGreaterThanOrEqual(app.bottom - 0.5)
+    await context.close()
+  })
+
+  test('in forced colors the icon takes the name’s colour and the badge keeps an edge', async ({ browser }) => {
+    const context = await browser.newContext({ forcedColors: 'active' })
+    const page = await context.newPage()
+    await page.goto(url)
+    const badges = await page.locator('#entity-badge .entity').evaluateAll((items) => items.map((item) => ({
+      name: getComputedStyle(item.querySelector('.entity-name')!).color,
+      icon: getComputedStyle(item.querySelector('.icon')!).color,
+      edge: getComputedStyle(item).borderTopColor,
+      canvas: getComputedStyle(document.body).backgroundColor,
+    })))
+    for (const { name, icon, edge, canvas } of badges) {
+      expect(icon).toBe(name)
+      expect(edge).not.toBe(canvas)
+    }
+    await context.close()
+  })
+})
+
 test('the code block source panel is 4px inside its frame, with concentric corners', async ({ page }) => {
   await page.goto(url)
   const blocks = await page.locator('.code:not(.example > .code)').evaluateAll((frames) => frames.map((frame) => {
