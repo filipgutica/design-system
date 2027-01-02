@@ -1476,14 +1476,16 @@ test.describe('app search', () => {
   })
 
   test('the field stays still as results come and go, and on a phone the dialog starts at the top edge', async ({ page }) => {
-    for (const [width, top] of [[1280, 96], [390, 0]]) {
-      await page.setViewportSize({ width, height: 800 })
+    for (const [width, height, top] of [[1280, 800, 96], [390, 800, 0], [390, 390, 0]]) {
+      await page.setViewportSize({ width, height })
       await page.goto(url)
       await page.locator('#app-search button.search').click()
       const input = live(page).getByRole('searchbox')
       const before = (await input.boundingBox())!.y
       await input.fill('garden')
       await expect(live(page).locator('a:visible')).toHaveCount(3)
+      for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowDown')
+      await expect(live(page).getByRole('link', { name: 'Garden plan.pdf' })).toBeInViewport({ ratio: 1 })
       expect((await input.boundingBox())!.y).toBe(before)
       expect((await live(page).boundingBox())!.y).toBeCloseTo(top, 0)
     }

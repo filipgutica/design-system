@@ -593,14 +593,14 @@ Layer: Core.
 
 - **Anatomy.** One search for every kind of record in an application. It has a trigger on every page and one dialog.
 - **Trigger.** On a wide screen, a button that looks like a [search field](#text-input-and-textarea), above the page's content: a 16px magnifier, what it finds, such as "Search projects and people", and a [keyboard key](#keyboard-key) hint, "Ctrl K", or "⌘K" on a Mac. It is at most 24rem wide. At tablet width (`max-width: 800px`) the [app bar](#app-bar)'s one action, a magnifier, takes its place.
-- **Dialog.** A [dialog](#dialog) titled "Search", with its top edge 12% of the window's height from the top, so the field stays still while the results change. Its header also holds the field, an `<input type="search">` with a leading magnifier, and a status line in `--text-sm` `--color-muted`. The body holds one list of results and scrolls under them. At `max-width: 640px` the dialog sits at the top edge at full width, with its lower corners rounded, and not at the bottom as other dialogs do, so the on-screen keyboard leaves the field and the first results in view.
-- **Results.** Each kind has a heading, such as "Projects", in `--text-xs` medium weight and `--color-muted`, above its results. A result is an entity [list row](#list-row) without a status or a chevron: the kind's [icon](DESIGN.md#minimal-by-default), the name, and one detail that tells it from others with a similar name. It is a link to the thing's page. Results come from memory or from an API, and show only for the words in the field: an answer that arrives for earlier words is dropped.
+- **Dialog.** A [dialog](#dialog) titled "Search", with its top edge 12% of the window's height from the top, so the field stays still while the results change. Its header also holds the field, an `<input type="search">` with a leading magnifier, and a status line in `--text-sm` `--color-muted`. The body holds one list of results and scrolls under them, in a short window too, so the field stays in view. At `max-width: 640px` the dialog sits at the top edge at full width, with its lower corners rounded, and not at the bottom as other dialogs do, so the on-screen keyboard leaves the field and the first results in view.
+- **Results.** Each kind has a heading, such as "Projects", in `--text-xs` medium weight and `--color-muted`, above its results. A result is an entity [list row](#list-row) without a status or a chevron: the kind's [icon](DESIGN.md#minimal-by-default), the name, and one detail that tells it from others with a similar name. It is a link to the thing's page. Results come from memory or from an API. While an answer loads, the last results stay in view but do not open. An answer that arrives late, for words no longer in the field, is dropped.
 - **States.** The trigger has rest and focus-visible, the focus ring. A result has the list row's hover and focus-visible. The status line says which state the search is in:
 
   | State | Status line | List |
   | --- | --- | --- |
   | Nothing typed | Empty | None |
-  | Loading | "Searching…" | The last results stay in view, but none of them opens |
+  | Loading | "Searching…" | The last results, which do not open |
   | Found | The number: "4 results" | The results |
   | Nothing found | "No results for" and the words | None |
   | Failed | What happened, and a text-button Retry | None |
