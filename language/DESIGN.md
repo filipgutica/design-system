@@ -397,7 +397,7 @@ A phone or a side panel has no room for columns, so there a record reads as word
 | Slot | What goes in it | How it looks |
 | --- | --- | --- |
 | `name` | What the record is called. Every row has one. | The row's heading, in `--text-lg` semibold. It wraps, and is never cut |
-| `end` | The record's state or, in a list of changes, the one figure each row is about, such as "+120" | At the end of the name's line, in `--text-md`. An exception is a [badge](components.md#badge), and the usual state is plain `--color-muted` text |
+| `end` | The record's state or, in a list of changes, the one figure each row is about, such as "+120" | At the end of the name's line, in `--text-md`. Where the name's longest word leaves no room, it goes to the next line, still at the end. An exception is a [badge](components.md#badge), and the usual state is plain `--color-muted` text |
 | `action` | The row's [overflow menu](components.md#overflow-menu) | After `end`, on the same line |
 | `main` | The one thing people look for next, such as a place or a customer | A line of its own, in `--text-md` `--color-text` |
 | `quiet` | What tells two records apart, in four short phrases at most | One run of phrases with commas between them, in `--text-sm` `--color-muted` |

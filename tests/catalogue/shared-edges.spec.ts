@@ -38,7 +38,8 @@ for (const [name, width] of [['a wide screen', 1280], ['a phone', 375], ['a 320p
         const [name, owner] = [await row.locator('th').boundingBox(), await row.locator('td[data-label="Owner"]').boundingBox()]
         expect(owner!.y).toBeGreaterThanOrEqual(name!.y + name!.height)
         expect(await row.evaluate((el) => getComputedStyle(el).backgroundSize)).toBe('calc(100% - 16px) 1px')
-        // The empty State is out of view, and still a cell, so Owner stays the third.
+        // An empty State is out of view, and still a cell, so Owner stays the third.
+        await row.locator('td[data-label="State"]').evaluate((cell) => cell.replaceChildren())
         expect((await row.locator('td[data-label="State"]').boundingBox())!.height).toBe(1)
         await expect(page.getByRole('table', { name: 'Monitors', exact: true }).getByRole('row', { name: /API latency/ }).getByRole('cell').nth(1)).toHaveText('Robin')
         // One line under the row, and none under its values.

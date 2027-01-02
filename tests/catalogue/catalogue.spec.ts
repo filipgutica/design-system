@@ -1511,14 +1511,28 @@ test.describe('live record fields', () => {
     }
   })
 
-  test('a name longer than its row wraps, and its state goes below it', async ({ page }) => {
+  test('a name whose longest word leaves no room wraps, and its state goes to the next line, still at the end', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto(`${url}#table`)
     const row = page.getByRole('table', { name: 'Sites, narrow', includeHidden: true }).locator('tbody tr').nth(1)
     await row.locator('th a').evaluate((name) => { name.textContent = 'Warehousewithoutanyspaceinitsverylongname' })
-    const { overflow, name, state } = await row.evaluate((tr) => ({ overflow: tr.scrollWidth - tr.clientWidth, name: tr.querySelector('th')!.getBoundingClientRect().bottom, state: tr.querySelector('[data-row-slot="end"]')!.getBoundingClientRect().top }))
+    const { overflow, name, state, end } = await row.evaluate((tr) => {
+      const box = tr.querySelector('[data-row-slot="end"]')!.getBoundingClientRect()
+      return { overflow: tr.scrollWidth - tr.clientWidth, name: tr.querySelector('th')!.getBoundingClientRect().bottom, state: box.top, end: tr.getBoundingClientRect().right - parseFloat(getComputedStyle(tr).paddingInlineEnd) - box.right }
+    })
     expect(overflow).toBe(0)
     expect(state).toBeGreaterThanOrEqual(name)
+    expect(end).toBeCloseTo(0, 0)
+  })
+
+  test('at 320px the usual state is plain text, and a group heading is as wide as its rows', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`${url}#table`)
+    await expect(page.getByRole('table', { name: 'Monitors', exact: true }).getByRole('row', { name: /^API latency/ }).getByText('Passing')).toBeVisible()
+    const widths = await page.locator('#table .table-group').evaluateAll((groups) => groups.map((group) => [group.firstElementChild!.getBoundingClientRect().width, group.nextElementSibling!.getBoundingClientRect().width]))
+    for (const [heading, row] of widths) expect(heading).toBe(row)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(page.locator('#table .state.wide').first().getByText('Passing').first()).toBeHidden()
   })
 
   test('a narrow row keeps every value for a screen reader, once', async ({ page }) => {
@@ -1539,6 +1553,7 @@ test.describe('live record fields', () => {
     await expect(ship.getByRole('cell')).toHaveCount(6)
     await expect(ship).toHaveAccessibleName(/^Pump seal Aisle 1, bay 7 PS-0047 6 4 2 /)
     await expect(ship.getByRole('spinbutton', { name: 'Ship now, Pump seal' })).toHaveAccessibleDescription('4 of 6 ready')
+    await expect(page.locator('#ship-bolt')).toHaveAttribute('aria-valuenow', '1200')
     // The field has room for a large number.
     expect(await page.locator('#ship-bolt').evaluate((input) => input.scrollWidth - input.clientWidth)).toBe(0)
   })
