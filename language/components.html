@@ -23,6 +23,27 @@
    * no fill behind. The .is-hover rule beside it pins the same look for the specimen.
    */
 
+  /* ---------- Entity badge ---------- */
+  /* A thing the interface refers to: its kind's icon and its name, at the size of the text around it. The label sets
+     the baseline, and the icon is one line tall, so it stays on the first line of a name that wraps. */
+  .entity { position: relative; display: inline-flex; gap: 0.25em; max-width: 100%; margin: 0; padding: 0.0625rem 0.375em; border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-muted); color: var(--color-text); font: inherit; font-weight: var(--weight-medium); line-height: 1.25; text-align: start; text-decoration: none; }
+  .entity > .icon { flex: none; width: 1em; height: 1lh; color: var(--color-muted); }
+  .entity > .entity-name { align-self: baseline; min-width: 0; overflow-wrap: anywhere; }
+  :is(a, button).entity { transition: background-color var(--duration-fast) var(--ease-out); }
+  [aria-current="true"] .entity { background: var(--color-surface-raised); }
+  :is(a, button).entity.is-hover, .entity[aria-expanded="true"] { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); }
+  @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface-muted)); } }
+  a.entity > .entity-name { text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 0.2em; }
+  a.entity.is-hover > .entity-name { text-decoration-color: currentColor; }
+  @media (hover: hover) { :is(a, button:not(:disabled)).entity:hover > .entity-name { text-decoration-color: currentColor; } }
+  .entity-wrap { display: inline-block; max-width: 100%; }
+  /* A popover draws in the top layer, so a table or a panel that scrolls never cuts it. The script places it. */
+  .entity-details { position: fixed; inset: auto; width: max-content; max-width: min(18rem, 100vw - 2 * var(--space-2)); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-muted); font-size: var(--text-sm); }
+  .entity-details > strong { display: block; color: var(--color-text); font-weight: var(--weight-medium); }
+  .entity-line { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+  /* The pinned open state takes its own room, so it never leaves the page. */
+  .entity-open > .entity-details { display: block; position: static; max-width: min(18rem, 100%); margin-top: var(--space-1); }
+
   /* ---------- Shared recipes ---------- */
   .icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1091,7 +1112,7 @@
   /* One ring for every role: --focus-width of --color-focus (the accent) with a --focus-offset gap and no
      glow, over the control's own raise or sink. The tokens.css base draws it on links; these rules pin
      it and move it to the visible part of composite controls. */
-  :is(.btn, .quiet-action, .check input, .segmented button, .toggle, .crumbs a, .chip, .tool > summary, a.stat):is(:focus-visible, .is-focus),
+  :is(.btn, .quiet-action, .check input, .segmented button, .toggle, .crumbs a, .chip, .tool > summary, a.stat, .entity):is(:focus-visible, .is-focus),
   :is(.dialog, .drawer, .slideout):focus-visible,
   .switch:is(:focus-visible, .is-focus) .switch-track,
   .radio-card:has(input:is(:focus-visible, .is-focus)) { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
@@ -1126,6 +1147,7 @@
     .check input[type="radio"]:checked { background: HighlightText; }
     /* An SVG keeps the colour it sets, so the preview takes the system text colour. */
     .radio-card .choice-preview { color: CanvasText; }
+    .entity > .icon { color: inherit; }
     .radio-card input:checked { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
     .segmented button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; }
     .segmented button[aria-pressed="true"]::before { forced-color-adjust: none; background: Highlight; }
@@ -1325,6 +1347,9 @@
     .wrap-toggle { width: var(--control-touch); }
     .close, .copy, .full, .projects > summary, .page-head .strip a, .wrap-toggle { min-height: var(--control-touch); }
     .chip { min-height: var(--control-touch); }
+    /* Inside a sentence: a 28px tap area, with a margin that keeps the next line's clear of it. */
+    :is(a, button).entity { margin-block: var(--space-1); }
+    :is(a, button).entity::after { content: ""; position: absolute; inset: calc(var(--space-1) * -1 - 1px) -1px; }
     /* The thread frame stacks the pane below the channel; conversation.css hides the toolbar and the handle. */
     .thread-demo { grid-template-columns: minmax(0, 1fr); }
     .crumbs a { min-height: var(--control-touch); }
@@ -1385,6 +1410,9 @@
   <symbol id="i-tick" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></symbol>
   <symbol id="i-expand" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></symbol>
   <symbol id="i-list" viewBox="0 0 16 16"><path d="M5.5 4.5h8M5.5 8h8M5.5 11.5h8M2.5 4.5h.01M2.5 8h.01M2.5 11.5h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.5a5.25 5.25 0 0 1 10.5 0"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="7.5" rx="1.5"/><path d="M8 5.5v-3H6M1.25 9.25H3M13 9.25h1.75M6.25 8.5v1.5M9.75 8.5v1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 16 16"><path d="M3.5 13.5v-10a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10M2 13.5h12M6 5.5h.5M9.5 5.5h.5M6 8h.5M9.5 8h.5M7 13.5v-2.5h2v2.5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></symbol>
   <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.8 9.2a2.5 2.5 0 0 0 3.5 0l2.2-2.2a2.5 2.5 0 0 0-3.5-3.5l-.8.8M9.2 6.8a2.5 2.5 0 0 0-3.5 0L3.5 9a2.5 2.5 0 0 0 3.5 3.5l.8-.8"/></symbol>
   <symbol id="i-sign-out" viewBox="0 0 16 16"><path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13.5 8H6"/></symbol>
@@ -1457,7 +1485,7 @@
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-data-display">
       <span class="group-label" id="rail-data-display">Data display</span>
-      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#table" data-terms="table data display records compared by the same fields, one row each. grid columns rows sort list data">Table</a></li><li><a href="#stat-card" data-terms="stat card data display a headline count with its label and context, and an optional sparkline. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat card</a></li><li><a href="#sparkline" data-terms="sparkline data display a small drawing of a count over time, inside a stat card. trend line bars">Sparkline</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li></ul>
+      <ul><li><a href="#description-list" data-terms="description list data display the details of one record as term and value pairs. dl key value details properties">Description list</a></li><li><a href="#table" data-terms="table data display records compared by the same fields, one row each. grid columns rows sort list data">Table</a></li><li><a href="#stat-card" data-terms="stat card data display a headline count with its label and context, and an optional sparkline. kpi metric number summary dashboard analytics chart sparkline trend graph comparison">Stat card</a></li><li><a href="#sparkline" data-terms="sparkline data display a small drawing of a count over time, inside a stat card. trend line bars">Sparkline</a></li><li><a href="#list-row" data-terms="list row data display one line per item in a list to scan, such as todos or work items. todo work item rows ellipsis">List row</a></li><li><a href="#entity-badge" data-terms="entity badge data display a person, an agent, an app, or a client that a line refers to. user avatar author object reference token hover card popover">Entity badge</a></li></ul>
     </div>
     <div class="navlist" role="group" aria-labelledby="rail-navigation">
       <span class="group-label" id="rail-navigation">Navigation</span>
@@ -1505,7 +1533,7 @@
       <div><h3><a href="#group-inputs">Inputs</a></h3><ul><li><a href="#text-input-and-textarea">Text input and textarea</a><span>Type a short value or a longer note.</span></li><li><a href="#select">Select</a><span>Choose from a longer list.</span></li><li><a href="#combobox">Combobox</a><span>Choose one value from a long list by typing to filter it.</span></li><li><a href="#multiselect">Multiselect</a><span>Choose several values, each shown as a badge in the field.</span></li><li><a href="#number-field">Number field</a><span>Enter an exact amount, with steps and a unit.</span></li><li><a href="#field-wrapper">Field wrapper</a><span>Label, description, and error text around a field.</span></li><li><a href="#slider">Slider</a><span>Set a value in a range.</span></li></ul></div>
       <div><h3><a href="#group-feedback">Feedback and status</a></h3><ul><li><a href="#progress">Progress</a><span>Show how far a task has got.</span></li><li><a href="#score">Score</a><span>Show a value out of a maximum.</span></li><li><a href="#badge">Badge</a><span>A short status label.</span></li><li><a href="#alert">Alert</a><span>A real caveat or status message in the page.</span></li></ul></div>
       <div><h3><a href="#group-containers">Containers and overlays</a></h3><ul><li><a href="#surface-and-card">Surface and card</a><span>Panels and cards for parallel, comparable content.</span></li><li><a href="#figure">Figure</a><span>An image or diagram with a caption.</span></li><li><a href="#dialog">Dialog</a><span>A modal task that needs an answer before the page continues.</span></li><li><a href="#drawer">Drawer</a><span>Navigation in a panel from the leading edge, such as phone navigation.</span></li><li><a href="#slideout">Slideout</a><span>A modal panel from an edge for filters and secondary detail.</span></li><li><a href="#account-panel">Account panel</a><span>Who is signed in, the theme, and Sign out, in a small panel at the foot of the sidebar.</span></li></ul></div>
-      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#table">Table</a><span>Records compared by the same fields, one row each.</span></li><li><a href="#stat-card">Stat card</a><span>A headline count with its label and context, and an optional sparkline.</span></li><li><a href="#sparkline">Sparkline</a><span>A small drawing of a count over time, inside a stat card.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li></ul></div>
+      <div><h3><a href="#group-data-display">Data display</a></h3><ul><li><a href="#description-list">Description list</a><span>The details of one record as term and value pairs.</span></li><li><a href="#table">Table</a><span>Records compared by the same fields, one row each.</span></li><li><a href="#stat-card">Stat card</a><span>A headline count with its label and context, and an optional sparkline.</span></li><li><a href="#sparkline">Sparkline</a><span>A small drawing of a count over time, inside a stat card.</span></li><li><a href="#list-row">List row</a><span>One line per item in a list to scan, such as todos or work items.</span></li><li><a href="#entity-badge">Entity badge</a><span>A person, an agent, an app, or a client that a line refers to.</span></li></ul></div>
       <div><h3><a href="#group-navigation">Navigation</a></h3><ul><li><a href="#navigation-list">Navigation list</a><span>Rows of links with current page and current location.</span></li><li><a href="#section-rail">Section rail</a><span>A sticky list of sections that moves into a drawer on phones.</span></li><li><a href="#find-field">Find field</a><span>Filter a navigation list as you type.</span></li><li><a href="#breadcrumbs">Breadcrumbs</a><span>The path from the site to this page.</span></li><li><a href="#pager">Pager</a><span>Previous and next pages in a sequence.</span></li><li><a href="#tabs">Tabs</a><span>Switch panels about one object, without leaving the page.</span></li><li><a href="#skip-link">Skip link</a><span>Jump past the header to the content.</span></li><li><a href="#keyboard-key">Keyboard key</a><span>Show a key or shortcut in text.</span></li><li><a href="#app-sidebar">App sidebar</a><span>An application’s pages, beside the work, which fold to a rail of icons.</span></li><li><a href="#app-bar">App bar</a><span>The view’s name and the menu at tablet width, in place of the sidebar.</span></li></ul></div>
       <div><h3><a href="#group-conversation">Conversation</a></h3><ul><li><a href="#message-row">Message row</a><span>One message: avatar, author, time, and body, with no bubble.</span></li><li><a href="#message-group">Message group</a><span>Consecutive messages by one author under one avatar.</span></li><li><a href="#assistant-conversation">Assistant conversation</a><span>One person and an assistant: the reader’s own turns at the end, and the replies flat.</span></li><li><a href="#message-body">Message body</a><span>A message’s Markdown, drawn as text: lists, code, quotes, links, and tables.</span></li><li><a href="#answer-actions">Answer actions</a><span>Yes, No, and Reply under a question that waits for the reader.</span></li><li><a href="#hover-toolbar">Hover toolbar</a><span>Quick actions on a message, shown on hover or focus.</span></li><li><a href="#thread-panel">Thread panel</a><span>A resizable side pane with a message and its replies.</span></li><li><a href="#side-panel">Side panel</a><span>One file or record, open beside the page.</span></li><li><a href="#composer">Composer</a><span>One growing field with an inline send button, and formatting buttons while you write.</span></li><li><a href="#tool-call-disclosure">Tool-call disclosure</a><span>A collapsed one-line summary of tool output or a handoff note.</span></li><li><a href="#link-card">Link card</a><span>A file or a record in a message, as one link.</span></li><li><a href="#mention">Mention</a><span>An inline @name in a message.</span></li></ul></div>
       <div><h3><a href="#group-tasks">Tasks</a></h3><ul><li><a href="#task-row">Task row</a><span>One task to complete or edit, each with its own target.</span></li><li><a href="#task-entry">Task entry</a><span>Add several tasks in a row without losing the keyboard or the draft.</span></li><li><a href="#due-presets">Due presets</a><span>Pick a due time in one tap, with the exact moment in view.</span></li><li><a href="#undo-bar">Undo bar</a><span>Take back an action that is already saved.</span></li></ul></div>
@@ -1917,7 +1945,7 @@
   <section class="component" id="badge" data-layer="Core" aria-labelledby="badge-title">
     <header><h3 id="badge-title">Badge</h3><span class="badge">Core</span><a href="components.md#badge">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="badge" aria-label="Copy link to Badge" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
     <p class="purpose">A short status label.</p>
-    <dl class="guidance"><dt>Do</dt><dd>A one- or two-word status or category on an item, such as “Healthy” or “Beta”, with a status tone only when it is a status.</dd><dt>Don’t</dt><dd>A badge that repeats the title, or a status or category badge on every row with the same value. Badge the exceptions; an identity mark, such as the Agent badge on each agent’s message group, is the one badge that repeats. An icon beside a badge that says the same.</dd></dl>
+    <dl class="guidance"><dt>Do</dt><dd>A one- or two-word status or category on an item, such as “Healthy” or “Beta”, with a status tone only when it is a status.</dd><dt>Don’t</dt><dd>A badge that repeats the title, or a status or category badge on every row with the same value. Badge the exceptions; an identity mark, such as the Agent badge on each agent’s message group, is the one badge that repeats. An icon beside a badge that says the same. A badge that names a person, an app, or another thing, which is an entity badge.</dd></dl>
     <div class="row"><h4>Tones</h4><div class="states">
       <div class="state"><span class="badge">No data</span><span class="caption">Neutral</span></div>
       <div class="state"><span class="badge success">Healthy</span><span class="caption">Success</span></div>
@@ -2109,6 +2137,27 @@
       <div class="state wide" inert><ul class="rows" aria-label="Guidance records"><li><a class="row-text wrap" href="#list-row">Keep approval prompts rare: run read-only checks inside the sandbox, and give the user the command instead of retrying outside it.</a><span class="row-meta">14 uses · 3 machines</span></li></ul><span class="caption">Wrap: a sentence shows two lines before it ends</span></div>
       <div class="state wide" inert><ul class="rows" aria-label="Nightly changes"><li><span class="row-text"><strong>Merged</strong> two records about approval prompts into one</span><button class="btn ghost" type="button" data-size="sm" aria-label="Undo the merge">Undo</button></li></ul><span class="caption">With one control at the end</span></div>
       <div class="state wide" inert><ul class="rows" aria-label="Apps"><li><span class="row-lead"><span class="row-tile"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="row-main"><a class="row-text wrap" href="#list-row">Order tracking</a><span class="row-note">The client picks the order statuses</span></span></span><span class="row-end"><span class="badge">In development</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ul><span class="caption">Entity row: what it is, its name, what is next, and its status</span></div>
+    </div></div>
+  </section>
+  <section class="component" id="entity-badge" data-layer="Core" data-states="hover focus" aria-labelledby="entity-badge-title">
+    <header><h3 id="entity-badge-title">Entity badge</h3><span class="badge">Core</span><a href="components.md#entity-badge">Spec</a><button class="quiet-action copy-link" type="button" data-copy-link="entity-badge" aria-label="Copy link to Entity badge" title="Copy link"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button></header>
+    <p class="purpose">A person, an agent, an app, or a client that a line refers to.</p>
+    <dl class="guidance"><dt>Do</dt><dd>Name who or what did something, or what something belongs to: “Added by”, the badge, then the time, on one line and with no comma after the badge. It may repeat on every row, as an author column does, because it is a value and not a status. In a table, use it in a column that mixes kinds, such as people and agents.</dd><dt>Don’t</dt><dd>A badge where plain text already says what the thing is: a page’s title, a breadcrumb, a column that holds one kind, a form’s values, or running prose about the thing. A list of things to open, which are entity rows, an <code>@name</code> in a message, which is a mention, or a status, which is a badge. Two badges for one doer, such as an agent’s and its person’s. Details that the reader needs in order to act: those stay in view.</dd></dl>
+    <div class="row"><h4>Live</h4><div class="states">
+      <div class="state wide"><p class="entity-line">Added by <span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">An agent: hover, focus, or tap shows which one, and for whom</span></div>
+      <div class="state wide"><p class="entity-line">Added by <span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> <time>6:06 PM</time></p><span class="caption">A person: plain, with nothing more to show</span></div>
+      <div class="state wide"><p class="entity-line">A new question for <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Order tracking<span class="sr-only"> (app)</span></span></a> at <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg><span class="entity-name">Northwind Bakery<span class="sr-only"> (client)</span></span></a></p><span class="caption">An app and a client: each links to its page</span></div>
+    </div></div>
+    <div class="row"><h4>States</h4><div class="states">
+      <div class="state" inert><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span><span class="caption">Plain</span></div>
+      <div class="state" inert><span class="entity-wrap"><button class="entity is-hover" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Hover</span></div>
+      <div class="state" inert><span class="entity-wrap"><button class="entity is-focus" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Focus visible</span></div>
+      <div class="state" inert><span class="entity-wrap entity-open"><button class="entity" type="button" aria-expanded="true"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details"><strong>Claude Code</strong>On behalf of Sam Lee</span></span><span class="caption">Open</span></div>
+    </div></div>
+    <div class="row"><h4>In a row and a table</h4><div class="states">
+      <div class="state wide" inert><ul class="rows" aria-label="Changes, with badges"><li><a class="row-text" href="#entity-badge">Two questions answered</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></span> 6:06 PM</span></li><li><a class="row-text" href="#entity-badge">Pickup hours changed</a><span class="row-meta"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span> 4:12 PM</span></li></ul><span class="caption">A row that is one link: every badge is plain</span></div>
+      <div class="state wide"><div class="table-scroll"><table class="table" role="table" aria-label="Files"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">File</th><th role="columnheader" scope="col">Added by</th></tr></thead><tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Menu prices.csv</th><td role="cell" data-label="Added by"><span class="entity-wrap" data-live-entity><button class="entity" type="button" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg><span class="entity-name">Agent<span class="sr-only"> (Claude Code, on behalf of Sam Lee)</span></span></button><span class="entity-details" popover="manual"><strong>Claude Code</strong>On behalf of Sam Lee</span></span></td></tr><tr role="row"><th role="rowheader" scope="row">Opening hours.pdf</th><td role="cell" data-label="Added by"><span class="entity"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="entity-name">Sam Lee</span></span></td></tr></tbody></table></div><span class="caption">A column that mixes people and agents</span></div>
+      <div class="state" inert><p class="entity-line">For <a class="entity" href="#entity-badge"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="entity-name">Wholesale and catering order tracking with delivery routes<span class="sr-only"> (app)</span></span></a></p><span class="caption">A long name wraps, with the icon on its first line</span></div>
     </div></div>
   </section>
 
@@ -2687,6 +2736,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       <tr data-for="table"><th scope="row"><a href="#table">Table</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="stat-card"><th scope="row"><a href="#stat-card">Stat card</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="list-row"><th scope="row"><a href="#list-row">List row</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
+      <tr data-for="entity-badge"><th scope="row"><a href="#entity-badge">Entity badge</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="navigation-list"><th scope="row"><a href="#navigation-list">Navigation list</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="tabs"><th scope="row"><a href="#tabs">Tabs</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
       <tr data-for="message-row"><th scope="row"><a href="#message-row">Message row</a></th><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span aria-hidden="true">●</span><span class="sr-only">Yes</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td><td><span class="none" aria-hidden="true">–</span><span class="sr-only">No</span></td></tr>
@@ -3307,6 +3357,65 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     return open;
   };
   document.querySelectorAll('.overflow').forEach(overflowMenu);
+
+  // Entity badge: its details open on a resting pointer, keyboard focus, or a press, and focus stays on the badge.
+  document.querySelectorAll('[data-live-entity]').forEach((wrap) => {
+    const badge = wrap.querySelector('button');
+    const details = wrap.querySelector('.entity-details');
+    const isOpen = () => details.matches(':popover-open');
+    let timer;
+    let pressed = false;
+    const place = () => {
+      const at = badge.getBoundingClientRect();
+      const box = details.getBoundingClientRect();
+      const start = getComputedStyle(badge).direction === 'rtl' ? at.right - box.width : at.left;
+      const above = at.bottom + 4 + box.height > innerHeight && at.top - 4 - box.height >= 0;
+      details.style.left = `${Math.max(8, Math.min(start, document.documentElement.clientWidth - 8 - box.width))}px`;
+      details.style.top = `${above ? at.top - 4 - box.height : at.bottom + 4}px`;
+    };
+    // Before the dialog or panel around the badge, which would close on the same Escape.
+    const escape = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      show(false);
+    };
+    const show = (on) => {
+      clearTimeout(timer);
+      if (!on) pressed = false;
+      if (on === isOpen()) return;
+      details.togglePopover(on);
+      badge.setAttribute('aria-expanded', String(on));
+      const listen = on ? 'addEventListener' : 'removeEventListener';
+      window[listen]('keydown', escape, true);
+      window[listen]('scroll', place, true);
+      window[listen]('resize', place);
+      if (on) place();
+    };
+    const later = (on, ms) => { clearTimeout(timer); timer = setTimeout(() => show(on), ms); };
+    wrap.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (isOpen()) clearTimeout(timer);
+      else later(true, 300);
+    });
+    wrap.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(timer);
+      if (!pressed && !badge.matches(':focus-visible')) later(false, 200);
+    });
+    badge.addEventListener('focus', () => { if (badge.matches(':focus-visible')) show(true); });
+    badge.addEventListener('blur', () => show(false));
+    badge.addEventListener('click', (e) => {
+      // A click on details that the pointer already opened keeps them; the next one closes them. Enter and Space toggle.
+      const keeps = e.detail > 0 && !pressed && wrap.matches(':hover');
+      const on = !isOpen() || keeps;
+      show(on);
+      pressed = on;
+    });
+    document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) show(false); });
+    // A badge that scrolls out of view takes its details with it.
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) show(false); }).observe(badge);
+  });
 
   // Hover toolbar: one Tab stop (a roving tabindex). Left and Right Arrow move between its buttons, and Home and
   // End go to the ends. Keys inside its open menu belong to the menu.

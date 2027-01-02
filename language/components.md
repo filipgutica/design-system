@@ -24,7 +24,7 @@ The sections follow the catalogue's purpose groups, in this order. Each componen
 | Inputs | Text input and textarea, select, combobox, multiselect, number field, field wrapper, slider |
 | Feedback and status | Progress, score, badge, alert |
 | Containers and overlays | Surface and card, figure, dialog, drawer, slideout, account panel |
-| Data display | Description list, table, stat card, sparkline, list row |
+| Data display | Description list, table, stat card, sparkline, list row, entity badge |
 | Navigation | Navigation list, section rail, find field, breadcrumbs, pager, tabs, skip link, keyboard key, app sidebar, app bar |
 | Conversation | Message row, message group, assistant conversation, message body, answer actions, hover toolbar, thread panel, side panel, composer, tool-call disclosure, link card, mention |
 | Tasks | Task row, task entry, due presets, undo bar |
@@ -305,7 +305,7 @@ Layer: Core.
 - **Tokens.** Neutral: `--color-surface-muted` fill, `--color-muted`, no dot. Status tones (success, warning, danger, info): the tone at 22% over `--color-surface-raised`, text of the tone mixed 75% with `--color-status-ink` in light and 85% in dark, and a leading 6px dot in `currentColor`.
 - **States.** None: a badge is static text. Its tone is a variant, not a state.
 - **Do.** A one- or two-word status or category on an item, such as "Healthy" or "Beta", with a status tone only when it is a status.
-- **Don't.** A badge that repeats the title, or a status or category badge on every row with the same value. Badge the exceptions; an identity mark, such as the Agent badge on each agent's message group, is the one badge that repeats. An icon beside a badge that says the same.
+- **Don't.** A badge that repeats the title, or a status or category badge on every row with the same value. Badge the exceptions; an identity mark, such as the Agent badge on each agent's message group, is the one badge that repeats. An icon beside a badge that says the same. A badge that names a person, an app, or another thing, which is an entity badge.
 - **Keyboard and screen reader.** Static text; the label carries the meaning, never the colour alone.
 - **Motion.** None: a badge is static.
 - **Forced colors.** Fills drop and the transparent border draws as the system edge, so each badge reads as an outlined label. The tone dot opts out of adjustment (`forced-color-adjust: none`) and draws in `CanvasText`, the label's colour; the label still carries the status.
@@ -515,6 +515,30 @@ Layer: Core.
 - **Motion.** The fill changes over `--duration-fast` with `--ease-out`.
 - **Forced colors.** The fills drop. The selected row takes a 2px `Highlight` border on its leading edge, and its leading padding gives up 2px for it, as the message row does. The mark's edge draws in `CanvasText`.
 - **Touch.** At tablet width (`max-width: 800px`) each row is at least `--control-touch` tall.
+
+## Entity badge
+
+Layer: Core.
+
+- **Anatomy.** One thing that the interface refers to in passing: a person, a person's agent, an app, a client, or another object. An inline rounded rectangle with `--radius-mark` corners, a `--color-surface-muted` fill, and a transparent 1px border. It holds the icon of its kind in `--color-muted` and its name in medium weight and `--color-text`. It takes the size of the text around it: the icon is `1em`, the gap `0.25em`, and the sides `0.375em`, with `0.0625rem` above and below a line height of 1.25, so it is 20px tall in `--text-sm`, and its name shares that text's baseline. On a selected row it takes the `--color-surface-raised` fill, as the Agent badge in a [message row](#message-row) does.
+- **Kinds.** The name is what the reader looks for, and the icon tells the kinds apart.
+
+  | Kind | Icon | Name | Details |
+  | --- | --- | --- | --- |
+  | Person | A person | Their full name | None, or their role |
+  | A person's agent | A robot | "Agent" | The agent's own name, then whom it acts for: "Claude Code", "On behalf of Sam Lee" |
+  | An app, a client, or another object | Its [entity icon](DESIGN.md#minimal-by-default) | Its own name | None: its page has them |
+
+- **Forms.** Plain by default: a `<span>`. A thing with a page of its own that the reader may open is a link to that page, and its name keeps a faint underline, in `--color-border`, as a second link in a [table](#table) row does. A badge with details is a `<button>` that opens them. A badge is never both, so a tap has one result. In a row that is one link, every badge is plain, and the page that the row opens shows the details.
+- **Details.** A floating layer (`--color-surface-raised`, a transparent 1px border, `--radius-panel`, and `--shadow-dialog`) with `--space-2` `--space-3` padding, at most 18rem wide, `--space-1` under the badge and aligned to its start, or above it when there is no room below. It follows the badge when the page scrolls, and it is drawn in the top layer, so a table or a panel that scrolls never cuts it. The first line is the full name in medium weight, and the rest is `--color-muted`, all in `--text-sm`. It holds text only: an action or a link goes on the thing's page. It opens after the pointer rests on the badge for 300ms, at once on keyboard focus, and on a press or a tap. It stays while the pointer is on the badge or on the layer. It closes 200ms after the pointer leaves both, when focus leaves, on Escape, on a press outside, and when the badge scrolls out of view. One that a press opened stays when the pointer leaves.
+- **Long names.** A name is never cut short. A badge that does not fit the rest of its line moves to the next one, and a name wider than its container wraps, anywhere if it must, with the icon on its first line.
+- **States.** Rest. A link or a button also has hover, which mixes `--color-text` 8% into the fill and turns a link's underline to the text colour, and focus-visible, the focus ring. A button whose details are open keeps the hover fill.
+- **Do.** Name who or what did something, or what something belongs to: "Added by", the badge, then the time, on one line and with no comma after the badge. It may repeat on every row, as an author column does, because it is a value and not a status. In a table, use it in a column that mixes kinds, such as people and agents.
+- **Don't.** A badge where plain text already says what the thing is: a page's title, a breadcrumb, a column that holds one kind, a form's values, or running prose about the thing. A list of things to open, which are entity rows, an `@name` in a message, which is a mention, or a status, which is a badge. Two badges for one doer, such as an agent's and its person's. Details that the reader needs in order to act: those stay in view.
+- **Keyboard and screen reader.** The icon is `aria-hidden`. Where neither the name nor the words around the badge say its kind, visually hidden text after the name does, as in "Order tracking (app)". Details follow the name as visually hidden text inside the badge, plain ones too, so a screen reader hears "Agent (Claude Code, on behalf of Sam Lee)" without opening anything. A plain badge takes no Tab stop, and a link or a button takes one. A button has `aria-expanded`, Enter and Space open and close its details, and focus stays on the badge. Escape closes the details before the dialog or panel that holds them.
+- **Motion.** The fill changes over `--duration-fast` with `--ease-out`. The details open and close at once.
+- **Forced colors.** The fill drops and the transparent border draws as the system edge, so the badge reads as an outlined name. The icon takes the name's colour.
+- **Touch.** At tablet width (`max-width: 800px`) a link or a button takes taps `--space-1` past its top and bottom edges, 28px in all. A margin keeps that room clear, so the tap areas of two lines never overlap. It does not grow to `--control-touch`, because it sits inside a sentence, as a text link does.
 
 ## Navigation list
 
