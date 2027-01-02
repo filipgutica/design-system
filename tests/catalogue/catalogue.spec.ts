@@ -1464,36 +1464,98 @@ test.describe('live record fields', () => {
     expect(width).toBeLessThanOrEqual(192)
   })
 
-  test('a narrow description list keeps each term beside its value', async ({ page }) => {
+  test('a narrow description list keeps each term beside its value, with a line between pairs', async ({ page }) => {
     await page.goto(`${url}#description-list`)
     const pairs = await page.locator('#description-list .state.narrow .description-list > div').evaluateAll((divs) => divs.map((div) => {
       const [term, value] = [...div.children].map((child) => child.getBoundingClientRect())
-      return { beside: value!.left > term!.right, sameLine: value!.top < term!.bottom }
+      return { beside: value!.left > term!.right, sameLine: value!.top < term!.bottom, line: getComputedStyle(div).borderTopWidth }
     }))
-    expect(pairs).toEqual(Array(6).fill({ beside: true, sameLine: true }))
+    expect(pairs).toEqual(Array(4).fill({ beside: true, sameLine: true, line: '1px' }))
   })
 
-  test('in a stacked row at 320px, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+  for (const width of [320, 390]) test(`a narrow row reads as words, with no second column and nothing past its edges, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(`${url}#table`)
+    // Where each slot is drawn, from the edges of the row's text. What only a screen reader gets is 1px wide.
+    const read = (name: string) => page.getByRole('table', { name, exact: true, includeHidden: true }).locator('tbody tr').evaluateAll((rows) => rows.map((row) => {
+      const edge = row.getBoundingClientRect()
+      const padding = parseFloat(getComputedStyle(row).paddingInlineStart)
+      const cells = [...row.children].filter((cell) => cell.getBoundingClientRect().width > 1).map((cell) => {
+        const drawn = [cell, ...cell.querySelectorAll('*')].map((node) => node.getBoundingClientRect()).filter((box) => box.width > 1)
+        const text = document.createRange()
+        text.selectNodeContents(cell)
+        return { spare: Math.round(cell.getBoundingClientRect().right - text.getBoundingClientRect().right), slot: (cell as HTMLElement).dataset.rowSlot ?? (cell.tagName === 'TH' ? 'name' : 'pair'), left: Math.round(Math.min(...drawn.map((box) => box.left)) - edge.left - padding), right: Math.round(edge.right - padding - Math.max(...drawn.map((box) => box.right))), top: drawn[0]!.top, bottom: drawn[0]!.bottom }
+      })
+      return { overflow: row.scrollWidth - row.clientWidth, cells }
+    }))
+    for (const name of ['Sites, narrow', 'Parts to ship, narrow', 'Parts to pick, narrow']) for (const { overflow, cells } of await read(name)) {
+      expect(overflow, name).toBe(0)
+      const at = (slot: string) => cells.filter((cell) => cell.slot === slot)
+      const [title] = at('name')
+      for (const { left, right } of cells) expect(Math.min(left, right), name).toBeGreaterThanOrEqual(0)
+      // A pair is as wide as its label and its value. In a column of labels it has room to spare.
+      for (const { spare } of at('pair')) expect(spare, `${name}: a label is right beside its value`).toBe(0)
+      for (const state of at('end')) {
+        expect(state.right, `${name}: the state ends at the edge`).toBe(0)
+        expect(state.top, `${name}: the state is on the name's line`).toBeLessThan(title!.bottom)
+      }
+      // Each line starts at one edge, below the line before it.
+      let line = title!
+      for (const slot of ['main', 'quiet', 'pair', 'input']) {
+        const [first] = at(slot)
+        if (!first) continue
+        expect(first.left, `${name}: ${slot} starts at the edge`).toBe(0)
+        expect(first.top, `${name}: ${slot} is below`).toBeGreaterThanOrEqual(line.bottom - 2)
+        line = first
+      }
+    }
+  })
+
+  test('a name whose longest word leaves no room wraps, and its state goes to the next line, still at the end', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto(`${url}#table`)
-    const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
-    // Cells on lines of their own in the source have a space between them.
-    await row.evaluate((tr) => { for (const cell of [...tr.children]) cell.before('\n') })
-    const rects = (names: string[]) => row.locator('td').evaluateAll((all, labels) => all.map((cell, at) => {
-      ;(cell as HTMLElement).dataset.label = labels[at]
-      const text = document.createRange()
-      text.selectNodeContents(cell)
-      const [box, value] = [cell.getBoundingClientRect(), text.getBoundingClientRect()]
-      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, value: value.top }
-    }), names)
-    for (const names of [['Shelf', 'Ordered', 'Ready', 'Waiting', 'Due'], ['Shelf', 'Quantity ordered', 'Available to ship', 'Waiting for restock', 'Due']]) {
-      const [shelf, ordered, ready, waiting, due] = await rects(names)
-      expect([ready!.value, waiting!.value]).toEqual([ordered!.value, ordered!.value])
-      expect([ready!.left >= ordered!.right, waiting!.left >= ready!.right]).toEqual([true, true])
-      expect([ordered!.top >= shelf!.bottom, due!.top >= ordered!.bottom]).toEqual([true, true])
-      // The name is above its number.
-      expect(ordered!.value - ordered!.top).toBeGreaterThan(shelf!.value - shelf!.top + 10)
-    }
+    const row = page.getByRole('table', { name: 'Sites, narrow', includeHidden: true }).locator('tbody tr').nth(1)
+    await row.locator('th a').evaluate((name) => { name.textContent = 'Warehousewithoutanyspaceinitsverylongname' })
+    const { overflow, name, state, end } = await row.evaluate((tr) => {
+      const box = tr.querySelector('[data-row-slot="end"]')!.getBoundingClientRect()
+      return { overflow: tr.scrollWidth - tr.clientWidth, name: tr.querySelector('th')!.getBoundingClientRect().bottom, state: box.top, end: tr.getBoundingClientRect().right - parseFloat(getComputedStyle(tr).paddingInlineEnd) - box.right }
+    })
+    expect(overflow).toBe(0)
+    expect(state).toBeGreaterThanOrEqual(name)
+    expect(end).toBeCloseTo(0, 0)
+  })
+
+  test('at 320px the usual state is plain text, and a group heading is as wide as its rows', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`${url}#table`)
+    await expect(page.getByRole('table', { name: 'Monitors', exact: true }).getByRole('row', { name: /^API latency/ }).getByText('Passing')).toBeVisible()
+    const widths = await page.locator('#table .table-group').evaluateAll((groups) => groups.map((group) => [group.firstElementChild!.getBoundingClientRect().width, group.nextElementSibling!.getBoundingClientRect().width]))
+    for (const [heading, row] of widths) expect(heading).toBe(row)
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(page.locator('#table .state.wide').first().getByText('Passing').first()).toBeHidden()
+  })
+
+  test('a narrow row keeps every value for a screen reader, once', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`${url}#table`)
+    // A pinned example is inert, so nothing in it has a role.
+    await page.locator('#table .state.narrow').evaluateAll((all) => { for (const each of all) each.removeAttribute('inert') })
+    await expect(page.getByRole('table', { name: 'Sites, narrow' })).toMatchAriaSnapshot(`
+      - table "Sites, narrow":
+        - rowgroup:
+          - row "Site Town Manager Status Bays"
+        - rowgroup:
+          - row "North yard Halvorsen Bay Ada Lovelace Open 14"
+          - row "Depot 4 Rizford Alan Turing Closed 6"
+          - row "Old mill overflow store Port Ellery Katherine Johnson Open 22"
+    `)
+    const ship = page.getByRole('table', { name: 'Parts to ship, narrow' }).getByRole('row', { name: /^Pump seal/ })
+    await expect(ship.getByRole('cell')).toHaveCount(6)
+    await expect(ship).toHaveAccessibleName(/^Pump seal Aisle 1, bay 7 PS-0047 6 4 2 /)
+    await expect(ship.getByRole('spinbutton', { name: 'Ship now, Pump seal' })).toHaveAccessibleDescription('4 of 6 ready')
+    await expect(page.locator('#ship-bolt')).toHaveAttribute('aria-valuenow', '1200')
+    // The field has room for a large number.
+    expect(await page.locator('#ship-bolt').evaluate((input) => input.scrollWidth - input.clientWidth)).toBe(0)
   })
 
   for (const which of ['wide', 'phone']) test(`a focused field stays clear of the action bar, ${which}`, async ({ page }) => {

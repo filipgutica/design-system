@@ -353,8 +353,8 @@ Every interface built with this language starts minimal: application screens, mo
 
 - **Status in one sentence.** A view's summary sentence carries its status, the numbers behind it, and a status icon. Use an [alert](components.md#alert) only for a caveat or an action the summary cannot carry: one per view at most, and never one that repeats a sentence, badge, or heading in view.
 - **One meta line.** Context, such as who ran it, the scope, the size, and liveness ("still running"), sits on one muted line under the title, joined with " · ". Its details open from that line.
-- **One-line rows.** Data rows in a table or list are one line, `--row` tall. An [entity row](components.md#list-row) in a short list has a second line of text for the next step. Show a direction, trend, or unit as a glyph (↑ or ↓) and put the words in the accessible name. Secondary detail goes in the selected row's detail.
-- **Mark the exceptions.** Status columns, badges, and status icons show only the values that differ from the default. The default has no mark, and one key line names it. Drop an icon that repeats a badge or label in the same row; an icon that says what kind of thing the row is stays.
+- **One-line rows.** Data rows in a table or list are one line, `--row` tall. An [entity row](components.md#list-row) in a short list has a second line of text for the next step. Show a direction, trend, or unit as a glyph (↑ or ↓) and put the words in the accessible name. Secondary detail goes in the selected row's detail. Without room for columns a row takes [a few lines](#records-in-a-narrow-space).
+- **Mark the exceptions.** Status columns, badges, and status icons show only the values that differ from the default. The default has no mark, and one key line names it. A [narrow row](#records-in-a-narrow-space) has no column name to read the gap by, so there the default is plain muted text. Drop an icon that repeats a badge or label in the same row; an icon that says what kind of thing the row is stays.
 - **Primary action in reach.** A row or card shows its primary next action as a button, plus either one secondary button or, for two or more secondary actions, one [overflow menu](components.md#overflow-menu) trigger. A failed or blocked item keeps its recovery action, such as Retry, Resume, or Reconnect, visible. In a [table](components.md#table), all of a row's actions sit in its Actions menu, so every row looks the same and the data leads.
 - **Forms.** A field takes a description only for a format, limit, or consequence its label does not state. No intro sentence restates the fields. When a form is longer than the window, its actions stay in reach in an [action bar](components.md#action-bar), which sits on the page background with a hairline divider, without a panel or shadow.
 - **Containers group.** Never nest a panel, card, or well in another. A component's own parts, as its spec draws them, are fine, such as a code block's source panel. So are controls and alerts inside a container or a dialog. A figure is a well, so it sits on the page, not in a card. Grid cells take a fill or nothing, not a border each. A stat card never sits in another card.
@@ -389,6 +389,25 @@ Measure each screen you build or revise. Count its words, boxes, and controls wi
 - Words are visible text tokens. The count leaves out screen-reader-only text, so cutting visible words never means cutting accessible names.
 - For the count, a box is any element with three or more visible borders, or any shadow, so raised buttons count too.
 - Controls are buttons, links, fields, selects, and summaries.
+
+### Records in a narrow space
+
+A phone or a side panel has no room for columns, so there a record reads as words: what it is, how it is, and the few things that matter about it. These are the slots of a row, for a [table](components.md#table) whose rows stack and for any list of records.
+
+| Slot | What goes in it | How it looks |
+| --- | --- | --- |
+| `name` | What the record is called. Every row has one. | The row's heading, in `--text-lg` semibold. It wraps, and is never cut |
+| `end` | The record's state or, in a list of changes, the one figure each row is about, such as "+120" | At the end of the name's line, in `--text-md`. Where the name's longest word leaves no room, it goes to the next line, still at the end. An exception is a [badge](components.md#badge), and the usual state is plain `--color-muted` text |
+| `action` | The row's [overflow menu](components.md#overflow-menu) | After `end`, on the same line |
+| `main` | The one thing people look for next, such as a place or a customer | A line of its own, in `--text-md` `--color-text` |
+| `quiet` | What tells two records apart, in four short phrases at most | One run of phrases with commas between them, in `--text-sm` `--color-muted` |
+| `input` | A field to fill in for this record | Its label at the start, with its limit below in `--text-sm` `--color-muted`, such as "4 of 6 ready", and the field at the end |
+
+- **Fill them in order.** Name the record, say how it is, then give the one thing people look for next. The rest is `quiet`, or stays on the record's own page. Most rows need three lines.
+- **Phrases, not fields.** Merge the values that belong together: "4 of 6 ready", not "Ordered 6, Ready 4, Waiting 2". Leave out a value that is empty, zero, or the same in every row.
+- **A label only where a value needs one.** "Ada Lovelace" and "Aisle 4, bay 2" say what they are. A bare number, a date, or a yes does not, so its phrase has the word: "14 bays", "due 12 Jan 2027". Where nobody wrote the phrase, the label stands right beside its value: "Bays 14".
+- **Details of one record.** Lead with the one fact that decides what to do, such as "1 of 3 still out", with the state at the end of its line. The other facts follow in a [description list](components.md#description-list), each label beside its value.
+- **Nothing is lost to a screen reader.** Each value stays in its place under its column's name, also where a phrase says it or the row leaves it out. A phrase that says a value again is `aria-hidden`, so the value is read once. A link, a button, or a field is never in a hidden part.
 
 ## Identity layer: terminal folio
 
