@@ -969,7 +969,7 @@ const shapeRoles: Record<string, string[]> = {
   // One-line controls that are not actions take the field corner: the select, the project-menu trigger,
   // the labelled contents trigger at rest and pressed, its no-JavaScript summary, and the skip link.
   '--radius-field': ['.input', '.select', '.textarea', '.search', '.multiselect', '.number-field', '.number-field > .quiet-action', '.toggle', '.due-presets > button', '.pager a', '.projects > summary', '.menu-glyph', '.rail-summary', '.skip'],
-  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
+  '--radius-panel': ['.picker', '.radio-card', '.alert', '.surface', '.card', '.stat', '.figure-plate', '.dialog', '.code:not(.example > .code)', '.example', '.capture', '.projects .navlist', '.menu-list', '.composer-box', '.tool-body', '.thread-demo', '.msg-body pre', '.appbar-demo', '.action-bar-demo', '.app-sidebar-demo', '.account-demo', '.account-panel', '.turn.own .msg-body', '.link-card', '.side-panel-demo', '.side-panel-phone-demo', '.undo-bar', '.count-card', '.entity-details'],
 }
 // Shapes that sit inside a rounded container are concentric with it: its radius minus the gap. Rows that sit
 // --space-1 inside a panel, and a code block's source panel; and a segmented option and its thumb, --inset inside its track.
@@ -1255,7 +1255,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         text: getComputedStyle(item).color,
         icon: getComputedStyle(item.querySelector('.icon')!).color,
       })))
-      expect(alerts).toHaveLength(5)
+      expect(alerts).toHaveLength(6)
       for (const { text, icon } of alerts) expect(icon).toBe(text)
     })
 
@@ -1462,6 +1462,66 @@ test.describe('live record fields', () => {
       return list.querySelector('dt')!.getBoundingClientRect().width
     })
     expect(width).toBeLessThanOrEqual(192)
+  })
+
+  test('a narrow description list keeps each term beside its value', async ({ page }) => {
+    await page.goto(`${url}#description-list`)
+    const pairs = await page.locator('#description-list .state.narrow .description-list > div').evaluateAll((divs) => divs.map((div) => {
+      const [term, value] = [...div.children].map((child) => child.getBoundingClientRect())
+      return { beside: value!.left > term!.right, sameLine: value!.top < term!.bottom }
+    }))
+    expect(pairs).toEqual(Array(6).fill({ beside: true, sameLine: true }))
+  })
+
+  test('in a stacked row at 320px, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto(`${url}#table`)
+    const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
+    // Cells on lines of their own in the source have a space between them.
+    await row.evaluate((tr) => { for (const cell of [...tr.children]) cell.before('\n') })
+    const rects = (names: string[]) => row.locator('td').evaluateAll((all, labels) => all.map((cell, at) => {
+      ;(cell as HTMLElement).dataset.label = labels[at]
+      const text = document.createRange()
+      text.selectNodeContents(cell)
+      const [box, value] = [cell.getBoundingClientRect(), text.getBoundingClientRect()]
+      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, value: value.top }
+    }), names)
+    for (const names of [['Shelf', 'Ordered', 'Ready', 'Waiting', 'Due'], ['Shelf', 'Quantity ordered', 'Available to ship', 'Waiting for restock', 'Due']]) {
+      const [shelf, ordered, ready, waiting, due] = await rects(names)
+      expect([ready!.value, waiting!.value]).toEqual([ordered!.value, ordered!.value])
+      expect([ready!.left >= ordered!.right, waiting!.left >= ready!.right]).toEqual([true, true])
+      expect([ordered!.top >= shelf!.bottom, due!.top >= ordered!.bottom]).toEqual([true, true])
+      // The name is above its number.
+      expect(ordered!.value - ordered!.top).toBeGreaterThan(shelf!.value - shelf!.top + 10)
+    }
+  })
+
+  for (const which of ['wide', 'phone']) test(`a focused field stays clear of the action bar, ${which}`, async ({ page }) => {
+    await page.goto(`${url}#action-bar`)
+    const frame = page.getByRole('region', { name: `Order, ${which}` })
+    await frame.focus()
+    const overhang = await frame.evaluate((node) => node.querySelector('.action-bar')!.getBoundingClientRect().bottom - node.getBoundingClientRect().bottom)
+    expect(Math.abs(overhang), 'the bar is at the bottom of the frame').toBeLessThanOrEqual(1)
+    for (const name of ['Customer', 'Contact', 'Street', 'City', 'Parcels', 'Reference']) {
+      await page.keyboard.press('Tab')
+      const field = frame.getByLabel(name)
+      await expect(field).toBeFocused()
+      const gap = await field.evaluate((node) => node.closest('.action-bar-demo')!.querySelector('.action-bar')!.getBoundingClientRect().top - node.getBoundingClientRect().bottom)
+      expect(gap, name).toBeGreaterThan(0)
+    }
+  })
+
+  for (const width of [320, 390, 600]) test(`on a phone the action bar is one row, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(`${url}#action-bar`)
+    for (const bar of await page.locator('.action-bar').all()) {
+      const { bottoms, bar: box, frame } = await bar.evaluate((node) => ({
+        bottoms: [...node.children].map((child) => Math.round(child.getBoundingClientRect().bottom)),
+        bar: node.getBoundingClientRect().width, frame: node.parentElement!.clientWidth,
+      }))
+      expect(bottoms).toEqual([bottoms[0], bottoms[0]])
+      expect(box).toBe(frame)
+    }
   })
 })
 
