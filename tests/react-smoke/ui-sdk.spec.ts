@@ -392,7 +392,7 @@ test('a keyboard-highlighted select option draws the inset focus ring', async ({
   await expect(option).toHaveCount(1)
   const { ring, expected } = await option.evaluate((element) => {
     const probe = document.createElement('span')
-    probe.style.cssText = 'color: var(--color-focus); background: var(--color-row-hover); width: var(--focus-width)'
+    probe.style.cssText = 'color: var(--color-focus); background: var(--color-floating-hover); width: var(--focus-width)'
     document.body.append(probe)
     const token = getComputedStyle(probe)
     const expected = { outlineStyle: 'solid', outlineWidth: token.width, outlineOffset: `-${token.width}`, outlineColor: token.color, backgroundColor: token.backgroundColor }

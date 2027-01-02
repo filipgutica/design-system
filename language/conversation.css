@@ -136,7 +136,7 @@
 /* A floating strip at the row's top right. Its buttons sit 4px inside its outer edge, so their corners are the
    strip's control corner minus 4px. It shows on hover or focus within. At tablet width only keyboard focus shows it, below the
    message (see Tablet and phone); a wider touch screen never shows it. */
-.msg-tools { --color-row-hover: var(--color-floating-hover); position: absolute; top: -0.875rem; right: var(--space-2); z-index: 2; display: flex; gap: 0.125rem; padding: calc(var(--space-1) - 1px); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-control); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; }
+.msg-tools { position: absolute; top: -0.875rem; right: var(--space-2); z-index: 2; display: flex; gap: 0.125rem; padding: calc(var(--space-1) - 1px); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-control); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; }
 @media (width > 800px) { .msg:focus-within > .msg-tools { opacity: 1; pointer-events: auto; } }
 @media (width > 800px) and (hover: hover) { .msg:hover > .msg-tools { opacity: 1; pointer-events: auto; } }
 @media (width > 800px) and (hover: none) { .msg-tools { display: none; } }
