@@ -1514,7 +1514,7 @@ test.describe('entity badge', () => {
     await expect(page.locator('#entity-badge .rows :is(a, button).entity')).toHaveCount(0)
   })
 
-  test('who and when share a line, and a name too long for it wraps inside the badge', async ({ page }) => {
+  test('who and when share a line, and every badge is one line that stays in its container', { tag: '@webkit' }, async ({ page }) => {
     await page.goto(url)
     for (const width of [1280, 375, 320]) {
       await page.setViewportSize({ width, height: 900 })
@@ -1524,9 +1524,40 @@ test.describe('entity badge', () => {
       }))
       expect(lines).toHaveLength(2)
       for (const apart of lines) expect(apart).toBeLessThan(4)
-      const cut = await page.locator('#entity-badge .entity-name').evaluateAll((names) => names.filter((name) => name.getBoundingClientRect().right > name.closest('.state')!.getBoundingClientRect().right + 0.5 || getComputedStyle(name).textOverflow === 'ellipsis').length)
-      expect(cut).toBe(0)
+      const badges = await page.locator('#entity-badge .entity').evaluateAll((items) => items.map((badge) => {
+        const name = badge.querySelector('.entity-name')!
+        const [box, around] = [badge, badge.closest('.state')!].map((part) => part.getBoundingClientRect())
+        return { cut: name.scrollWidth > name.clientWidth, mark: getComputedStyle(name).textOverflow, long: Boolean(badge.closest('[data-long-name]')), tall: box.height > 24, out: box.right > around.right + 0.5 }
+      }))
+      // Only the two names that are wider than their container are cut.
+      expect(badges.filter(({ cut, mark }) => cut && mark === 'ellipsis')).toHaveLength(2)
+      expect(badges.every(({ cut, long, tall, out }) => cut === long && !tall && !out)).toBe(true)
     }
+  })
+
+  test('a name that is cut shows whole on hover, focus, and a press, and a link shows it without giving up its page', async ({ page }) => {
+    await page.goto(url)
+    const [person, app] = [0, 1].map((n) => page.locator('#entity-badge [data-long-name] [data-live-entity]').nth(n))
+    await expect(person.getByRole('button')).toHaveAccessibleName('Alexandria Montgomery-Featherstone')
+    await person.getByRole('button').click()
+    await expect(person.locator('.entity-details')).toHaveText('Alexandria Montgomery-Featherstone')
+    await expect(person.locator('.entity-details')).toBeVisible()
+    // Also a number without a place to break.
+    expect(await person.locator('.entity-details').evaluate((box) => {
+      box.querySelector('strong')!.textContent = '4471902233817264'.repeat(3)
+      return { open: box.clientWidth > 0, over: box.scrollWidth - box.clientWidth }
+    })).toEqual({ open: true, over: 0 })
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.keyboard.press('Tab')
+    await expect(person.locator('.entity-details')).toBeHidden()
+    await expect(app.getByRole('link')).toBeFocused()
+    await expect(app.locator('.entity-details')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(app.locator('.entity-details')).toBeHidden()
+    await app.getByRole('link').hover()
+    await expect(app.locator('.entity-details')).toBeVisible()
+    await app.getByRole('link').click()
+    await expect(page.locator('#entity-page:target')).toBeInViewport()
   })
 
   test('a tap opens the details, a tap outside closes them, and two lines of taps never overlap', async ({ browser }) => {
@@ -1540,7 +1571,9 @@ test.describe('entity badge', () => {
     await expect(details).toBeVisible()
     await page.locator('#entity-badge .purpose').tap()
     await expect(details).toBeHidden()
-    const taps = await page.locator('#entity-badge .entity-line a.entity').evaluateAll((links) => links.map((link) => {
+    const line = page.locator('#entity-badge .entity-line:has(a + a, [data-live-entity] a):not([data-long-name] *)')
+    await line.evaluate((text) => { text.style.width = '11rem' })
+    const taps = await line.locator('a.entity').evaluateAll((links) => links.map((link) => {
       const { top, bottom } = link.getBoundingClientRect()
       const inset = parseFloat(getComputedStyle(link, '::after').top)
       return { top: top + 1 + inset, bottom: bottom - 1 - inset }
