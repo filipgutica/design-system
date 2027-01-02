@@ -128,7 +128,7 @@
     .select:disabled { cursor: not-allowed; }
     .select::picker-icon { display: none; }
     .select::after { content: ""; position: absolute; right: var(--space-3); width: var(--space-2); height: var(--space-2); border-right: 1.5px solid var(--color-muted); border-bottom: 1.5px solid var(--color-muted); transform: translateY(-2px) rotate(45deg); }
-    .select::picker(select) { min-width: anchor-size(width); max-height: min(20rem, 50dvh); overflow: auto; margin-block: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); font: var(--text-md) / var(--leading) var(--font-ui); }
+    .select::picker(select) { --color-row-hover: var(--color-floating-hover); --color-surface-muted: var(--color-floating-hover); --color-row-selected: var(--color-surface-floating); min-width: anchor-size(width); max-height: min(20rem, 50dvh); overflow: auto; margin-block: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); color: var(--color-text); box-shadow: var(--shadow-floating); font: var(--text-md) / var(--leading) var(--font-ui); }
     .select option { min-height: var(--control-sm); padding: var(--space-2) var(--space-3); border-radius: calc(var(--radius-panel) - var(--space-1)); cursor: pointer; }
     .select option:checked { background: var(--color-row-selected); }
     @media (hover: hover) { .select option:hover:where(:not(:disabled)) { background: var(--color-row-hover); } }
@@ -149,7 +149,9 @@
   /* A disabled field drops into the grey well (the same fill as rest in dark) and loses its shadow. background-color keeps the select chevron. */
   :is(.input, .select, .textarea):disabled { background-color: var(--color-well); box-shadow: none; opacity: 0.58; cursor: not-allowed; }
   /* A static drawing of the open picker; a native select cannot be pinned open. */
-  .picker { display: grid; width: 220px; max-width: 100%; margin: 0; padding: var(--space-1); list-style: none; border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  /* A floating layer is lighter than a panel, so what it holds takes its own hover and neutral fill. */
+  :is(.picker, .menu-list, .account-panel, .projects .navlist) { --color-row-hover: var(--color-floating-hover); --color-surface-muted: var(--color-floating-hover); --color-row-selected: var(--color-surface-floating); }
+  .picker { display: grid; width: 220px; max-width: 100%; margin: 0; padding: var(--space-1); list-style: none; border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
   .picker li { display: flex; align-items: center; min-height: var(--control-sm); padding: var(--space-2) var(--space-3); border-radius: calc(var(--radius-panel) - var(--space-1)); }
   .picker li.is-hover { background: var(--color-row-hover); }
   .picker li[aria-selected="true"] { background: var(--color-row-selected); }
@@ -245,7 +247,7 @@
   .overflow > .quiet-action .icon { stroke-width: 3; }
   /* One class, so it outranks the quiet action's zero-specificity base in conversation.css, which loads after this page's rules. */
   :where(.overflow) > .quiet-action:where([aria-expanded="true"]) { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .menu-list { position: absolute; z-index: 3; top: 100%; right: 0; display: grid; min-width: 180px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  .menu-list { position: absolute; z-index: 3; top: 100%; right: 0; display: grid; min-width: 180px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
   .menu-list.is-static { position: static; margin-top: 0; }
   .menu-list.is-above { top: auto; bottom: 100%; margin: 0 0 var(--space-1); }
   .menu-list [role="menuitem"] { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: calc(var(--radius-panel) - var(--space-1)); background: transparent; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
@@ -279,7 +281,7 @@
   .account-trigger > .account-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* While open, the trigger keeps the hover tint, below the press. :where keeps it under the quiet action's own rules. */
   :where(.account-trigger)[aria-expanded="true"] { background: color-mix(in srgb, currentColor 6%, transparent); }
-  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); font-size: var(--text-sm); }
+  .account-panel { grid-template-columns: minmax(0, 1fr); position: absolute; z-index: 3; bottom: 100%; left: 0; display: grid; width: 100%; max-width: calc(100vw - var(--space-8)); margin-bottom: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); font-size: var(--text-sm); }
   .account-panel.is-static { position: static; margin: 0; }
   /* The open specimen: the trigger and its panel share one row width. */
   .account:has(+ .is-static), .account + .is-static { width: min(100%, 14rem); }
@@ -587,7 +589,7 @@
   .stat-trend .dim { opacity: 0.4; }
   /* The marked day: a dot on the line, and the card’s readout with its value and date on the side away from the dot. */
   .stat-dot { position: absolute; box-sizing: content-box; width: 8px; height: 8px; border: 2px solid var(--color-surface-raised); border-radius: 50%; corner-shape: round; background: var(--color-series-1) padding-box; transform: translate(-50%, -50%); pointer-events: none; }
-  .stat-readout { position: absolute; bottom: calc(100% - 0.75rem); display: flex; align-items: baseline; gap: var(--space-2); box-sizing: border-box; width: max-content; max-width: 100%; overflow: hidden; padding: 0.125rem var(--space-2); border: 1px solid transparent; border-radius: var(--radius-mark); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font-size: var(--text-sm); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+  .stat-readout { position: absolute; bottom: calc(100% - 0.75rem); display: flex; align-items: baseline; gap: var(--space-2); box-sizing: border-box; width: max-content; max-width: 100%; overflow: hidden; padding: 0.125rem var(--space-2); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-mark); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); font-size: var(--text-sm); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
   .stat-readout[data-below] { top: calc(100% - 1rem); bottom: auto; }
   .stat-readout b { flex: none; font-weight: var(--weight-medium); }
   .stat-readout span { overflow: hidden; color: var(--color-muted); text-overflow: ellipsis; }
@@ -801,7 +803,7 @@
   .key { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 0.3125rem; border: 1px solid var(--color-border); border-radius: var(--radius-mark); background: var(--color-surface); color: var(--color-muted); font: var(--weight-medium) var(--text-xs) / 1 var(--font-mono); vertical-align: 0.1em; }
 
   /* Skip link: hidden above the page until it takes focus. */
-  .skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+  .skip { position: absolute; top: calc(-1 * var(--space-16)); left: var(--space-4); z-index: 10; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-field); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); }
   .skip:focus { top: var(--space-4); }
   .skip.is-focus { position: static; outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
   /* List selection */
@@ -866,7 +868,7 @@
      The ::before spans the gap, so the pointer can move onto the name. */
   @supports (anchor-scope: --rail-row) {
     .app-sidebar .navlist a { anchor-name: --rail-row; anchor-scope: --rail-row; }
-    .app-sidebar.is-folded .navlist a > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; translate: 0 -50%; border: 1px solid transparent; border-radius: var(--radius-field); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); }
+    .app-sidebar.is-folded .navlist a > span { position: fixed; position-anchor: --rail-row; top: anchor(center); left: anchor(right); z-index: 1; width: auto; height: auto; margin-inline-start: var(--space-2); padding: var(--space-1) var(--space-2); overflow: visible; translate: 0 -50%; border: 1px solid var(--color-floating-edge); border-radius: var(--radius-field); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); }
     .app-sidebar.is-folded .navlist a > span::before { content: ""; position: absolute; inset-block: 0; right: 100%; width: var(--space-3); }
     .app-sidebar.is-folded .navlist a:focus-visible > span { clip-path: none; }
     @media (hover: hover) { .app-sidebar.is-folded .navlist a:hover > span { clip-path: none; } }
@@ -1071,7 +1073,7 @@
   :where(.projects[open]) > summary { background: color-mix(in srgb, currentColor 6%, transparent); }
   .projects .icon { transition: transform var(--duration-fast) var(--ease-out); }
   .projects[open] .icon { transform: rotate(180deg); }
-  .projects .navlist { position: absolute; z-index: 3; top: 100%; left: 0; min-width: 224px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); }
+  .projects .navlist { position: absolute; z-index: 3; top: 100%; left: 0; min-width: 224px; margin-top: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); }
   .projects.is-open .navlist { position: static; }
   /* Rows sit --space-1 inside the menu, so they are concentric with it, as select picker rows are. */
   .projects .navlist a { border-radius: calc(var(--radius-panel) - var(--space-1)); font-family: var(--font-mono); }

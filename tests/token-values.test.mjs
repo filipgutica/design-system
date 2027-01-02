@@ -28,6 +28,10 @@ const standaloneModes = (css) => {
 // Tokens added after DS-1, each with its own tests. The parity checks leave out only these.
 const ADDED_SINCE_DS1 = [
   '--color-status-ink',
+  '--color-surface-floating',
+  '--color-floating-edge',
+  '--color-floating-hover',
+  '--shadow-floating',
   '--color-series-1',
   '--color-series-2',
   '--color-series-3',
