@@ -1428,22 +1428,33 @@ test.describe('live record fields', () => {
     expect(pairs).toEqual(Array(6).fill({ beside: true, sameLine: true }))
   })
 
-  test('in a stacked row, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+  test('in a stacked row at 320px, numbers of neighbouring columns share a line under their names', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
     await page.goto(`${url}#table`)
     const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
-    const cells = await row.locator('td').evaluateAll((all) => Object.fromEntries(all.map((cell) => [(cell as HTMLElement).dataset.label, cell.getBoundingClientRect().toJSON() as DOMRect])))
-    const { Shelf, Ordered, Ready, Waiting, Due } = cells as Record<string, DOMRect>
-    expect([Ready!.top, Waiting!.top]).toEqual([Ordered!.top, Ordered!.top])
-    expect([Ready!.left >= Ordered!.right, Waiting!.left >= Ready!.right]).toEqual([true, true])
-    expect([Ordered!.top >= Shelf!.bottom, Due!.top >= Ordered!.bottom]).toEqual([true, true])
-    // The name is above its number, so the cell is taller than one line.
-    expect(Ordered!.height).toBeGreaterThan(Shelf!.height)
+    const rects = (names: string[]) => row.locator('td').evaluateAll((all, labels) => all.map((cell, at) => {
+      ;(cell as HTMLElement).dataset.label = labels[at]
+      const text = document.createRange()
+      text.selectNodeContents(cell)
+      const [box, value] = [cell.getBoundingClientRect(), text.getBoundingClientRect()]
+      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, value: value.top }
+    }), names)
+    for (const names of [['Shelf', 'Ordered', 'Ready', 'Waiting', 'Due'], ['Shelf', 'Quantity ordered', 'Available to ship', 'Waiting for restock', 'Due']]) {
+      const [shelf, ordered, ready, waiting, due] = await rects(names)
+      expect([ready!.value, waiting!.value]).toEqual([ordered!.value, ordered!.value])
+      expect([ready!.left >= ordered!.right, waiting!.left >= ready!.right]).toEqual([true, true])
+      expect([ordered!.top >= shelf!.bottom, due!.top >= ordered!.bottom]).toEqual([true, true])
+      // The name is above its number.
+      expect(ordered!.value - ordered!.top).toBeGreaterThan(shelf!.value - shelf!.top + 10)
+    }
   })
 
   for (const which of ['wide', 'phone']) test(`a focused field stays clear of the action bar, ${which}`, async ({ page }) => {
     await page.goto(`${url}#action-bar`)
     const frame = page.getByRole('region', { name: `Order, ${which}` })
     await frame.focus()
+    const overhang = await frame.evaluate((node) => node.querySelector('.action-bar')!.getBoundingClientRect().bottom - node.getBoundingClientRect().bottom)
+    expect(Math.abs(overhang), 'the bar is at the bottom of the frame').toBeLessThanOrEqual(1)
     for (const name of ['Customer', 'Contact', 'Street', 'City', 'Parcels', 'Reference']) {
       await page.keyboard.press('Tab')
       const field = frame.getByLabel(name)
@@ -1453,7 +1464,7 @@ test.describe('live record fields', () => {
     }
   })
 
-  for (const width of [320, 390]) test(`on a phone the action bar is one row, at ${width}px`, async ({ page }) => {
+  for (const width of [320, 390, 600]) test(`on a phone the action bar is one row, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await page.goto(`${url}#action-bar`)
     for (const bar of await page.locator('.action-bar').all()) {

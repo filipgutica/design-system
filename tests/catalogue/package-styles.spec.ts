@@ -37,6 +37,7 @@ test('an alert’s title and text both take the text colour', async ({ page: tar
   })
   expect(new Set(colors).size).toBe(1)
   expect(colors).toHaveLength(5)
+  await expect(target.locator('.alert-title')).toHaveCSS('font-weight', '600')
 })
 
 const icons = (target: Page) => target.evaluate(() => Object.fromEntries(
