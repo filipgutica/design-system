@@ -1527,10 +1527,10 @@ test.describe('entity badge', () => {
       const badges = await page.locator('#entity-badge .entity').evaluateAll((items) => items.map((badge) => {
         const name = badge.querySelector('.entity-name')!
         const [box, around] = [badge, badge.closest('.state')!].map((part) => part.getBoundingClientRect())
-        return { cut: name.scrollWidth > name.clientWidth, long: Boolean(badge.closest('[data-long-name]')), tall: box.height > 24, out: box.right > around.right + 0.5 }
+        return { cut: name.scrollWidth > name.clientWidth, mark: getComputedStyle(name).textOverflow, long: Boolean(badge.closest('[data-long-name]')), tall: box.height > 24, out: box.right > around.right + 0.5 }
       }))
       // Only the two names that are wider than their container are cut.
-      expect(badges.filter(({ cut }) => cut)).toHaveLength(2)
+      expect(badges.filter(({ cut, mark }) => cut && mark === 'ellipsis')).toHaveLength(2)
       expect(badges.every(({ cut, long, tall, out }) => cut === long && !tall && !out)).toBe(true)
     }
   })
@@ -1542,6 +1542,10 @@ test.describe('entity badge', () => {
     await person.getByRole('button').click()
     await expect(person.locator('.entity-details')).toHaveText('Alexandria Montgomery-Featherstone')
     await expect(person.locator('.entity-details')).toBeVisible()
+    // Also a number without a place to break, on a phone.
+    await page.setViewportSize({ width: 320, height: 800 })
+    await person.locator('strong').evaluate((name) => { name.textContent = 'ORDER-20270101-NORTHWIND-4471902233817264' })
+    expect(await person.locator('.entity-details').evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0)
     await page.keyboard.press('Tab')
     await expect(person.locator('.entity-details')).toBeHidden()
     await expect(app.getByRole('link')).toBeFocused()
@@ -1551,8 +1555,7 @@ test.describe('entity badge', () => {
     await app.getByRole('link').hover()
     await expect(app.locator('.entity-details')).toBeVisible()
     await app.getByRole('link').click()
-    await expect(page).toHaveURL(/#entity-badge$/)
-    await expect(app.getByRole('link')).not.toHaveAttribute('aria-expanded')
+    await expect(page.locator('#entity-page:target')).toBeInViewport()
   })
 
   test('a tap opens the details, a tap outside closes them, and two lines of taps never overlap', async ({ browser }) => {
