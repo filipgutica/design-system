@@ -1089,6 +1089,7 @@ test.describe('rendered recipes', () => {
                 const rule = layer.querySelector('[role="separator"]')
                 return {
                   selector,
+                  width: getComputedStyle(layer).borderTopWidth,
                   edge: contrast(luminance(fill, getComputedStyle(layer).borderTopColor), dialog),
                   fill: contrast(luminance(fill), dialog),
                   row: row && !layer.matches('.msg-tools') ? contrast(luminance(fill, fillOf(row)), luminance(fill)) : null,
@@ -1096,7 +1097,8 @@ test.describe('rendered recipes', () => {
                 }
               })
             })
-            for (const { selector, edge, fill, row, rule } of layers) {
+            for (const { selector, width, edge, fill, row, rule } of layers) {
+              expect(width, `${selector} edge width`).toBe('1px')
               expect(edge, `${selector} edge on a dialog`).toBeGreaterThan(1.5)
               // Paper leaves little room above a dialog, so in light the edge does the work.
               if (colorScheme === 'dark') expect(fill, `${selector} fill on a dialog`).toBeGreaterThan(1.12)
