@@ -1082,7 +1082,7 @@ test.describe('rendered recipes', () => {
               const contrast = (one: number, two: number) => (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05)
               const fillOf = (element: Element) => getComputedStyle(element).backgroundColor
               const dialog = luminance(fillOf(document.querySelector('#dialog .dialog')!))
-              return ['.picker:has(.is-hover)', '.menu-list:has(.is-highlight)', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools'].map((selector) => {
+              return ['.picker:has(.is-hover)', '.menu-list:has(.is-highlight)', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools', '.entity-open > .entity-details'].map((selector) => {
                 const layer = document.querySelector<HTMLElement>(selector)!
                 const fill = fillOf(layer)
                 const row = layer.querySelector(':is(li, button):is(.is-hover, .is-highlight)')
