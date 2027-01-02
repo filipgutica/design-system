@@ -26,6 +26,15 @@ export const core = {
           "#fbfbfc",
           "#181d21"
         ],
+        "color-surface-floating": [
+          "color-mix(in srgb, {color-surface-raised} 50%, white)",
+          "color-mix(in srgb, {color-text} 6%, {color-surface-raised})"
+        ],
+        "color-floating-edge": [
+          "color-mix(in srgb, {color-text} 28%, {color-surface-raised})",
+          "color-mix(in srgb, {color-text} 18%, {color-surface-raised})"
+        ],
+        "color-floating-hover": "color-mix(in srgb, {color-text} 10%, {color-surface-raised})",
         "color-surface-muted": [
           "#e2e5e8",
           "#20262b"
@@ -287,6 +296,10 @@ export const core = {
         "shadow-dialog": [
           "0 8px 24px rgb(16 16 24 / 12%), 0 0 0 1px {color-border-subtle}",
           "0 8px 24px rgb(0 0 0 / 45%), 0 0 0 1px {color-border-subtle}"
+        ],
+        "shadow-floating": [
+          "0 8px 24px rgb(16 16 24 / 16%)",
+          "0 8px 24px rgb(0 0 0 / 45%)"
         ],
         "shadow-nav-current": [
           "0 1px 3px rgb(130 142 158 / 40%)",

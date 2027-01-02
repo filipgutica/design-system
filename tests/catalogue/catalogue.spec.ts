@@ -1064,6 +1064,43 @@ test.describe('rendered recipes', () => {
 
       for (const theme of Object.keys(themes) as (keyof typeof themes)[]) {
         test.describe(theme, () => {
+          // A list opened from a dialog once had the dialog's own fill, and on some phones no shadow, so nothing showed where it ended.
+          test('floating layer: a list, a menu, and a panel stand apart from a dialog by their fill or edge, without a shadow', async ({ page }) => {
+            await openInTheme(page, theme)
+            const layers = await page.evaluate(() => {
+              const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+              const luminance = (colour: string) => {
+                context.clearRect(0, 0, 1, 1)
+                context.fillStyle = colour
+                context.fillRect(0, 0, 1, 1)
+                const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
+                return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+              }
+              const contrast = (one: string, two: string) => {
+                const [light, dark] = [luminance(one), luminance(two)].sort((a, b) => b - a)
+                return (light! + 0.05) / (dark! + 0.05)
+              }
+              const dialog = getComputedStyle(document.querySelector('#dialog .dialog')!).backgroundColor
+              return ['.picker', '.menu-list', '.account-panel', '.projects .navlist', '.undo-bar', '.msg-tools'].map((selector) => {
+                const layer = document.querySelector<HTMLElement>(selector)!
+                const style = getComputedStyle(layer)
+                const row = document.createElement('i')
+                row.style.background = 'var(--color-row-hover)'
+                layer.append(row)
+                const hover = contrast(getComputedStyle(row).backgroundColor, style.backgroundColor)
+                row.remove()
+                return { selector, edge: contrast(style.borderTopColor, dialog), width: style.borderTopWidth, fill: contrast(style.backgroundColor, dialog), hover }
+              })
+            })
+            for (const { selector, edge, width, fill, hover } of layers) {
+              expect(width, selector).toBe('1px')
+              expect(edge, `${selector} edge on a dialog`).toBeGreaterThan(1.5)
+              // Paper leaves little room above a dialog, so in light the edge does the work.
+              if (colorScheme === 'dark') expect(fill, `${selector} fill on a dialog`).toBeGreaterThan(1.12)
+              if (selector !== '.undo-bar') expect(hover, `${selector} hovered row`).toBeGreaterThan(1.07)
+            }
+          })
+
           test('the theme file sets the accent and the tokens that follow it to its tokens.json values', async ({ page }) => {
             await openInTheme(page, theme)
             const names = ['color-project', 'color-accent', 'color-focus', 'color-nav-current-text']

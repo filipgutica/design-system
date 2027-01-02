@@ -146,7 +146,9 @@
   [data-slot="select-trigger"]::after { content: ""; position: absolute; right: var(--space-3); width: var(--space-2); height: var(--space-2); border-right: 1.5px solid var(--color-muted); border-bottom: 1.5px solid var(--color-muted); transform: translateY(-2px) rotate(45deg); }
   [data-slot="select-value"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   [data-slot="select-value"][data-placeholder] { color: var(--color-muted); }
-  [data-slot="select-content"][data-presentation="popover"] { box-sizing: border-box; min-width: var(--anchor-width); max-height: min(20rem, 50dvh, var(--available-height, 50dvh)); overflow: auto; padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); color: var(--color-text); box-shadow: var(--shadow-dialog); font: var(--text-md) / var(--leading) var(--font-ui); }
+  /* A floating layer is lighter than a panel, so what it holds takes its own hover and neutral fill. */
+  :is([data-slot="select-content"], [data-slot="menu-content"]:not([data-nested]))[data-presentation="popover"] { --color-row-hover: var(--color-floating-hover); --color-surface-muted: var(--color-floating-hover); --color-row-selected: var(--color-surface-floating); }
+  [data-slot="select-content"][data-presentation="popover"] { box-sizing: border-box; min-width: var(--anchor-width); max-height: min(20rem, 50dvh, var(--available-height, 50dvh)); overflow: auto; padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); color: var(--color-text); box-shadow: var(--shadow-floating); font: var(--text-md) / var(--leading) var(--font-ui); }
   /* ui-sdk sets the list's margin inline, so a translate leaves the catalogue's gap to the trigger. */
   [data-slot="select-content"][data-presentation="popover"][data-side="bottom"] { translate: 0 var(--space-1); }
   [data-slot="select-content"][data-presentation="popover"][data-side="top"] { translate: 0 calc(var(--space-1) * -1); }
@@ -312,7 +314,7 @@
   /* ui-sdk positions the layer and supplies its 4px gap; align="end" matches the recipe.
      No animation: the menu opens and closes at once. The rules draw only data-presentation="popover";
      a sheet is unsupported. */
-  [data-slot="menu-content"][data-presentation="popover"]:not([data-nested]) { z-index: 3; display: grid; min-width: 180px; padding: var(--space-1); border: 1px solid transparent; border-radius: var(--radius-panel); background: var(--color-surface-raised); box-shadow: var(--shadow-dialog); color: var(--color-text); font: inherit; }
+  [data-slot="menu-content"][data-presentation="popover"]:not([data-nested]) { z-index: 3; display: grid; min-width: 180px; padding: var(--space-1); border: 1px solid var(--color-floating-edge); border-radius: var(--radius-panel); background: var(--color-surface-floating); box-shadow: var(--shadow-floating); color: var(--color-text); font: inherit; }
   [data-slot="menu-content"][data-presentation="popover"]:not([data-nested]) > [data-slot="menu-item"] { display: flex; align-items: center; gap: var(--space-2); min-height: var(--row); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: calc(var(--radius-panel) - var(--space-1)); background: transparent; color: var(--color-text); font: inherit; text-align: start; cursor: pointer; }
   [data-slot="menu-content"][data-presentation="popover"]:not([data-nested]) > [data-slot="menu-item"][data-destructive] { color: light-dark(color-mix(in srgb, var(--color-error) 75%, var(--color-status-ink)), color-mix(in srgb, var(--color-error) 85%, var(--color-status-ink))); }
   [data-slot="menu-content"][data-presentation="popover"]:not([data-nested]) > [data-slot="menu-item"]:is(:focus-visible, [data-highlighted]):not([data-disabled]) { background: var(--color-row-hover); }
