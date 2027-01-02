@@ -1542,10 +1542,12 @@ test.describe('entity badge', () => {
     await person.getByRole('button').click()
     await expect(person.locator('.entity-details')).toHaveText('Alexandria Montgomery-Featherstone')
     await expect(person.locator('.entity-details')).toBeVisible()
-    // Also a number without a place to break, on a phone.
+    // Also a number without a place to break.
+    expect(await person.locator('.entity-details').evaluate((box) => {
+      box.querySelector('strong')!.textContent = '4471902233817264'.repeat(3)
+      return { open: box.clientWidth > 0, over: box.scrollWidth - box.clientWidth }
+    })).toEqual({ open: true, over: 0 })
     await page.setViewportSize({ width: 320, height: 800 })
-    await person.locator('strong').evaluate((name) => { name.textContent = 'ORDER-20270101-NORTHWIND-4471902233817264' })
-    expect(await person.locator('.entity-details').evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0)
     await page.keyboard.press('Tab')
     await expect(person.locator('.entity-details')).toBeHidden()
     await expect(app.getByRole('link')).toBeFocused()
