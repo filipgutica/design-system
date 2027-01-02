@@ -1210,7 +1210,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         text: getComputedStyle(item).color,
         icon: getComputedStyle(item.querySelector('.icon')!).color,
       })))
-      expect(alerts).toHaveLength(5)
+      expect(alerts).toHaveLength(6)
       for (const { text, icon } of alerts) expect(icon).toBe(text)
     })
 
@@ -1432,6 +1432,8 @@ test.describe('live record fields', () => {
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto(`${url}#table`)
     const row = page.getByRole('table', { name: 'Parts to pick, narrow', includeHidden: true }).locator('tbody tr').first()
+    // Cells on lines of their own in the source have a space between them.
+    await row.evaluate((tr) => { for (const cell of [...tr.children]) cell.before('\n') })
     const rects = (names: string[]) => row.locator('td').evaluateAll((all, labels) => all.map((cell, at) => {
       ;(cell as HTMLElement).dataset.label = labels[at]
       const text = document.createRange()

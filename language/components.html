@@ -508,9 +508,9 @@
     .table tbody th[scope="row"] { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
     .table tbody td { font-size: var(--text-md); font-weight: var(--weight-medium); }
     .table tbody td::before { content: attr(data-label) / ""; color: var(--color-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
-    /* Numbers of columns next to each other share a line, each under its column's name. Three always fit: a long name
-       wraps, and the numbers stay level. */
-    .table tbody td.num:is(:has(+ .num), .num + .num) { display: inline-grid; grid-template-columns: auto; gap: 0; min-width: 4rem; max-width: calc(100% / 3); vertical-align: bottom; }
+    /* Numbers of columns next to each other share a line, each under its column's name. Three always fit, with the
+       spaces between cells in the source: a long name wraps, and the numbers stay level. */
+    .table tbody td.num:is(:has(+ .num), .num + .num) { display: inline-grid; grid-template-columns: auto; gap: 0; min-width: 4rem; max-width: calc(100% / 3 - var(--space-1)); vertical-align: bottom; }
     /* An entity badge that does not fit beside its column's name goes under it, so its name is not cut for the split. */
     .table tbody td:has(.entity) { display: flex; flex-wrap: wrap; row-gap: var(--space-1); }
     .table tbody td:has(.entity)::before { flex: none; width: calc((100% - var(--space-3)) * 0.4); }
