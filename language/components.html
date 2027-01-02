@@ -3383,6 +3383,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
     const isOpen = () => details.matches(':popover-open');
     let timer;
     let pressed = false;
+    let openedAt = 0;
     const place = () => {
       const at = badge.getBoundingClientRect();
       const box = details.getBoundingClientRect();
@@ -3402,6 +3403,7 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       clearTimeout(timer);
       if (!on) pressed = false;
       if (on === isOpen()) return;
+      if (on) openedAt = performance.now();
       details.togglePopover(on);
       if (!isLink) badge.setAttribute('aria-expanded', String(on));
       const listen = on ? 'addEventListener' : 'removeEventListener';
@@ -3431,8 +3433,12 @@ Check the plan first.</textarea><div class="composer-bar"><div role="group" aria
       pressed = on;
     });
     document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) show(false); });
-    // A badge that scrolls out of view takes its details with it.
-    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) show(false); }).observe(badge);
+    // A badge that scrolls out of view takes its details with it. A report from before they opened can arrive late:
+    // Tab may have brought the badge into view since.
+    new IntersectionObserver((reports) => {
+      const last = reports.at(-1);
+      if (!last.isIntersecting && last.time > openedAt) show(false);
+    }).observe(badge);
   });
 
   // Hover toolbar: one Tab stop (a roving tabindex). Left and Right Arrow move between its buttons, and Home and
