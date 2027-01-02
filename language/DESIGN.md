@@ -165,7 +165,7 @@ A page looks settled when its parts start in the same places. Check these edges 
   | A lone icon that acts on its own fill | Circle | `--radius-circle` | Icon-only buttons (primary, secondary, and danger), the composer's send button included, and the reader's own initials in an account trigger |
   | Small state mark | Pill | `--radius-pill` | Status badges, a change beside a figure, switch tracks and knobs, slider and progress tracks, score pips, the in-page location pip, and the icon-only segmented track |
   | A place, or a row you pick | 10px | `--radius-inline` | Navigation rows, group labels, breadcrumb links, the package catalogue's site name, tabs, list rows, a table row's fill and its group bands, a task row's edit target, menu rows, message rows, the account trigger, an app's identity mark, and an entity's icon tile |
-  | Something you type in, a control whose label wraps, or a one-line control that is not an action | 10px | `--radius-field` | Inputs, textareas, search fields, multiselects, toggle cards, due presets, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |
+  | Something you type in, a control whose label wraps, or a one-line control that is not an action | 10px | `--radius-field` | Inputs, textareas, search fields, the app search trigger, multiselects, toggle cards, due presets, pager links, and one-line controls that are not actions: the select, the project-menu trigger, the labelled contents trigger and its no-JavaScript summary, and the skip link |
   | Holds other things | 15px | `--radius-panel` | Wells, plates, panels, cards, radio cards, alerts, code blocks, a message's code blocks, the reader's bubble in an assistant conversation, link cards, example frames, tool-call details, composers, count cards, and floating layers |
   | A small mark inside text or a row | 5px | `--radius-mark` | Checkboxes, a task list's box, an open todo's mark, keyboard keys, mentions, entity badges, a stat card's readout, and a message's inline code |
 
@@ -256,7 +256,7 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
   | In-page | Where am I on this page? | Section rail rows, or a contents list's rows, that point to `#id` | `aria-current="location"`: the current-page fill in a rail, a pip in strips and contents lists |
   | Sequential | What comes next? | Pager | `rel="prev"` and `rel="next"` |
   | Path | How do I get back up? | Breadcrumbs above the page title, on every page below the site's home page; never in the header | The current page as text with `aria-current="page"` |
-  | Find | Where is X? | Find field that filters the rail | A live match count |
+  | Find | Where is X? | Find field that filters the rail; in an app with more than one kind of record, [app search](components.md#app-search) | A live match count |
 
 - **`aria-current`.**
   - `page` goes on the link whose path matches the URL, ignoring the hash, and on one link in each landmark at most.
@@ -282,8 +282,8 @@ Each depth tier has one token. [`tokens.css`](tokens.css) holds every shadow val
   - Allowed only with an off switch, saved in storage and wrapped in `try`/`catch` (WCAG 2.1.4).
   - Ignored while focus is in an editable element or a modal dialog is open.
   - Shown with a visible [keyboard key](components.md#keyboard-key) hint and `aria-keyshortcuts`.
-  - The only shortcut is `/`, which focuses Find.
-- **No command palette.** Find covers a single-page catalogue and a small site; see [decisions](decisions.md).
+  - The only one is `/`, which focuses Find.
+- **One app search.** Find covers a single-page catalogue and a small site. An app with more than one kind of record, such as projects, people, and files, has one [app search](components.md#app-search) for all of them, which Ctrl K or ⌘K opens from any page. It finds things and opens their pages. It holds no actions or commands. Those keys include a modifier, so they need no off switch. See [decisions](decisions.md).
 
 ### Interaction and motion
 
